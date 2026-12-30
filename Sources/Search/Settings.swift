@@ -1026,7 +1026,6 @@ struct SettingsPanel: View {
         switch id {
         case "passwords.open": Pill("Open…") { browser.lead(to: InternalPage(.passwords)) }
         case "passwords.generate": Switch(on: $prefs.generatesPasswords)
-        case "passwords.messages": Switch(on: $prefs.offersMessageCodes)
         case "passwords.fill.prove": Switch(on: $prefs.asksBeforeFilling)
         case "passkeys": Switch(on: $prefs.passkeys)
         case "passwords.apple": Switch(on: $prefs.applePasswords)
