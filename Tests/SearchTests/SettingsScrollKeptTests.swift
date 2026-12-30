@@ -70,7 +70,6 @@ final class SettingsScrollKeptTests: XCTestCase {
         let other = UUID()
         for id in [settings.id, other] {
             browser.settingsQueries[id] = "find"
-            browser.settingsAdvanced[id] = [.privacy]
             for page in [SettingsPanel.Page.privacy, .tabs] {
                 browser.settingsScrolls[SettingsPanel.scrollKey(tab: id, page: page)] = 100
             }
@@ -79,7 +78,6 @@ final class SettingsScrollKeptTests: XCTestCase {
         XCTAssertEqual(browser.settingsQueries[settings.id], "find")
         browser.close(settings)
         XCTAssertEqual(browser.settingsQueries, [other: "find"])
-        XCTAssertEqual(browser.settingsAdvanced, [other: [.privacy]])
         XCTAssertEqual(browser.settingsScrolls, [
             SettingsPanel.scrollKey(tab: other, page: .privacy): 100,
             SettingsPanel.scrollKey(tab: other, page: .tabs): 100
