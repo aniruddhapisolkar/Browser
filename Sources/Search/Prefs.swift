@@ -646,9 +646,7 @@ final class Preferences: ObservableObject {
     /// The column's width as the page beside it is laid out: the icons'
     /// while they are opened over the page (iconsOpened).
     var laidColumnWidth: CGFloat { iconsOpened ? Metrics.iconColumn : columnWidth }
-    @Published var expandPlayers: Bool {
-        didSet { store.set(expandPlayers, forKey: "sidebar.expandPlayers") }
-    }
+    var expandPlayers: Bool { get { false } set {} }
     /// A tab playing sound out of sight shows at the foot of the sidebar,
     /// with its pause (see Player.swift). On unless turned off.
     @Published var showsPlayer: Bool {
@@ -2351,7 +2349,6 @@ final class Preferences: ObservableObject {
         narrowed = store.bool(forKey: "sidebar.narrowed")
         // Built in, with no switch since 27 Nov 2026; a choice made before stands (see Retired).
         showsPlayer = Retired.on("sidebar.player", store)
-        expandPlayers = store.bool(forKey: "sidebar.expandPlayers")
         showsSpotifyPlayer = store.bool(forKey: SpotifyPlayer.settingKey)
         spotifyRowStyle = store.string(forKey: SpotifyRowStyle.key).flatMap(SpotifyRowStyle.init) ?? .thin
         let width = store.object(forKey: "sidebar.width") as? Double ?? Double(Metrics.side)
@@ -2786,7 +2783,6 @@ final class Preferences: ObservableObject {
         take(\.sideIcons, store.bool(forKey: "sidebar.icons"))
         take(\.iconsTurnedByFold, foldTurned)
         take(\.narrowed, store.bool(forKey: "sidebar.narrowed"))
-        take(\.expandPlayers, store.bool(forKey: "sidebar.expandPlayers"))
         take(\.showsSpotifyPlayer, store.bool(forKey: SpotifyPlayer.settingKey))
         take(\.spotifyRowStyle, SpotifyRowStyle.key, store.string(forKey: SpotifyRowStyle.key).flatMap(SpotifyRowStyle.init), or: .thin)
         take(\.sideWidth, "sidebar.width", (store.object(forKey: "sidebar.width") as? Double).map { CGFloat($0) }
