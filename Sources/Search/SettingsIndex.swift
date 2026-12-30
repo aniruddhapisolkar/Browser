@@ -553,9 +553,6 @@ enum SettingsIndex {
         // Passwords
         .init(id: "passwords.open", group: "passwords", icon: "key.viewfinder",
               title: "Your passwords", detail: "Kept safe on your Mac, shown with Touch ID", words: ["keychain"]),
-        .init(id: "passwords.fill", group: "passwords", icon: "rectangle.and.pencil.and.ellipsis",
-              title: "Fill in sign-ins", detail: "Click a sign-in box and your accounts for the site hang from it",
-              keys: ["passwords.fill"], words: ["autofill", "login"]),
         .init(id: "passwords.fill.prove", group: "passwords", icon: "touchid",
               title: "Ask for Touch ID before filling", detail: "Or your Mac's password, before a saved password goes into a page",
               more: "Once you've said yes, Search doesn't ask again for a minute, until your Mac sleeps or locks. Apple Passwords and extensions ask in their own way.",

@@ -1248,9 +1248,7 @@ final class Preferences: ObservableObject {
         didSet { store.set(generatesPasswords, forKey: "passwords.generate") }
     }
     /// Put a kept name and password into a sign-in as soon as one appears.
-    @Published var fillsPasswords: Bool {
-        didSet { store.set(fillsPasswords, forKey: "passwords.fill") }
-    }
+    var fillsPasswords: Bool { get { true } set {} }
     /// Mark the focused verification field so macOS can suggest a code from
     /// Messages there (#2409). Off unless turned on.
     @Published var offersMessageCodes: Bool {
@@ -2292,7 +2290,6 @@ final class Preferences: ObservableObject {
         asksWhereToSave = store.bool(forKey: "downloads.ask")
         warnsDownloadingTwice = store.object(forKey: "downloads.twice") as? Bool ?? true
         generatesPasswords = store.bool(forKey: "passwords.generate")
-        fillsPasswords = store.object(forKey: "passwords.fill") as? Bool ?? true
         offersMessageCodes = store.object(forKey: "passwords.messages") as? Bool ?? false
         asksBeforeFilling = store.bool(forKey: "passwords.fill.prove")
         applePasswords = store.bool(forKey: "passwords.apple")
