@@ -1148,12 +1148,7 @@ final class Preferences: ObservableObject {
     @Published var tabClickKeepsName: Bool {
         didSet { store.set(tabClickKeepsName, forKey: "tabs.clickKeepsName") }
     }
-    @Published var tidiesTitles: Bool {
-        didSet {
-            store.set(tidiesTitles, forKey: "tabs.tidy")
-            if tidiesTitles != oldValue { TidyTitles.turned(tidiesTitles) }
-        }
-    }
+    var tidiesTitles: Bool { get { true } set {} }
     /// A double-click on a tab renames it, as Rename in its menu does; a
     /// click on the tab you're on still opens its address. Not in the column
     /// of icons, which has no title to type over (see
@@ -2342,7 +2337,6 @@ final class Preferences: ObservableObject {
         // Security's advice); a choice made before stands.
         tabClickAddressOnly = Retired.off("tabs.clickAddressOnly", store)
         tabClickKeepsName = store.bool(forKey: "tabs.clickKeepsName")
-        tidiesTitles = store.bool(forKey: "tabs.tidy")
         tabClickRenames = store.bool(forKey: "tabs.clickRenames")
         tabsOutPinless = store.bool(forKey: "tabs.outPinless")
         tabRowDoubleClickLikeTitleBar = store.bool(forKey: "tabs.doubleClickTitleBar")
