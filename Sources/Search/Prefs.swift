@@ -1016,9 +1016,7 @@ final class Preferences: ObservableObject {
     var switcherBehindFirst: Bool { get { false } set {} }
     /// The ⌃Tab switcher leaves out pinned tabs, showing only regular open
     /// tabs (see Browser.switcherRow). Off unless asked for (#1110).
-    @Published var switcherLeavesOutPins: Bool {
-        didSet { store.set(switcherLeavesOutPins, forKey: "tabs.switcherLeavesOutPins") }
-    }
+    var switcherLeavesOutPins: Bool { get { false } set {} }
     /// Next Tab, Previous Tab and ⌘1–9 count all pins unless asked otherwise.
     @Published var tabKeyPins: TabKeyPins {
         didSet { store.set(tabKeyPins.rawValue, forKey: TabKeyPins.key) }
@@ -2342,7 +2340,6 @@ final class Preferences: ObservableObject {
         undoReopensTab = Retired.on("tabs.undoReopens", store)
         // Built in, with no switch since 27 Nov 2026; a choice made before stands (see Retired).
         homeGrid = Retired.on("home.grid", store)
-        switcherLeavesOutPins = store.bool(forKey: "tabs.switcherLeavesOutPins")
         tabKeyPins = TabKeyPins(saved: store.string(forKey: TabKeyPins.key),
                                leavesOutPins: store.bool(forKey: TabKeyPins.legacyKey))
         // Built in, with no switch since 27 Nov 2026; a choice made before stands (see Retired).
