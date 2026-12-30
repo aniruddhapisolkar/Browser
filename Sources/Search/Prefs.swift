@@ -582,15 +582,7 @@ final class Preferences: ObservableObject {
     /// ⌘S makes the column icons only, and gives it its titles back, rather
     /// than folding it away: the tabs stay in sight (idea 620). Off unless
     /// asked for; Settings › Appearance › Tabs.
-    @Published var foldsToIcons: Bool {
-        didSet {
-            store.set(foldsToIcons, forKey: "sidebar.foldIcons")
-            // Turned off with the column turned by ⌘S: it goes back to the
-            // layout chosen in Settings, titles or icons, rather than
-            // staying as ⌘S left it with no ⌘S to undo it (#1882).
-            if !foldsToIcons, iconsTurnedByFold { undoFoldTurn() }
-        }
-    }
+    var foldsToIcons: Bool { get { false } set {} }
     /// The column of icons opened over the page as one pill per tab, with
     /// a row's full controls at its end, rather than the tile with its
     /// title beside it and its own corner cross and speaker. Off unless
@@ -2384,7 +2376,6 @@ final class Preferences: ObservableObject {
         extensionsAtTop = store.bool(forKey: "extensions.atTop")
         arcSidebar = store.bool(forKey: Preferences.arcSidebarKey)
         sideIcons = store.bool(forKey: "sidebar.icons")
-        foldsToIcons = store.bool(forKey: "sidebar.foldIcons")
         openedIconPills = store.bool(forKey: "sidebar.icons.pills")
         iconsTurnedByFold = store.bool(forKey: "sidebar.foldTurned")
         foldStaysPut = store.bool(forKey: "sidebar.foldStays")
@@ -2835,7 +2826,6 @@ final class Preferences: ObservableObject {
         let foldTurned = store.bool(forKey: "sidebar.foldTurned")
         take(\.sideIcons, store.bool(forKey: "sidebar.icons"))
         take(\.iconsTurnedByFold, foldTurned)
-        take(\.foldsToIcons, store.bool(forKey: "sidebar.foldIcons"))
         take(\.openedIconPills, store.bool(forKey: "sidebar.icons.pills"))
         take(\.foldStaysPut, store.bool(forKey: "sidebar.foldStays"))
         take(\.narrowed, store.bool(forKey: "sidebar.narrowed"))

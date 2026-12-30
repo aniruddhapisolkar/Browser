@@ -872,7 +872,6 @@ struct SettingsPanel: View {
         case SpotifyPlayer.settingKey: Switch(on: $prefs.showsSpotifyPlayer)
         case SpotifyRowStyle.key:
             Segmented(options: SpotifyRowStyle.allCases.map { ($0, $0.title) }, selection: $prefs.spotifyRowStyle)
-        case "sidebar.foldIcons": Switch(on: $prefs.foldsToIcons)
         case "sidebar.icons.pills": Switch(on: $prefs.openedIconPills)
         case "sidebar.foldStays": Switch(on: $prefs.foldStaysPut)
         case "layout.cards":
