@@ -318,13 +318,6 @@ enum SettingsIndex {
               title: "Save power in Low Power Mode", detail: "Less animation when the Mac saves power or runs hot; idle tabs sleep sooner",
               more: "In Low Power Mode, or while the Mac runs hot. Pages are left as they are.",
               keys: [Motion.lightKey], words: ["battery", "animations", "motion"], kind: .note, findOnly: true),
-        .init(id: "motion.extras", group: "motion", icon: "wind",
-              title: "Motion", detail: "Fewer animations, download arcs, or snappier space switches",
-              kind: .wide, advanced: true),
-        .init(id: "motion.instant", group: "motion", icon: "bolt",
-              title: "Reduce animations", detail: "Switching tabs, spaces and panels happens at once, without sliding or fading",
-              more: "For Search alone, whatever Reduce Motion in System Settings says. The tab ⌘1–⌘9 picks is lit at once, and the page shows at once.",
-              keys: [Motion.instantKey], words: ["animations", "motion", "instant", "faster", "reduce motion", "transitions"], advanced: true, within: "motion.extras"),
 
         // Tabs
         .init(id: "tabs.newPlace", group: "newtabs", icon: "arrow.right.to.line",

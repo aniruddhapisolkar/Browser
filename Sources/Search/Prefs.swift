@@ -1518,12 +1518,7 @@ final class Preferences: ObservableObject {
     }
     /// Every transition immediate, whatever the Mac's Reduce Motion says
     /// (see Motion.instant). Off unless turned on.
-    @Published var instantMotion: Bool {
-        didSet {
-            store.set(instantMotion, forKey: Motion.instantKey)
-            Motion.instant = instantMotion
-        }
-    }
+    var instantMotion: Bool { get { false } set {} }
     /// A new download's file arcs from the click into the downloads button,
     /// and a check shows in the button once it is in (DownloadFlight.swift).
     /// Off unless turned on; Reduce Motion skips both.
@@ -2663,9 +2658,7 @@ final class Preferences: ObservableObject {
         // Built in, with no switch since 27 Nov 2026; a choice made before stands (see Retired).
         lightMotion = Retired.on(Motion.lightKey, store)
         SwipeGlide.snappy = true
-        let instant = store.bool(forKey: Motion.instantKey)
-        instantMotion = instant
-        Motion.instant = instant
+        Motion.instant = false
         // Left behind by the Web Inspector's switch, from before it was
         // always there.
         store.removeObject(forKey: "inspector")
@@ -2783,7 +2776,6 @@ final class Preferences: ObservableObject {
         take(\.tabsOutPinless, store.bool(forKey: "tabs.outPinless"))
         take(\.tabRowDoubleClickLikeTitleBar, store.bool(forKey: "tabs.doubleClickTitleBar"))
         take(\.clearKeepsFront, store.bool(forKey: "tabs.clearKeepsFront"))
-        take(\.instantMotion, store.bool(forKey: Motion.instantKey))
         take(\.showsTabShortcuts, store.bool(forKey: "tabs.shortcuts"))
         take(\.copiesSelectedTabAddresses, store.bool(forKey: "tabs.copySelectedAddresses"))
         take(\.showsPullRequestStatus, store.bool(forKey: "tabs.pullRequestStatus"))
