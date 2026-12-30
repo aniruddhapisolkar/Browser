@@ -3034,6 +3034,7 @@ private struct SideFoot: View {
                 FetchDoor(browser: browser, gauge: gauge, arrowEdge: prefs.sidePosition == .right ? .leading : .trailing, live: live)
                 if !prefs.toolbar { ExtensionSlot(browser: browser, edge: prefs.sidePosition == .right ? .leading : .trailing, puzzle: prefs.footPuzzle, live: live && !prefs.extensionsAtTopShown, vertical: true) }
                 if !prefs.hidesBookmarksDoor { BookmarkDoor(browser: browser, arrowEdge: prefs.sidePosition == .right ? .leading : .trailing) }
+                SettingsDoor(browser: browser)
                 SpaceButtons(browser: browser, vertical: true)
                 if browser.showsSpaces && !prefs.showsSpaceButtons { SpaceDot(browser: browser) }
                 if prefs.showsProfileDoor { ProfileBadge(browser: browser) }
@@ -3051,6 +3052,7 @@ private struct SideFoot: View {
                 if browser.showsSpaces && !prefs.showsSpaceButtons { SpaceDot(browser: browser, names: false) }
                 FetchDoor(browser: browser, gauge: gauge, arrowEdge: .bottom, live: live)
                 if !prefs.hidesBookmarksDoor { BookmarkDoor(browser: browser, arrowEdge: .bottom) }
+                SettingsDoor(browser: browser)
                 SpaceButtons(browser: browser)
                 if !prefs.toolbar { ExtensionSlot(browser: browser, edge: .bottom, room: prefs.extensionsAtAddressShown ? 0 : room, puzzle: prefs.footPuzzle, live: live && !prefs.extensionsAtTopShown) }
             }
@@ -3064,6 +3066,7 @@ private struct SideFoot: View {
                 if browser.showsSpaces && !buttonsShown { SpaceDot(browser: browser) }
                 if !prefs.toolbar { ExtensionSlot(browser: browser, edge: prefs.sidePosition == .right ? .leading : .trailing, room: prefs.extensionsAtAddressShown ? 0 : room, puzzle: prefs.footPuzzle, live: live && !prefs.extensionsAtTopShown, rows: 2) }
                 if !prefs.hidesBookmarksDoor { BookmarkDoor(browser: browser, arrowEdge: prefs.sidePosition == .right ? .leading : .trailing) }
+                SettingsDoor(browser: browser)
                 if buttonsShown { SpaceButtons(browser: browser, squeezes: true, plus: false, width: width) }
                 // Only while a download is running, and a moment after.
                 FetchDoor(browser: browser, gauge: gauge, arrowEdge: prefs.sidePosition == .right ? .leading : .trailing, live: live)
@@ -3089,7 +3092,7 @@ private struct SideFoot: View {
     /// How many doors the foot has, stacked: what the rows stop short of.
     /// `dot`: the window shows its spaces (Browser.showsSpaces).
     @MainActor static func doors(_ prefs: Preferences, _ gauge: FetchGauge, hanging: Bool = false, spaces: Int = 0, dot: Bool = true) -> Int {
-        var kept = spaces  // a button per space (SpaceButtons)
+        var kept = spaces + 1  // a button per space (SpaceButtons) and Settings
         if prefs.footPuzzle { kept += 1 }  // the puzzle
         if !prefs.hidesBookmarksDoor { kept += 1 }
         if dot && prefs.usesSpaces && !prefs.showsSpaceButtons { kept += 1 }  // the dot
@@ -3102,7 +3105,7 @@ private struct SideFoot: View {
     /// The doors that always show, and downloads, side by side: what the
     /// lights' row must have to take them (SideBar.doorsUp).
     @MainActor static func keptWidth(_ prefs: Preferences, spaces: Int = 0, dot: Bool = true) -> CGFloat {
-        var kept = 1 + spaces  // downloads and a button per space
+        var kept = 2 + spaces  // downloads, Settings, and a button per space
         if prefs.footPuzzle { kept += 1 }  // the puzzle
         if !prefs.hidesBookmarksDoor { kept += 1 }
         if dot && prefs.usesSpaces && !prefs.showsSpaceButtons { kept += 1 }  // the dot
@@ -3126,7 +3129,7 @@ private struct SideFoot: View {
         guard !vertical, !up else { return true }
         let spaces = SpaceButtons.count(for: browser, width: width)
         guard spaces > 0 else { return true }
-        var doors = 0
+        var doors = 1  // Settings
         if puzzleDrawn { doors += 1 }
         if !prefs.hidesBookmarksDoor { doors += 1 }
         if browser.showsSpaces && prefs.showsSpreadDoor { doors += 1 }  // every space side by side
@@ -3158,7 +3161,7 @@ private struct SideFoot: View {
     /// is 26 points, with 2 between them.
     private var room: Int {
         let door: CGFloat = 26 + 2
-        var kept = buttonsShown ? SpaceButtons.count(for: browser) : 0  // the spaces' buttons
+        var kept = (buttonsShown ? SpaceButtons.count(for: browser) : 0) + 1  // the spaces' buttons and Settings
         if prefs.footPuzzle { kept += 1 }  // the puzzle
         if !prefs.hidesBookmarksDoor { kept += 1 }
         if browser.showsSpaces && !buttonsShown { kept += 1 }  // the dot
@@ -3168,6 +3171,37 @@ private struct SideFoot: View {
         if up || FetchDoor.shows(gauge, prefs, hanging: browser.downloadsHanging) { kept += 1 }
         let free = (up ? width : width - 2 * 10) + 2 - CGFloat(kept) * door
         return max(0, Int((free / door).rounded(.down)))
+    }
+}
+
+/// Opens Settings from beside the bookmarks button.
+struct SettingsDoor: View {
+    @ObservedObject var browser: Browser
+
+    var body: some View {
+        if let tab = browser.active {
+            Face(browser: browser, tab: tab)
+        } else {
+            SettingsDoor.door(browser, open: false)
+        }
+    }
+
+    private static func door(_ browser: Browser, open: Bool) -> some View {
+        Door(icon: open ? "gearshape.fill" : "gearshape",
+             on: open,
+             help: "Settings",
+             shortcut: "app.settings") {
+            browser.tuning = true
+        }
+    }
+
+    private struct Face: View {
+        let browser: Browser
+        @ObservedObject var tab: Tab
+
+        var body: some View {
+            SettingsDoor.door(browser, open: tab.page?.kind == .settings)
+        }
     }
 }
 
