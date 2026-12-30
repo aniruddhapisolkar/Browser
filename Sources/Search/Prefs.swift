@@ -588,9 +588,7 @@ final class Preferences: ObservableObject {
     /// title beside it and its own corner cross and speaker. Off unless
     /// asked for; Settings › Appearance › Tabs, inside ⌘S makes the
     /// column icons only.
-    @Published var openedIconPills: Bool {
-        didSet { store.set(openedIconPills, forKey: "sidebar.icons.pills") }
-    }
+    var openedIconPills: Bool { get { false } set {} }
     /// The column turned to icons only, or back to its titles, by ⌘S
     /// (foldsToIcons) rather than as chosen in Settings: sideIcons is then
     /// the other way from the layout chosen (#1882).
@@ -2376,7 +2374,6 @@ final class Preferences: ObservableObject {
         extensionsAtTop = store.bool(forKey: "extensions.atTop")
         arcSidebar = store.bool(forKey: Preferences.arcSidebarKey)
         sideIcons = store.bool(forKey: "sidebar.icons")
-        openedIconPills = store.bool(forKey: "sidebar.icons.pills")
         iconsTurnedByFold = store.bool(forKey: "sidebar.foldTurned")
         foldStaysPut = store.bool(forKey: "sidebar.foldStays")
         narrowed = store.bool(forKey: "sidebar.narrowed")
@@ -2826,7 +2823,6 @@ final class Preferences: ObservableObject {
         let foldTurned = store.bool(forKey: "sidebar.foldTurned")
         take(\.sideIcons, store.bool(forKey: "sidebar.icons"))
         take(\.iconsTurnedByFold, foldTurned)
-        take(\.openedIconPills, store.bool(forKey: "sidebar.icons.pills"))
         take(\.foldStaysPut, store.bool(forKey: "sidebar.foldStays"))
         take(\.narrowed, store.bool(forKey: "sidebar.narrowed"))
         take(\.expandPlayers, store.bool(forKey: "sidebar.expandPlayers"))

@@ -204,10 +204,6 @@ enum SettingsIndex {
         .init(id: "window.column", group: "window", icon: "sidebar.left",
               title: "The column", detail: "How it folds and slides, its buttons, and the card in full screen",
               kind: .wide, advanced: true),
-        .init(id: "sidebar.icons.pills", group: "window", icon: "capsule",
-              title: "Opened icons as one pill per tab", detail: "Tile and title together as one pill, with the tab's close and speaker at its end",
-              more: "Off, the title sits beside the tile as it did, and the tile keeps its own corner cross and speaker.",
-              keys: ["sidebar.icons.pills"], words: ["pill", "opened", "icons only", "hover", "titles", "close button", "speaker"], advanced: true, within: "window.column"),
         .init(id: "sidebar.foldStays", group: "window", icon: "hand.raised",
               title: "Only ⌘S brings the folded column back", detail: "The pointer at the window's edge leaves a column folded with ⌘S folded",
               more: "Off, the pointer pushed against the window's edge, or flung past it, brings the folded column out over the page, as in Arc. A column hidden until the pointer reaches the edge still comes from the edge.",
@@ -1737,7 +1733,6 @@ extension SettingsIndex {
             "swipe.history": prefs.holdsHistory,
             "tabs.address": prefs.showsAddress,
             "tabs.pullRequestStatus": prefs.showsPullRequestStatus,
-            "sidebar.icons.pills": prefs.openedIconPills,
             "links.show": prefs.showsLinks,
             "float.flicks": prefs.floatFlicks,
             "arc": prefs.looksLikeArc,
@@ -1767,9 +1762,6 @@ extension SettingsIndex {
         case "tabs.pullRequestStatus":
             guard let on = value as? Bool else { return false }
             prefs.showsPullRequestStatus = on
-        case "sidebar.icons.pills":
-            guard let on = value as? Bool else { return false }
-            prefs.openedIconPills = on
         case "tabs.sleep":
             guard let choice = (value as? String).flatMap(SleepChoice.init) else { return false }
             prefs.sleepChoice = choice
