@@ -726,7 +726,6 @@ struct SettingsPanel: View {
         case "pins.meetings" where meetingsDenied: return "Calendars access is off in System Settings › Privacy & Security"
         case "shield": return shield.trouble ?? item.detail
         case "updates.version": return versionDetail
-        case "arc.import": return arcHere ? item.detail : "Arc isn't on this Mac. Bring Things Over can read an export"
         default: return item.detail
         }
     }
@@ -1013,21 +1012,6 @@ struct SettingsPanel: View {
     @ViewBuilder
     private func spacesControl(_ id: String) -> some View {
         switch id {
-        case "arc.setup":
-            if likeArc.undoable(prefs) {
-                Pill("Undo") {
-                    withAnimation(Motion.glide) { likeArc.undo(prefs) }
-                    browser.announce("Put back as it was")
-                }
-            } else if prefs.looksLikeArc {
-                Always(text: "Set up")
-            } else {
-                Pill("Set Up", filled: true) { setUpLikeArc() }
-            }
-        case "arc.import":
-            Pill("Bring Over…") { browser.lead(to: InternalPage(.importing, "Arc")) }
-                .disabled(!arcHere)
-                .opacity(arcHere ? 1 : 0.4)
         case "spaces": Switch(on: $prefs.usesSpaces)
         case "signins.manage": Pill("Choose…") { query = ""; page = .signIns }
         case "spaces.commandNumbers": Switch(on: $prefs.spacesOnCommand)
