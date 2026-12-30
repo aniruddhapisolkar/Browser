@@ -987,9 +987,7 @@ final class Preferences: ObservableObject {
     /// in Safari and Chrome, rather than putting the field away first
     /// (#1840). ⌘T's floating new tab is still only dismissed. Off unless
     /// asked for.
-    @Published var closeUnderField: Bool {
-        didSet { store.set(closeUnderField, forKey: "tabs.closeUnderField") }
-    }
+    var closeUnderField: Bool { get { false } set {} }
     /// Close Tab can remove a grouped tab on the first press, without
     /// putting its page away first. Off unless asked for.
     var closesGroupedTabs: Bool { get { false } set {} }
@@ -2342,7 +2340,6 @@ final class Preferences: ObservableObject {
         lazyTabs = store.bool(forKey: "tabs.lazy")
         // Built in, with no switch since 27 Nov 2026; a choice made before stands (see Retired).
         newTabAfterLast = Retired.on("tabs.newAfterLast", store)
-        closeUnderField = store.bool(forKey: "tabs.closeUnderField")
         // Built in, with no switch since 27 Nov 2026; a choice made before stands (see Retired).
         undoReopensTab = Retired.on("tabs.undoReopens", store)
         // Built in, with no switch since 27 Nov 2026; a choice made before stands (see Retired).
