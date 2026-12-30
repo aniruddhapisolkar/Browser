@@ -977,12 +977,7 @@ final class Preferences: ObservableObject {
     /// ⌘W on the window's last tab, a blank one, leaves it rather than
     /// closing the window (see Browser.close); ⇧⌘W still closes it. Off
     /// unless asked for.
-    @Published var keepWindowAfterLast: Bool {
-        didSet {
-            store.set(keepWindowAfterLast, forKey: "tabs.keepWindow")
-            if keepWindowAfterLast, closesWindowWithLastPage { closesWindowWithLastPage = false }
-        }
-    }
+    var keepWindowAfterLast: Bool { get { false } set {} }
     /// ⌘W on a window's only page closes the window, as in Safari and
     /// Chrome, rather than leaving an empty tab (#1839): the other end of
     /// keepWindowAfterLast, so turning one on turns the other off. Off
@@ -2352,7 +2347,6 @@ final class Preferences: ObservableObject {
         lazyTabs = store.bool(forKey: "tabs.lazy")
         // Built in, with no switch since 27 Nov 2026; a choice made before stands (see Retired).
         newTabAfterLast = Retired.on("tabs.newAfterLast", store)
-        keepWindowAfterLast = store.bool(forKey: "tabs.keepWindow")
         closesWindowWithLastPage = store.bool(forKey: "tabs.closeWindowWithPage") && !store.bool(forKey: "tabs.keepWindow")
         closeUnderField = store.bool(forKey: "tabs.closeUnderField")
         // Built in, with no switch since 27 Nov 2026; a choice made before stands (see Retired).
