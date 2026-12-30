@@ -1718,9 +1718,7 @@ final class Preferences: ObservableObject {
     /// ⌘1–9 always stay on the tab they go to: a pin's number pressed again
     /// on that pin does nothing, rather than going back to the tab before it
     /// (`pinNumberGoesBack`). Off unless turned on (#2604).
-    @Published var tabNumberStays: Bool {
-        didSet { store.set(tabNumberStays, forKey: "tabs.numberStays") }
-    }
+    var tabNumberStays: Bool { get { false } set {} }
     /// Where Downloads opens, from its button, ⇧⌘J or the menu (see
     /// Browser.showDownloads). A tab unless asked for.
     @Published var downloadsOpening: DownloadsOpening {
@@ -2556,7 +2554,6 @@ final class Preferences: ObservableObject {
         bookmarksFromMenu = store.bool(forKey: "bookmarks.fromMenu")
         goToSelection = store.object(forKey: "menu.goToSelection") as? Bool ?? true
         offersOtherBrowsers = store.bool(forKey: "menu.otherBrowsers")
-        tabNumberStays = store.bool(forKey: "tabs.numberStays")
         bookmarksAfterHistory = store.bool(forKey: "field.bookmarksAfter")
         downloadsOpening = store.string(forKey: "downloads.open").flatMap(DownloadsOpening.init(rawValue:)) ?? .tab
         let links = store.object(forKey: "links.show") as? Bool ?? true

@@ -350,9 +350,6 @@ enum SettingsIndex {
               title: "Pins counted by Next Tab, Previous Tab and ⌘1–9", detail: "Count all pinned tabs, pinned squares only, or no pinned tabs",
               more: "The keys always count regular tabs. Pinned squares only counts the squares first and passes over pinned rows, inside and outside folders.",
               keys: [TabKeyPins.key, TabKeyPins.legacyKey], words: ["next tab", "previous tab", "cmd 1", "numbers", "pins", "pinned", "rows", "squares", "exclude", "skip"], advanced: true, within: "tabs.switcher"),
-        .init(id: "tabs.numberStays", group: "closing", icon: "number",
-              title: "⌘1–9 always stay on the tab", detail: "A pin's number pressed again stays on the pin, rather than going back",
-              keys: ["tabs.numberStays"], words: ["cmd 1", "numbers", "toggle", "go back", "press again", "pins"], advanced: true, within: "tabs.switcher"),
         .init(id: "tabs.lazy", group: "newtabs", icon: "hourglass",
               title: "Load background tabs when you go to them", detail: "A link opened behind the page waits until you go to its tab",
               more: "With ⌘-click, the middle button, or a batch of links from another app. ⇧⌘-click still takes you there at once.",
@@ -1642,9 +1639,6 @@ extension SettingsIndex {
             prefs.newTabAfterCurrent = on
             guard let on = value as? Bool else { return false }
             prefs.groupsCommandLinks = on
-        case "tabs.numberStays":
-            guard let on = value as? Bool else { return false }
-            prefs.tabNumberStays = on
         case "field.bookmarksAfter":
             guard let on = value as? Bool else { return false }
             prefs.bookmarksAfterHistory = on

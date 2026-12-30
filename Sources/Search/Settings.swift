@@ -932,7 +932,6 @@ struct SettingsPanel: View {
             .labelsHidden()
             .pickerStyle(.menu)
             .fixedSize()
-        case "tabs.numberStays": Switch(on: $prefs.tabNumberStays)
         case "tabs.keysLeaveOutPins":
             Picker("Pins counted by tab shortcuts", selection: $prefs.tabKeyPins) {
                 Text("All pinned tabs").tag(TabKeyPins.all)
