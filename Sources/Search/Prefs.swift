@@ -1660,9 +1660,7 @@ final class Preferences: ObservableObject {
     }
     /// With links from other apps: ask which space each opens in, before it
     /// loads (see LinkChooser.swift). Off unless asked for.
-    @Published var asksSpaceForLinks: Bool {
-        didSet { store.set(asksSpaceForLinks, forKey: "links.ask") }
-    }
+    var asksSpaceForLinks: Bool { get { false } set {} }
     /// Where each site went last, newest first, for that panel to pick first.
     @Published var linkChoices: [LinkChooser.Choice] {
         didSet { store.set(linkChoices.map(\.plist), forKey: "links.ask.last") }
@@ -2424,7 +2422,6 @@ final class Preferences: ObservableObject {
         spaceRoutes = (store.array(forKey: SpaceRoutes.rulesKey) ?? []).compactMap(SpaceRoute.init(plist:))
         panelOwnSites = (store.array(forKey: PanelSites.ownKey) ?? []).compactMap(PanelSites.Own.init(plist:))
         spaceForOtherLinks = store.string(forKey: SpaceRoutes.otherKey).flatMap(UUID.init)
-        asksSpaceForLinks = store.bool(forKey: "links.ask")
         linkChoices = (store.array(forKey: "links.ask.last") ?? []).compactMap(LinkChooser.Choice.init(plist:))
         bookmarksIconsOnly = store.bool(forKey: "bookmarks.iconsOnly")
         bookmarksFromMenu = store.bool(forKey: "bookmarks.fromMenu")
