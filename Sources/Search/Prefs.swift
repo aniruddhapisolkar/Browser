@@ -655,9 +655,7 @@ final class Preferences: ObservableObject {
     /// Back, forward and reload one above the other under the lights in that
     /// strip too, as icons only has them; off, they stay on their keys
     /// (X, 15 Dec). Off unless asked for.
-    @Published var stripHelm: Bool {
-        didSet { store.set(stripHelm, forKey: "sidebar.narrowIcons.helm") }
-    }
+    var stripHelm: Bool { get { true } set {} }
     /// Whether the column is showing as icons now: down a side, and asked
     /// for, or pulled narrow enough to become the strip.
     var iconColumn: Bool { sidebar && sideIcons && !iconsOpened || narrowStrip }
@@ -2390,7 +2388,6 @@ final class Preferences: ObservableObject {
         openedIconPills = store.bool(forKey: "sidebar.icons.pills")
         iconsTurnedByFold = store.bool(forKey: "sidebar.foldTurned")
         foldStaysPut = store.bool(forKey: "sidebar.foldStays")
-        stripHelm = store.bool(forKey: "sidebar.narrowIcons.helm")
         narrowed = store.bool(forKey: "sidebar.narrowed")
         // Built in, with no switch since 27 Nov 2026; a choice made before stands (see Retired).
         showsPlayer = Retired.on("sidebar.player", store)
@@ -2841,7 +2838,6 @@ final class Preferences: ObservableObject {
         take(\.foldsToIcons, store.bool(forKey: "sidebar.foldIcons"))
         take(\.openedIconPills, store.bool(forKey: "sidebar.icons.pills"))
         take(\.foldStaysPut, store.bool(forKey: "sidebar.foldStays"))
-        take(\.stripHelm, store.bool(forKey: "sidebar.narrowIcons.helm"))
         take(\.narrowed, store.bool(forKey: "sidebar.narrowed"))
         take(\.expandPlayers, store.bool(forKey: "sidebar.expandPlayers"))
         take(\.showsSpotifyPlayer, store.bool(forKey: SpotifyPlayer.settingKey))

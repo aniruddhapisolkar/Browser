@@ -936,11 +936,6 @@ struct SettingsPanel: View {
                 get: { prefs.arcSidebar },
                 set: { on in withAnimation(Motion.glide) { prefs.arcSidebar = on } }
             ))
-        case "sidebar.narrowIcons.helm":
-            Switch(on: Binding(
-                get: { prefs.stripHelm },
-                set: { on in withAnimation(Motion.glide) { prefs.stripHelm = on } }
-            ))
         case "sidebar.doorsUp":
             Switch(on: Binding(
                 get: { prefs.doorsUp },
