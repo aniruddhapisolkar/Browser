@@ -443,9 +443,6 @@ enum SettingsIndex {
               title: "Reading mode follows light and dark", detail: "In a dark window the article is light on dark",
               more: "A small switch in its corner makes an article light, dark or as the window is, kept for the next one.",
               keys: ["reader.follows"], words: ["reader", "dark"], kind: .note, findOnly: true),
-        .init(id: YouTubePiPSkip.key, group: "video", icon: "forward.end",
-              title: "Show YouTube’s Skip Ad in floating video", detail: "In Search’s window, when YouTube lets you skip the ad",
-              keys: [YouTubePiPSkip.key], words: ["youtube", "ads", "skip", "picture in picture", "pip"], within: "float.style"),
         .init(id: "float.own", group: "video", icon: "pip.exit",
               title: "Float the video on its own", detail: "A playing video comes out when you leave its tab, or Search",
               more: "It goes back into its tab when you return, and stays put while its window is still in view on another screen. ⇧⌘P still floats one by hand. A Google Meet call has its own switch: Google Meet's own mini window.",
@@ -1101,7 +1098,6 @@ enum SettingsIndex {
         }
         switch item.id {
         // Shown while on whatever the look, so it can always be turned off.
-        case YouTubePiPSkip.key: return prefs.floatStyle == .search
         case "sidebar.roomy", "sidebar.player", "sidebar.expandPlayers", "sidebar.spotify", "sidebar.doorsUp", "sidebar.foldButton", "sidebar.narrowIcons", "sidebar.arc": return prefs.sidebar && !prefs.sideIcons
         case "sidebar.narrowIcons.helm": return prefs.sidebar && !prefs.sideIcons && prefs.narrowsToIcons && !prefs.toolbar && prefs.helmDoors > 0
         // Above the page with the address, the doors aren't in the column;
@@ -1199,7 +1195,6 @@ enum SettingsIndex {
     static func needs(_ item: SettingsItem) -> String {
         switch item.id {
         case "passwords.generate": return item.more ?? item.detail
-        case YouTubePiPSkip.key: return "Choose Search’s window under Browsing › The floating video"
         case "toolbar.left", "tabs.compact", "address.width", "window.top": return "Only with the tabs across the top"
         case "tabs.click": return "Only with titles in the column or tabs across the top"
         case "sidebar.roomy", "sidebar.doorsUp", "sidebar.foldButton", "sidebar.narrowIcons", "sidebar.arc": return "Only with titles in the column"
@@ -1521,7 +1516,6 @@ extension SettingsIndex {
         case "tabs.sleep":
             guard let choice = (value as? String).flatMap(SleepChoice.init) else { return false }
             prefs.sleepChoice = choice
-        case YouTubePiPSkip.key:
             guard let on = value as? Bool else { return false }
             prefs.floatYouTubeSkipAd = on
         case "float.own":

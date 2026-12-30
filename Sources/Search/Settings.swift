@@ -1000,7 +1000,6 @@ struct SettingsPanel: View {
                 }
             }
         case "links.little": ExternalLinkDestination(little: $prefs.littleLinks, usesSpaces: prefs.usesSpaces)
-        case YouTubePiPSkip.key: Switch(on: $prefs.floatYouTubeSkipAd)
         case ScrolledPast.key: Switch(on: $prefs.floatsScrolled)
         case "float.own":
             Segmented(options: FloatOwn.allCases.map { ($0, $0.title) }, selection: $prefs.floatOwn, wide: true)
