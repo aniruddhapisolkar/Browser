@@ -714,7 +714,6 @@ struct SettingsPanel: View {
             return isDefault ? "Search is the default browser on this Mac" : item.detail
         case "search.engine": return searchDetail
         case "search.keywords": return keywordDetail
-        case "passwords.save": return savingDetail
         case "passkeys":
             return !prefs.passkeysPossible
                 ? "Needs an Apple entitlement this build doesn't have"
@@ -1026,7 +1025,6 @@ struct SettingsPanel: View {
     private func keptControl(_ id: String) -> some View {
         switch id {
         case "passwords.open": Pill("Open…") { browser.lead(to: InternalPage(.passwords)) }
-        case "passwords.save": Switch(on: $prefs.savesPasswords)
         case "passwords.generate": Switch(on: $prefs.generatesPasswords)
         case "passwords.fill": Switch(on: $prefs.fillsPasswords)
         case "passwords.messages": Switch(on: $prefs.offersMessageCodes)

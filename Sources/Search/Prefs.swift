@@ -1242,9 +1242,7 @@ final class Preferences: ObservableObject {
         didSet { store.set(warnsDownloadingTwice, forKey: "downloads.twice") }
     }
     /// Offer to keep a password the first time a site sees it.
-    @Published var savesPasswords: Bool {
-        didSet { store.set(savesPasswords, forKey: "passwords.save") }
-    }
+    var savesPasswords: Bool { get { true } set {} }
     /// Offer a strong password on sign-up and password change forms.
     @Published var generatesPasswords: Bool {
         didSet { store.set(generatesPasswords, forKey: "passwords.generate") }
@@ -2293,7 +2291,6 @@ final class Preferences: ObservableObject {
         // whoever is working beside it.
         asksWhereToSave = store.bool(forKey: "downloads.ask")
         warnsDownloadingTwice = store.object(forKey: "downloads.twice") as? Bool ?? true
-        savesPasswords = store.object(forKey: "passwords.save") as? Bool ?? true
         generatesPasswords = store.bool(forKey: "passwords.generate")
         fillsPasswords = store.object(forKey: "passwords.fill") as? Bool ?? true
         offersMessageCodes = store.object(forKey: "passwords.messages") as? Bool ?? false

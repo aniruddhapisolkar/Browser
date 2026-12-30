@@ -553,9 +553,6 @@ enum SettingsIndex {
         // Passwords
         .init(id: "passwords.open", group: "passwords", icon: "key.viewfinder",
               title: "Your passwords", detail: "Kept safe on your Mac, shown with Touch ID", words: ["keychain"]),
-        .init(id: "passwords.save", group: "passwords", icon: "square.and.arrow.down",
-              title: "Offer to save passwords", detail: "Asked once per site, never again for a site you refuse",
-              keys: ["passwords.save"], words: ["save password"]),
         .init(id: "passwords.fill", group: "passwords", icon: "rectangle.and.pencil.and.ellipsis",
               title: "Fill in sign-ins", detail: "Click a sign-in box and your accounts for the site hang from it",
               keys: ["passwords.fill"], words: ["autofill", "login"]),
