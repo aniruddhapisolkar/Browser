@@ -334,8 +334,6 @@ final class MeetingsTests: XCTestCase {
         prefs.showsMeetingCountdown = true
         XCTAssertFalse(MeetingClock.shared.watching, "no square, nothing runs")
         XCTAssertFalse(MeetingClock.shared.holdsStore)
-        XCTAssertFalse(SyncSettings.known.contains { $0.hasPrefix("pins.meetings") })
-        XCTAssertFalse(SyncSettings.items(prefs).keys.contains { $0.contains("meetings") })
         let layout = String(decoding: try JSONEncoder().encode(SettingsTransfer.Layout.capture(prefs)), as: UTF8.self)
         XCTAssertFalse(layout.localizedCaseInsensitiveContains("meeting"))
         XCTAssertFalse(layout.contains("made-up-calendar"))

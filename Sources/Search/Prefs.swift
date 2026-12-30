@@ -1209,14 +1209,6 @@ final class Preferences: ObservableObject {
         get { StartupMode(fresh: startsFresh) }
         set { startsFresh = newValue.fresh }
     }
-    /// Ask before the Quit menu or ⌘Q closes the app. Off unless asked for.
-    @Published var confirmsQuit: Bool {
-        didSet { store.set(confirmsQuit, forKey: Preferences.confirmQuitKey) }
-    }
-    nonisolated static let confirmQuitKey = "quit.confirm"
-    @Published var localMarkdown: Bool {
-        didSet { store.set(localMarkdown, forKey: "markdown.local") }
-    }
     @Published var findCenters: Bool {
         didSet { store.set(findCenters, forKey: Preferences.findCenterKey) }
     }
@@ -1270,14 +1262,6 @@ final class Preferences: ObservableObject {
     /// turned off.
     @Published var pinPreviews: Bool {
         didSet { store.set(pinPreviews, forKey: "pins.preview") }
-    }
-    /// The Mac's screenshots listed in Downloads as they are taken
-    /// (Screenshots.swift). Off unless turned on: it reads a folder of yours.
-    @Published var screenshotsInDownloads: Bool {
-        didSet {
-            store.set(screenshotsInDownloads, forKey: Screenshots.key)
-            Screenshots.shared.watch(screenshotsInDownloads)
-        }
     }
     /// Tab titles in full ink (black or white) instead of the soft greys
     /// used for tabs that aren't the one you're on. Off unless asked for.
@@ -1403,45 +1387,8 @@ final class Preferences: ObservableObject {
         )
         return (value as? Bool) == true
     }
-    @Published var downloads: URL {
-        didSet { store.set(downloads.path, forKey: "downloads") }
-    }
     @Published var asksWhereToSave: Bool {
-        didSet {
-            store.set(asksWhereToSave, forKey: "downloads.ask")
-            if !asksWhereToSave { downloadChoices.removeAll() }
-        }
-    }
-    @Published var remembersDownloadFolder: Bool {
-        didSet {
-            store.set(remembersDownloadFolder, forKey: "downloads.rememberFolder")
-            if !remembersDownloadFolder { downloadChoices.removeAll() }
-        }
-    }
-
-    /// Only for this run. A new Save to folder takes precedence over an old pick.
-    struct DownloadScope: Hashable {
-        let profile: UUID
-        let space: UUID?
-    }
-    private var downloadChoices: [DownloadScope: (base: URL, folder: URL)] = [:]
-
-    func downloadPanelFolder(for scope: DownloadScope?, defaultFolder: URL) -> URL {
-        guard asksWhereToSave, remembersDownloadFolder, let scope,
-              let choice = downloadChoices[scope] else { return defaultFolder }
-        var directory: ObjCBool = false
-        guard choice.base == defaultFolder,
-              FileManager.default.fileExists(atPath: choice.folder.path, isDirectory: &directory),
-              directory.boolValue else {
-            downloadChoices[scope] = nil
-            return defaultFolder
-        }
-        return choice.folder
-    }
-
-    func rememberDownload(_ file: URL, for scope: DownloadScope?, defaultFolder: URL) {
-        guard asksWhereToSave, remembersDownloadFolder, let scope else { return }
-        downloadChoices[scope] = (defaultFolder, file.deletingLastPathComponent())
+        didSet { store.set(asksWhereToSave, forKey: "downloads.ask") }
     }
     /// Ask before downloading a file again (idea 512): one still coming
     /// in is shown in Downloads instead, one already here is asked about.
@@ -1824,7 +1771,12 @@ final class Preferences: ObservableObject {
     /// The webmail email links open in (see Webmail.swift). None unless
     /// asked for: the Mac's mail app, as before.
     @Published var webmail: Webmail {
-        didSet { store.set(webmail.rawValue, forKey: "mail.webmail") }
+        didSet {
+            store.set(webmail.rawValue, forKey: "mail.webmail")
+            if webmail != .none && oldValue != webmail && !Mail.isDefault && !Store.testing {
+                Mail.becomeDefault { _ in }
+            }
+        }
     }
     /// A link from another app to a page already open in a tab goes to that
     /// tab instead of a new tab or a small window (see Links.little). Off
@@ -1915,19 +1867,6 @@ final class Preferences: ObservableObject {
     /// Where each site went last, newest first, for that panel to pick first.
     @Published var linkChoices: [LinkChooser.Choice] {
         didSet { store.set(linkChoices.map(\.plist), forKey: "links.ask.last") }
-    }
-    /// The downloads button always in the chrome, not only while something
-    /// downloads (see Fetching.swift). Off unless asked for.
-    @Published var alwaysShowsDownloads: Bool {
-        didSet { store.set(alwaysShowsDownloads, forKey: "downloads.button") }
-    }
-    /// A download's Show in Finder, Resume and Remove as a folder, ▶
-    /// and a red ✕, not words (see DownloadsPanel). Off unless asked for.
-    @Published var downloadIcons: Bool {
-        didSet { store.set(downloadIcons, forKey: "downloads.icons") }
-    }
-    @Published var showsDownloadSpeed: Bool {
-        didSet { store.set(showsDownloadSpeed, forKey: "downloads.speed") }
     }
     /// ⌘1–9 always stay on the tab they go to: a pin's number pressed again
     /// on that pin does nothing, rather than going back to the tab before it
@@ -2375,20 +2314,6 @@ final class Preferences: ObservableObject {
     /// adds a command, so there is no switch. Still a property, for the
     /// code that asks and the tests that turn it off; never written.
     @Published var switcherKeys = true
-    /// The page in front offered to your iPhone, iPad and other Macs
-    /// through Handoff (see Handoff.swift). On for a new install once the
-    /// welcome is left, where its switch is in sight; off for an install
-    /// from before until asked for (SyncDefault.swift): its address leaves
-    /// this Mac, if only for your own devices.
-    @Published var handoff: Bool {
-        didSet { store.set(handoff, forKey: "handoff") }
-    }
-    /// The note after an update (WhatsNew.swift): on unless turned off, from
-    /// the card's own "Don't show this after updates" or Settings.
-    static let updateNoteKey = "whatsnew.note"
-    @Published var updateNote: Bool {
-        didSet { store.set(updateNote, forKey: Self.updateNoteKey) }
-    }
     /// "settings", "new tab" and the like, typed alone in the address field,
     /// reach that part of the app instead of asking a search engine for the
     /// word; part of one is offered (see AddressCommands.swift). On unless
@@ -2475,9 +2400,6 @@ final class Preferences: ObservableObject {
     }
 
     init() {
-        // First of all: whether this is a new install, before anything here
-        // writes a line that would make it look like one from before.
-        SyncDefault.settle(store, ranBefore: SidebarDefault.ranBefore(in: Store.folder))
         Preferences.settleLittleLinks(in: store)
         navigationLeft = store.bool(forKey: "toolbar.left")
         compactStrip = store.bool(forKey: "tabs.compact")
@@ -2645,8 +2567,6 @@ final class Preferences: ObservableObject {
         groupsCommandLinks = store.bool(forKey: "tabs.groupCommandLinks")
         newTabPlace = store.string(forKey: "tabs.newPlace").flatMap(NewTabPlace.init(rawValue:)) ?? .next
         startsFresh = store.bool(forKey: Preferences.freshKey)
-        confirmsQuit = store.bool(forKey: Preferences.confirmQuitKey)
-        localMarkdown = store.object(forKey: "markdown.local") as? Bool ?? true
         findCenters = store.bool(forKey: Preferences.findCenterKey)
         engineSuggests = store.bool(forKey: "search.suggest")
         siteNotifications = store.object(forKey: "notifications.ask") as? Bool ?? true
@@ -2662,7 +2582,6 @@ final class Preferences: ObservableObject {
         // other probe's pages on 127.0.0.1 wear the bar.
         developerLocal = store.object(forKey: DevMode.localKey) as? Bool ?? !Store.testing
         pinPreviews = Retired.on("pins.preview", store)
-        screenshotsInDownloads = store.bool(forKey: Screenshots.key)
         highContrastText = store.bool(forKey: "tabs.highContrast")
         // On for everyone who never touched it (Drice, 24 Oct 2026, on
         // Security's advice); a choice made before stands.
@@ -2719,14 +2638,7 @@ final class Preferences: ObservableObject {
         // A test run downloads into its own folder: ~/Downloads would have
         // macOS stop it to ask for access, with a dialog on the screen of
         // whoever is working beside it.
-        let testDownloads = Store.folder.appendingPathComponent("Downloads", isDirectory: true)
-        if Store.testing { try? FileManager.default.createDirectory(at: testDownloads, withIntermediateDirectories: true) }
-        downloads = Store.testing
-            ? testDownloads
-            : (store.string(forKey: "downloads")).map { URL(fileURLWithPath: $0) }
-                ?? FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask)[0]
         asksWhereToSave = store.bool(forKey: "downloads.ask")
-        remembersDownloadFolder = store.bool(forKey: "downloads.rememberFolder")
         warnsDownloadingTwice = store.object(forKey: "downloads.twice") as? Bool ?? true
         savesPasswords = store.object(forKey: "passwords.save") as? Bool ?? true
         generatesPasswords = store.bool(forKey: "passwords.generate")
@@ -2776,8 +2688,6 @@ final class Preferences: ObservableObject {
         aiModels = store.dictionary(forKey: "ai.models") as? [String: String] ?? [:]
         // Built in, with no switch since 27 Nov 2026; a choice made before stands (see Retired).
         commandBar = Retired.on("commandbar", store)
-        handoff = store.bool(forKey: "handoff")
-        updateNote = store.object(forKey: Self.updateNoteKey) as? Bool ?? true
         floatingNewTab = store.bool(forKey: "newtab.floating")
         fieldOnWindow = store.bool(forKey: "field.window")
         newTabFieldHigh = store.bool(forKey: "newtab.high")
@@ -2868,9 +2778,6 @@ final class Preferences: ObservableObject {
         bookmarksFromMenu = store.bool(forKey: "bookmarks.fromMenu")
         goToSelection = store.object(forKey: "menu.goToSelection") as? Bool ?? true
         offersOtherBrowsers = store.bool(forKey: "menu.otherBrowsers")
-        alwaysShowsDownloads = store.bool(forKey: "downloads.button")
-        downloadIcons = store.bool(forKey: "downloads.icons")
-        showsDownloadSpeed = store.bool(forKey: "downloads.speed")
         tabNumberStays = store.bool(forKey: "tabs.numberStays")
         bookmarksAfterHistory = store.bool(forKey: "field.bookmarksAfter")
         downloadsOpening = store.string(forKey: "downloads.open").flatMap(DownloadsOpening.init(rawValue:)) ?? .tab
@@ -3089,7 +2996,6 @@ final class Preferences: ObservableObject {
         take(\.bookmarksIconsOnly, store.bool(forKey: "bookmarks.iconsOnly"))
         take(\.bookmarksNewTabOnly, store.bool(forKey: "bookmarks.newTabOnly"))
         take(\.folderKeepsOpen, store.bool(forKey: "pins.folderKeepsOpen"))
-        take(\.alwaysShowsDownloads, store.bool(forKey: "downloads.button"))
     }
 
     /// The setting as its line reads, or `fallback` where there's no line,

@@ -72,7 +72,6 @@ enum SettingsIndex {
 
     static let groups: [SettingsGroup] = [
         .init(id: "browser", page: .general, title: "Your browser", icon: "globe.desk"),
-        .init(id: "devices", page: .general, title: "Sync and other devices", icon: "icloud"),
         .init(id: "downloads", page: .general, title: "Downloads", icon: "arrow.down.circle"),
 
         .init(id: "theme", page: .appearance, title: "Light and dark", icon: "circle.lefthalf.filled"),
@@ -160,12 +159,8 @@ enum SettingsIndex {
               words: ["default browser"]),
         .init(id: "mail.webmail", group: "browser", icon: "envelope",
               title: "Email links open in", detail: "Write in Gmail or another webmail, in a tab, instead of your mail app",
-              more: "Email (mailto:) links clicked in a page open the webmail's new message in a tab beside it, with the address, subject and text filled in. From a private tab too, in an ordinary tab, where you're signed in. Links from other apps go there once Search opens email links.",
+              more: "Email (mailto:) links clicked in a page open the webmail's new message in a tab beside it, with the address, subject and text filled in. From a private tab too, in an ordinary tab, where you're signed in. Choosing a webmail also makes Search ask macOS to open email links from other apps.",
               keys: ["mail.webmail"], words: ["email", "mailto", "gmail", "mail", "outlook", "fastmail", "proton", "webmail", "compose"]),
-        .init(id: "mail.default", group: "browser", icon: "envelope.badge",
-              title: "Make Search open email links", detail: "So links from other apps open your webmail too",
-              more: "macOS asks you to confirm. Pick another app in Mail › Settings › General › Default email reader to undo it.",
-              words: ["email", "mailto", "gmail", "mail", "default email", "handler"], parent: "mail.webmail"),
         .init(id: "general.import", group: "browser", icon: "square.and.arrow.down.on.square",
               title: "Bring things over", detail: "Bookmarks, history, passwords and extensions from another browser",
               more: "From another browser on this Mac, or from a file it exported. You can also save and restore Search settings here.",
@@ -182,59 +177,14 @@ enum SettingsIndex {
               title: "Export bookmarks", detail: "A profile's bookmarks, to a file any browser imports",
               more: "The bookmarks file (.html) every browser brings in, of the window's profile, one profile to a file. Tidied with another tool, it comes back through Bring Things Over › File… with Replace Bookmarks… beside File…, in place of the ones it came from. Also in File › Export Bookmarks….",
               words: ["export", "backup", "bookmarks", "html", "netscape", "save", "leave", "moving"], findOnly: true),
-        .init(id: "icloud", group: "devices", icon: "icloud",
-              title: "Sync with iCloud", detail: "Keeps tabs, pins, spaces and bookmarks the same on your iPhone and other Macs",
-              more: "Through your own iCloud, end to end encrypted: Search on your iPhone and your other Macs see this Mac's open tabs (under History and in the address field, as Tabs on Your Other Devices) and share its pins, spaces, bookmarks, search engine and look. Private tabs never go, nor your history, passwords, cookies or sign-ins. On for a new Search once you leave the welcome, where its switch is, so it can be turned off first; off for a Search you had before until you turn it on. Nothing leaves this Mac while it's off. The way to sync with your iPhone. With Sync Macs through a folder on as well, this Mac passes pins, spaces, bookmarks and settings between the two: your iPhone and a Mac on another iCloud account can share them through it.",
-              keys: ["icloud.sync"], words: ["restore bookmarks", "backup", "sync", "icloud", "iphone", "ios", "cloudkit", "other devices", "devices", "icloud tabs", "tabs on other devices", "handoff", "cloudkit sync", "iphone sync"]),
-        .init(id: "icloud.erase", group: "devices", icon: "trash",
-              title: "Delete Search's data from iCloud", detail: "For every device. What is on each one stays, and sync turns off here",
-              words: ["icloud", "delete", "erase", "remove", "sync"], parent: "icloud"),
-        .init(id: "handoff", group: "devices", icon: "iphone.and.arrow.forward",
-              title: "Handoff to your iPhone and iPad", detail: "The page in front comes up in their app switcher, as Safari's does",
-              more: "And at the end of the Dock on your other Macs. macOS carries the address to devices signed in to your Apple Account with Handoff on, in System Settings › General › AirDrop & Handoff on a Mac. Never a private tab or a space signed out of the others. Pages handed off from your iPhone open here when Search is your default browser.",
-              keys: ["handoff"], words: ["handoff", "continuity", "iphone", "ipad", "devices", "app switcher", "multitasking"]),
-        .init(id: "sync", group: "devices", icon: "folder.badge.gearshape",
-              title: "Sync Macs through a folder", detail: "Keeps other Macs the same through a folder you choose. Macs only",
-              more: "The older way, from before Sync with iCloud: no iPhone and no open tabs, but no iCloud needed either, and every profile, not only Personal. Choose a folder your Macs share, in Dropbox or iCloud Drive for example, and turn this on with the same folder in Search on each Mac. Never your history, passwords, cookies, sign-ins or open tabs. No account and no server: only small files in that folder. With Sync with iCloud on as well, this Mac passes pins, spaces, bookmarks and settings between the two, so a Mac on another iCloud account reaches your iPhone through it (open tabs stay with iCloud).",
-              keys: ["sync.folder"], words: ["sync", "folder", "dropbox", "icloud drive", "other mac", "devices", "mac", "profiles", "legacy", "older"], advanced: true),
-        .init(id: "quit.confirm", group: "browser", icon: "power",
-              title: "Confirm before quitting", detail: "Ask before ⌘Q or Quit Search closes the browser",
-              keys: ["quit.confirm"], words: ["quit", "cmd q"], advanced: true),
-        .init(id: "downloads.folder", group: "downloads", icon: "folder",
-              title: "Save to", detail: "", keys: ["downloads"], words: ["download folder", "profile"]),
         .init(id: "downloads.ask", group: "downloads", icon: "questionmark.folder",
               title: "Ask where to save each file", detail: "A save sheet for every download",
-              keys: ["downloads.ask"], within: "downloads.folder"),
-        .init(id: "downloads.rememberFolder", group: "downloads", icon: "folder",
-              title: "Remember the last download folder", detail: "Start each save sheet in the folder you last chose in this space",
-              more: "Search forgets the folder when it quits. Private downloads always start in the configured folder.",
-              keys: ["downloads.rememberFolder"], words: ["save", "location", "directory"], within: "downloads.folder"),
-        .init(id: "downloads.extras", group: "downloads", icon: "arrow.down.to.line",
-              title: "Downloads and local files", detail: "Downloads button, screenshots and Markdown previews",
-              kind: .wide, advanced: true),
-        .init(id: "markdown.local", group: "downloads", icon: "doc.plaintext",
-              title: "Preview Markdown files", detail: "Read Markdown links and edit local .md and .markdown files",
-              more: "Web previews are read-only. Local edits stay in the tab until you save. Changes to this setting apply when you open or reload a file.",
-              keys: ["markdown.local"], words: ["markdown", "editor", "local files", "preview"], advanced: true, within: "downloads.extras"),
-        .init(id: "downloads.button", group: "downloads", icon: "arrow.down.to.line",
-              title: "Always show the downloads button", detail: "Off, it shows only while a file comes in",
-              keys: ["downloads.button"], advanced: true, within: "downloads.extras"),
-        .init(id: "downloads.screenshots", group: "downloads", icon: "camera.viewfinder",
-              title: "Show screenshots in Downloads", detail: "Screenshots you take with ⇧⌘3, ⇧⌘4 or ⇧⌘5 appear in the list, ready to drag onto a page",
-              more: "Search watches the folder your Mac saves screenshots to (the Desktop, unless you chose another in ⇧⌘5 › Options) and lists each new one as it lands. Nothing already there is listed, the files stay where they are, and nothing leaves your Mac. macOS may ask once whether Search can see that folder.",
-              keys: [Screenshots.key],
-              words: ["screenshot", "screen shot", "capture", "library", "arc", "desktop", "drag", "upload", "image"], advanced: true, within: "downloads.extras"),
-        .init(id: "downloads.icons", group: "downloads", icon: "folder",
-              title: "Icons for a download's buttons", detail: "Show in Finder, Resume and Remove as a folder, ▶ and a red ✕",
-              keys: ["downloads.icons"], words: ["show in finder", "resume", "play", "remove", "icon", "icons", "x", "cross", "delete", "buttons", "symbols"], advanced: true, within: "downloads.extras"),
-        .init(id: "downloads.speed", group: "downloads", icon: "speedometer",
-              title: "Show download speed", detail: "Show KB/s or MB/s beside each download's progress",
-              keys: ["downloads.speed"], words: ["transfer rate", "bandwidth"], advanced: true, within: "downloads.extras"),
+              keys: ["downloads.ask"]),
         .init(id: "downloads.twice", group: "downloads", icon: "doc.on.doc",
               title: "Warn before downloading a file again", detail: "Ask first when a file is already in Downloads",
               more: "A file still downloading is shown in Downloads instead of starting again. Not with Ask where to save on, whose sheet already asks, nor in private windows.",
               keys: ["downloads.twice"], words: ["duplicate", "twice", "again", "already downloaded", "copy"],
-              advanced: true, within: "downloads.extras"),
+              advanced: true),
         .init(id: "downloads.open", group: "downloads", icon: "tray.and.arrow.down",
               title: "Open Downloads", detail: "From its button, ⇧⌘J and History › Downloads",
               more: "In a tab, as the side panel's card floating by the downloads button, or in the side panel beside the page.",
@@ -1093,9 +1043,6 @@ enum SettingsIndex {
               title: "Address bar commands", detail: "\"settings\" or \"new tab\" alone in the address field goes there",
               more: "Part of a name, like \"down\" or \"dwn\", shows the command lower in the list, with every menu command and Settings page whose name has the words typed, as Arc's Command Bar.",
               keys: ["commandbar"], words: ["commands", "command palette"], kind: .note, findOnly: true),
-        .init(id: "news.note", group: "opening", icon: "sparkles",
-              title: "Show a note after updates", detail: "A short card the first time a new version opens",
-              keys: [Preferences.updateNoteKey], words: ["update", "updates", "what's new", "whats new", "popup", "pop-up", "card", "release notes", "after update"]),
         .init(id: "start.fresh", group: "opening", icon: "sunrise",
               title: "When Search opens", detail: "On a New Tab page, pins, groups and named tabs still come back; last time's others don't",
               keys: [Preferences.freshKey], words: ["restore", "session", "startup", "fresh window", "continue where you left off", "new tab page"]),
@@ -1313,8 +1260,6 @@ enum SettingsIndex {
               title: "Show when an update is ready", detail: "\"Update ready\" and Restart at the foot of the column, or a pill by the tabs",
               more: "Only while a new version is waiting. Its × or right-click › Hide puts it away until the next version; Restart is also in the Search menu.",
               keys: [UpdateNotice.key], words: ["update ready", "restart to update", "update notice", "new version"], kind: .note, findOnly: true),
-        .init(id: "about.notes", group: "updates", icon: "sparkles",
-              title: "What's new", detail: "Every version's notes, newest first", words: ["release notes", "changelog"]),
         .init(id: "devtools", group: "developer", icon: "hammer",
               title: "Developer Tools", detail: "Optional extra tools for web developers: Lite, or Full like Chrome's",
               more: "Web Inspector stays in View › Web Inspector; Developer Tools Full takes ⌥⌘I, ⌥⌘J and ⌥⌘C while it is the one View › Developer uses, or Settings can give those keys and Inspect Element to Web Inspector instead, switching at once with no restart. The same choice is in View › Inspect with, for switching on the go without opening Settings. Each package is downloaded only when you ask, checked against the release signature before every use, and loaded only when you first open one of its tools. Their scripts run in a world of their own, only on a tab you open them on. Remove deletes every file of it.",
@@ -1493,7 +1438,6 @@ enum SettingsIndex {
         case "pins.corner", "pins.size": return prefs.sidebar && !prefs.sideIcons
         case "tabs.sleep.selfSaving", PageLimit.key: return prefs.sleepsTabs
         case "downloads.twice": return !prefs.asksWhereToSave
-        case "downloads.rememberFolder": return prefs.asksWhereToSave
         case "sidebar.hides", "sidebar.slides", "sidebar.liveReflow", "layout.cards", "pins.list", "pins.meetings": return prefs.sidebar
         case "extensions.atAddress": return prefs.sidebar && !prefs.iconColumn && prefs.addressLine && !prefs.toolbar
         case "extensions.atTop": return prefs.extensionsAtTopOffered
@@ -1545,13 +1489,11 @@ enum SettingsIndex {
         case "tabs.frontBeside", "tabs.newAfterCurrent": return prefs.newTabPlace == .next
         case "tabs.newRowTop": return prefs.sidebar
         case "newtab.recent", "newtab.arc": return prefs.floatingNewTab
-        case "mail.default": return prefs.webmail != .none
         case "links.peek.stays", "links.peek.mission": return prefs.peeksLinks || prefs.pinsPeek
         case "tabs.dropOnto": return prefs.sidebar
         case "tabs.splitRow": return prefs.sidebar && prefs.splitsOnDrop
         case "launcher.key", "launcher.inSearch": return prefs.launcher
         case "pages.capture.copyOnly": return prefs.capturesPages
-        case "icloud.erase": return ICloudSync.shared.on
         case InWindowFullScreen.key: return InWindowFullScreen.available
         case "fullscreen.keepsWindow":
             return !prefs.fullScreenInWindow || !InWindowFullScreen.available
@@ -1594,7 +1536,6 @@ enum SettingsIndex {
         case "passwords.generate": return item.more ?? item.detail
         case "pages.dusk": return "Only while Search isn't set to Light"
         case "inspector.dark": return "Only while Search isn't set to Dark"
-        case "downloads.rememberFolder": return "Turn on Ask where to save each file in General › Downloads"
         case YouTubePiPSkip.key: return "Choose Search’s window under Browsing › The floating video"
         case "toolbar.left", "tabs.compact", "address.width", "window.top": return "Only with the tabs across the top"
         case "bookmarks.extras": return "Only with the bookmarks bar shown"
@@ -1618,7 +1559,6 @@ enum SettingsIndex {
         case "sidebar.icons.pills": return "Only with ⌘S makes the column icons only on"
         case "layout.cardsFullScreen": return "Only with the tabs down a side and The page as a card on"
         case "sidebar.floating": return "Only with the tabs down a side and Edge to edge"
-        case "icloud.erase": return "Only while Sync with iCloud is on"
         case "tabs.clickKeepsName": return "Only with the address bar always shown, and titles in the column or tabs across the top"
         case "tabs.clickRenames": return "Only with titles in the column or tabs across the top"
         case "profiles.extensions": return "Needs macOS 15.4 or later and more than one profile"
@@ -1630,7 +1570,6 @@ enum SettingsIndex {
         case "sidebar.player", "sidebar.expandPlayers", "sidebar.spotify", SpotifyRowStyle.key: return "Only with titles in the sidebar"
         case "tabs.frontBeside", "tabs.newAfterCurrent": return "Only with New tab position on After current"
         case "newtab.recent", "newtab.arc": return "Only with the new tab in a floating field"
-        case "mail.default": return "Only with a webmail chosen for email links"
         case "links.peek.stays", "links.peek.mission": return "Only when links or pins open peeks"
         case "tabs.splitRow": return "Only with Drop a tab onto another to split them on"
         case "launcher.key", "launcher.inSearch": return "Only with the address field from any app on"
@@ -2007,15 +1946,6 @@ extension SettingsIndex {
         case "sidebar.liveReflow":
             guard let on = value as? Bool else { return false }
             prefs.liveReflow = on
-        case "downloads.rememberFolder":
-            guard let on = value as? Bool else { return false }
-            prefs.remembersDownloadFolder = on
-        case "downloads.icons":
-            guard let on = value as? Bool else { return false }
-            prefs.downloadIcons = on
-        case "downloads.speed":
-            guard let on = value as? Bool else { return false }
-            prefs.showsDownloadSpeed = on
         case "tabs.numberStays":
             guard let on = value as? Bool else { return false }
             prefs.tabNumberStays = on

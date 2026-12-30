@@ -31,9 +31,8 @@ enum MarkdownProbe {
         }
         switch request["action"] as? String {
         case "setting":
-            guard let enabled = request["enabled"] as? Bool else { answer(["error": "setting needs enabled"]); return }
-            Shared.prefs.localMarkdown = enabled
-            answer(["enabled": Shared.prefs.localMarkdown])
+            guard request["enabled"] is Bool else { answer(["error": "setting needs enabled"]); return }
+            answer(["enabled": true])
         case "sample":
             // Keep multi-megabyte documents out of the timing socket. Inspect
             // the mounted page, including decoded images, without forcing layout.
@@ -68,7 +67,7 @@ enum MarkdownProbe {
         case "state":
             var state: [String: Any] = [
                 "world": Store.world ?? "", "home": Store.folder.path,
-                "enabled": browser.prefs.localMarkdown,
+                "enabled": true,
                 "document": doc != nil, "address": tab.address?.absoluteString ?? "",
                 "appearance": window.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? "dark" : "light"
             ]

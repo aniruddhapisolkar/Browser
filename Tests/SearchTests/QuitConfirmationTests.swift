@@ -4,8 +4,6 @@ import XCTest
 
 @MainActor
 final class QuitConfirmationTests: XCTestCase {
-    private var previous: Any?
-
     override class func setUp() {
         TestWorld.enter()
         super.setUp()
@@ -13,33 +11,20 @@ final class QuitConfirmationTests: XCTestCase {
 
     override func setUp() async throws {
         _ = NSApplication.shared
-        previous = Store.settings.object(forKey: Preferences.confirmQuitKey)
-        Store.settings.set(true, forKey: Preferences.confirmQuitKey)
     }
 
-    override func tearDown() async throws {
-        Store.settings.set(previous, forKey: Preferences.confirmQuitKey)
-    }
-
-    func testOffByDefaultAndPreferencePersists() {
-        Store.settings.removeObject(forKey: Preferences.confirmQuitKey)
-        let prefs = Preferences()
-        XCTAssertFalse(prefs.confirmsQuit)
-        XCTAssertTrue(Links.shouldQuit())
-        prefs.confirmsQuit = true
-        XCTAssertTrue(Preferences().confirmsQuit)
-        prefs.confirmsQuit = false
-        XCTAssertTrue(Links.shouldQuit())
+    func testDoesNotAskWithoutActiveDownloads() {
+        XCTAssertTrue(Links.shouldQuit(activeDownloads: 0))
         XCTAssertNil(NSApp.modalWindow)
     }
 
     func testCancelDeclinesQuitAndCanAskAgain() {
-        XCTAssertFalse(answer("Cancel"))
-        XCTAssertTrue(answer("Quit"))
+        XCTAssertFalse(answer("Cancel", activeDownloads: 1))
+        XCTAssertTrue(answer("Quit", activeDownloads: 1))
     }
 
     func testCancelIsTheDefaultAndQuitHasNoKeyEquivalent() {
-        XCTAssertFalse(answer("Cancel") {
+        XCTAssertFalse(answer("Cancel", activeDownloads: 1) {
             XCTAssertEqual(NSApp.modalWindow?.defaultButtonCell?.title, "Cancel")
             let quit = self.buttons(NSApp.modalWindow?.contentView).first { $0.title == "Quit" }
             XCTAssertEqual(quit?.keyEquivalent, "")
@@ -47,7 +32,7 @@ final class QuitConfirmationTests: XCTestCase {
     }
 
     func testEscapeDeclinesQuit() {
-        XCTAssertFalse(answer {
+        XCTAssertFalse(answer(activeDownloads: 1) {
             let event = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
                                         windowNumber: NSApp.modalWindow!.windowNumber, context: nil,
                                         characters: "\u{1b}", charactersIgnoringModifiers: "\u{1b}",
@@ -57,15 +42,15 @@ final class QuitConfirmationTests: XCTestCase {
     }
 
     func testRepeatedQuitDoesNotOpenAnotherQuestion() {
-        XCTAssertFalse(answer("Cancel") {
+        XCTAssertFalse(answer("Cancel", activeDownloads: 1) {
             let window = NSApp.modalWindow
-            XCTAssertFalse(Links.shouldQuit())
+            XCTAssertFalse(Links.shouldQuit(activeDownloads: 1))
             XCTAssertTrue(NSApp.modalWindow === window)
         })
     }
 
     func testConfirmationWithoutBrowserWindowsAndOverExistingSheet() {
-        XCTAssertTrue(answer("Quit"))
+        XCTAssertTrue(answer("Quit", activeDownloads: 1))
         let window = NSWindow(contentRect: NSRect(x: -20_000, y: -20_000, width: 400, height: 200),
                               styleMask: .titled, backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
@@ -73,15 +58,14 @@ final class QuitConfirmationTests: XCTestCase {
                              styleMask: .titled, backing: .buffered, defer: false)
         sheet.isReleasedWhenClosed = false
         window.beginSheet(sheet)
-        XCTAssertFalse(answer("Cancel"))
+        XCTAssertFalse(answer("Cancel", activeDownloads: 1))
         XCTAssertTrue(window.attachedSheet === sheet)
         window.endSheet(sheet)
         sheet.close()
         window.close()
     }
 
-    func testAsksWhileDownloadsAreRunningEvenWhenConfirmQuitIsOff() {
-        Store.settings.set(false, forKey: Preferences.confirmQuitKey)
+    func testAsksWhileDownloadsAreRunning() {
         XCTAssertTrue(Links.shouldQuit(activeDownloads: 0))
 
         var singleText = ""
@@ -96,15 +80,6 @@ final class QuitConfirmationTests: XCTestCase {
             pluralText = self.labels(NSApp.modalWindow?.contentView).joined(separator: "\n")
         })
         XCTAssertTrue(pluralText.contains("3 downloads are still in progress"), pluralText)
-    }
-
-    func testActiveDownloadMessageWinsWhenConfirmQuitIsAlsoOn() {
-        Store.settings.set(true, forKey: Preferences.confirmQuitKey)
-        var text = ""
-        XCTAssertFalse(answer("Cancel", activeDownloads: 2) {
-            text = self.labels(NSApp.modalWindow?.contentView).joined(separator: "\n")
-        })
-        XCTAssertTrue(text.contains("2 downloads are still in progress"), text)
     }
 
     private func answer(_ title: String? = nil, activeDownloads: Int = 0, whileAsking: (() -> Void)? = nil) -> Bool {

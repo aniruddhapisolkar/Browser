@@ -21,7 +21,6 @@ final class AddressLineLaunchTests: XCTestCase {
         prefs.addressLine = true
         let browser = Browser(record: WindowRecord())
         browser.welcoming = false
-        browser.newsShowing = false
         browser.newTab()
         let tab = try XCTUnwrap(browser.active)
         tab.go(to: URL(string: "about:blank")!)
@@ -139,7 +138,6 @@ final class AddressLineLaunchTests: XCTestCase {
         prefs.sideIcons = false
         let browser = Browser(record: WindowRecord())
         browser.welcoming = false
-        browser.newsShowing = false
         browser.newTab()
         XCTAssertEqual(browser.active?.isBlank, true)
         XCTAssertFalse(browser.editing, "a new tab's own field, not ⌘L's")

@@ -36,7 +36,6 @@ final class ColumnCoverHoverTests: XCTestCase {
         let page = try XCTUnwrap(window.contentView)
         browser.window = window
         browser.welcoming = false
-        browser.newsShowing = false
         browser.fullScreen = true
         browser.folded = true
         browser.revealInset = 63
@@ -98,7 +97,6 @@ final class ColumnCoverHoverTests: XCTestCase {
         browser.window = window
         // A fresh window's first-run cards, out of the way.
         browser.welcoming = false
-        browser.newsShowing = false
 
         let underColumn = NSPoint(x: 40, y: 300)
         let beside = NSPoint(x: browser.prefs.columnWidth + 200, y: 300)

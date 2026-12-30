@@ -38,17 +38,27 @@ final class SettingsIndexTests: XCTestCase {
         }
     }
 
-    func testMarkdownPreviewsDefaultOnAndRespectSavedChoices() {
+    func testMarkdownPreviewsAreAlwaysOnAndHiddenFromSettings() {
         fresh {
-            let prefs = Preferences()
-            XCTAssertTrue(prefs.localMarkdown)
-            XCTAssertNil(Store.settings.object(forKey: "markdown.local"))
-            XCTAssertTrue(SettingsIndex.find("markdown").contains { $0.id == "markdown.local" })
-            prefs.localMarkdown = false
-            XCTAssertFalse(Preferences().localMarkdown)
-            prefs.localMarkdown = true
-            XCTAssertTrue(Preferences().localMarkdown)
+            XCTAssertFalse(SettingsIndex.find("markdown").contains { $0.id == "markdown.local" })
+            XCTAssertNil(SettingsIndex.item("markdown.local"))
         }
+    }
+
+    func testRemovedGeneralAndWhatsNewSettingsStayAbsent() {
+        let removed = [
+            "mail.default", "icloud", "icloud.erase", "handoff", "sync", "quit.confirm",
+            "downloads.folder", "downloads.rememberFolder", "downloads.extras",
+            "markdown.local", "downloads.button", "downloads.screenshots",
+            "downloads.icons", "downloads.speed", "news.note", "about.notes",
+        ]
+        for id in removed {
+            XCTAssertNil(SettingsIndex.item(id), "\(id) should be removed")
+        }
+        XCTAssertEqual(SettingsIndex.item("downloads.ask")?.within, nil)
+        XCTAssertEqual(SettingsIndex.item("downloads.ask")?.group, "downloads")
+        XCTAssertEqual(SettingsIndex.item("downloads.twice")?.within, nil)
+        XCTAssertEqual(SettingsIndex.item("downloads.twice")?.advanced, true)
     }
 
     func testMessageCodesDefaultOffAndRememberAnExplicitChoice() {
@@ -913,38 +923,6 @@ final class SettingsIndexTests: XCTestCase {
         XCTAssertTrue(browser.columnFloats, "Folded sidebar floats as a rounded card in Edge to edge mode when enabled")
     }
 
-    func testRememberedDownloadFolderIsScopedAndTemporary() throws {
-        let keys = ["downloads.ask", "downloads.rememberFolder"]
-        let saved = keys.map { ($0, Store.settings.object(forKey: $0)) }
-        defer { for (key, value) in saved { Store.settings.set(value, forKey: key) } }
-        keys.forEach(Store.settings.removeObject(forKey:))
-        let prefs = Preferences()
-        let row = try XCTUnwrap(SettingsIndex.item("downloads.rememberFolder"))
-        XCTAssertFalse(SettingsIndex.applies(row, prefs))
-        prefs.asksWhereToSave = true
-        XCTAssertTrue(SettingsIndex.applies(row, prefs))
-        XCTAssertFalse(prefs.remembersDownloadFolder)
-        XCTAssertTrue(SettingsIndex.apply(row.id, true, to: prefs))
-        let base = FileManager.default.temporaryDirectory
-        let folder = base.appendingPathComponent(UUID().uuidString, isDirectory: true)
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false)
-        defer { try? FileManager.default.removeItem(at: folder) }
-        let file = folder.appendingPathComponent("file.pdf")
-        let scope = Preferences.DownloadScope(profile: UUID(), space: UUID())
-        prefs.rememberDownload(file, for: scope, defaultFolder: base)
-        XCTAssertEqual(prefs.downloadPanelFolder(for: scope, defaultFolder: base), folder)
-        XCTAssertEqual(prefs.downloadPanelFolder(for: nil, defaultFolder: base), base)
-        let other = Preferences.DownloadScope(profile: scope.profile, space: UUID())
-        XCTAssertEqual(prefs.downloadPanelFolder(for: other, defaultFolder: base), base)
-        XCTAssertEqual(Preferences().downloadPanelFolder(for: scope, defaultFolder: base), base)
-        prefs.remembersDownloadFolder = false
-        prefs.remembersDownloadFolder = true
-        XCTAssertEqual(prefs.downloadPanelFolder(for: scope, defaultFolder: base), base)
-        prefs.rememberDownload(file, for: scope, defaultFolder: base)
-        try FileManager.default.removeItem(at: folder)
-        XCTAssertEqual(prefs.downloadPanelFolder(for: scope, defaultFolder: base), base)
-    }
-
     func testLiveReflowIsOffByDefaultFindableAndTurnsOn() {
         fresh {
             let key = "sidebar.liveReflow"
@@ -966,38 +944,6 @@ final class SettingsIndexTests: XCTestCase {
         }
     }
 
-    func testDownloadSpeedIsOptInAndFindable() {
-        let saved = Store.settings.object(forKey: "downloads.speed")
-        defer { Store.settings.set(saved, forKey: "downloads.speed") }
-        Store.settings.removeObject(forKey: "downloads.speed")
-        let prefs = Preferences()
-        XCTAssertFalse(prefs.showsDownloadSpeed)
-        XCTAssertTrue(SettingsIndex.find("download speed").contains { $0.id == "downloads.speed" })
-        XCTAssertTrue(SettingsIndex.apply("downloads.speed", true, to: prefs))
-        XCTAssertTrue(prefs.showsDownloadSpeed)
-        XCTAssertTrue(Preferences().showsDownloadSpeed)
-    }
-
-    func testDownloadIconsAreOffByDefaultAndFindable() {
-        let saved = Store.settings.object(forKey: "downloads.icons")
-        defer { Store.settings.set(saved, forKey: "downloads.icons") }
-        Store.settings.removeObject(forKey: "downloads.icons")
-
-        let prefs = Preferences()
-        XCTAssertFalse(prefs.downloadIcons, "a download's buttons keep their words unless asked")
-        XCTAssertNil(Store.settings.object(forKey: "downloads.icons"))
-
-        let row = SettingsIndex.item("downloads.icons")
-        XCTAssertEqual(row?.page, .general)
-        XCTAssertEqual(row?.advanced, true)
-        XCTAssertTrue(SettingsIndex.find("show in finder icon").contains { $0.id == "downloads.icons" })
-        XCTAssertTrue(SettingsIndex.find("remove x").contains { $0.id == "downloads.icons" })
-        XCTAssertTrue(SettingsIndex.find("resume icon").contains { $0.id == "downloads.icons" })
-
-        XCTAssertTrue(SettingsIndex.apply("downloads.icons", true, to: prefs))
-        XCTAssertTrue(prefs.downloadIcons)
-        XCTAssertTrue(Preferences().downloadIcons, "kept across launches")
-    }
     /// Idea 1772: the trackpad's taps on back and forward swipes are on for
     /// everyone and can be turned off from Mouse and key habits.
     func testSwipeTapsAreOnByDefaultFindableAndTurnOff() {

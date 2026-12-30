@@ -292,34 +292,6 @@ final class DefaultsOnTests: XCTestCase {
         XCTAssertTrue(Retired.earlier().isEmpty)
     }
 
-    /// Another Mac's line on a retired switch is never taken outside a test
-    /// world: a Mac that never had it keeps what is built in, and a choice
-    /// made here isn't overwritten.
-    func testRetiredLinesDontComeFromAnotherMac() {
-        let store = Store.settings
-        let saved = ["pins.home", "pins.peek"].map { ($0, store.object(forKey: $0)) }
-        defer {
-            Retired.synced = Store.testing
-            for (key, value) in saved {
-                if let value { store.set(value, forKey: key) } else { store.removeObject(forKey: key) }
-            }
-            _ = Preferences()
-        }
-        XCTAssertTrue(Retired.honoured, "lines are read outside tests too")
-        store.removeObject(forKey: "pins.home")
-        store.removeObject(forKey: "pins.peek")
-        let prefs = Preferences()
-        Retired.synced = false
-        SyncSettings.apply(["set:pins.home": "false"], to: prefs)
-        XCTAssertTrue(prefs.pinsGoHome, "another Mac's off isn't taken")
-        XCTAssertNil(store.object(forKey: "pins.home"), "and nothing is written")
-        store.set(false, forKey: "pins.home")
-        let chose = Preferences()
-        SyncSettings.apply(["set:pins.home": "true"], to: chose)
-        XCTAssertFalse(chose.pinsGoHome, "a choice made here stands")
-        XCTAssertEqual(store.object(forKey: "pins.home") as? Bool, false)
-    }
-
     func testWheelGlideSpringIsMonotonicConservesDistanceAndClampsFrameDrops() {
         var spring = WheelGlide.Spring()
         spring.add(CGVector(dx: 0, dy: -WheelGlide.line))

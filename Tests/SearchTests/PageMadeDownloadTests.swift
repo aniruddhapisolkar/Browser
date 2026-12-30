@@ -25,7 +25,8 @@ final class PageMadeDownloadTests: XCTestCase {
             try FileManager.default.createDirectory(at: root.appendingPathComponent(name), withIntermediateDirectories: true)
         }
         browser = Browser(record: WindowRecord())
-        browser.prefs.downloads = root.appendingPathComponent("downloads")
+        browser.prefs.usesSpaces = true
+        browser.setSpaceDownloads(browser.space.id, to: root.appendingPathComponent("downloads"))
         browser.prefs.asksWhereToSave = false
         browser.loot.forgetAll()
         window = NSWindow(contentRect: NSRect(x: -20000, y: -20000, width: 700, height: 680),
@@ -75,7 +76,7 @@ final class PageMadeDownloadTests: XCTestCase {
         try await wait { self.browser.loot.kept.count == 1 || self.browser.fetches.entries.contains { $0.state == .failed } }
         XCTAssertEqual(asked, 1)
         XCTAssertEqual(try names("picked"), ["statement.txt"])
-        XCTAssertEqual(browser.prefs.downloads.standardizedFileURL.path, picked.standardizedFileURL.path)
+        XCTAssertEqual(browser.downloadsFolder.standardizedFileURL.path, picked.standardizedFileURL.path)
         XCTAssertEqual(leftBehind(), [])
     }
 

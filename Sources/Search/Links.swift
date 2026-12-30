@@ -39,24 +39,20 @@ final class Links: NSObject, NSApplicationDelegate {
     /// Only the user's Quit command asks; updater and system termination
     /// still go straight through the existing cleanup below.
     ///
-    /// Asks whenever Settings › General › Ask before quitting is on, or while
-    /// any download is still running so ⌘Q doesn't silently stop it (#1528,
-    /// idea 1154).
+    /// Asks while any download is still running so ⌘Q doesn't silently stop
+    /// it (#1528, idea 1154).
     @MainActor static func shouldQuit(activeDownloads: Int? = nil) -> Bool {
         guard !askingToQuit else { return false }
         let activeDownloads = activeDownloads ?? Shared.fetches.activeCount
-        let confirms = Store.settings.bool(forKey: Preferences.confirmQuitKey)
-        guard confirms || activeDownloads > 0 else { return true }
+        guard activeDownloads > 0 else { return true }
         askingToQuit = true
         defer { askingToQuit = false }
         let alert = NSAlert()
         alert.messageText = "Quit Search?"
         if activeDownloads == 1 {
             alert.informativeText = "A download is still in progress. Quitting now will stop it."
-        } else if activeDownloads > 1 {
-            alert.informativeText = "\(activeDownloads) downloads are still in progress. Quitting now will stop them."
         } else {
-            alert.informativeText = "Your windows and tabs will close."
+            alert.informativeText = "\(activeDownloads) downloads are still in progress. Quitting now will stop them."
         }
         alert.addButton(withTitle: "Quit").keyEquivalent = ""
         let cancel = alert.addButton(withTitle: "Cancel")
@@ -222,8 +218,8 @@ final class Links: NSObject, NSApplicationDelegate {
             LiveFolders.start()
             // Back to a page's full screen after ⌘Tab (FullScreenReturn.swift).
             FullScreenReturn.start()
-            // The Mac's screenshots in Downloads, once asked for (Screenshots.swift).
-            if Shared.prefs.screenshotsInDownloads { Screenshots.shared.watch(true) }
+            // The Mac's screenshots in Downloads (Screenshots.swift).
+            Screenshots.shared.watch(true)
             // The pairing with Apple Passwords the last Search kept, picked
             // up with no code while its helper still runs (AppleKeeper.swift),
             // or let go if Apple Passwords has been turned off since: a kept
@@ -321,14 +317,10 @@ final class Links: NSObject, NSApplicationDelegate {
         }
     }
 
-    /// A page handed off from your iPhone or another Mac, Search being the
-    /// default browser: opened as a link from another app is, and only an
-    /// http or https address (see Handoff.incoming). A test run takes none.
+    /// Handoff has been removed; ignore incoming user activities.
     func application(_ application: NSApplication, continue userActivity: NSUserActivity,
                      restorationHandler: @escaping ([any NSUserActivityRestoring]) -> Void) -> Bool {
-        guard !Store.testing, let url = Handoff.incoming(userActivity) else { return false }
-        Links.take(url)
-        return true
+        return false
     }
 
     /// The Dock icon clicked with the window closed: bring the window back
@@ -574,7 +566,7 @@ final class Links: NSObject, NSApplicationDelegate {
     @MainActor
     private static func little(_ url: URL, sender: String?, pid: pid_t?) -> Bool {
         let prefs = Shared.prefs
-        let markdown = LocalMarkdown.accepts(url, enabled: prefs.localMarkdown)
+        let markdown = LocalMarkdown.accepts(url, enabled: true)
         // A site sent to a space opens there, with that space's sign-ins.
         if SpaceRoutes.space(for: url) != nil { return false }
         if prefs.linksFindTabs, goToOpen(url, includingSmallWindows: !markdown && prefs.littleLinks, markdown: markdown) { return true }

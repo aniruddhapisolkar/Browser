@@ -308,8 +308,6 @@ final class Browser: NSObject, ObservableObject {
     }
     /// The first-launch walk-through, over everything. Also from the menu.
     @Published var welcoming = false
-    /// What's new, once after an update (see WhatsNew.swift).
-    @Published var newsShowing = false
 
     // MARK: - bookmarks
 
@@ -4401,13 +4399,8 @@ final class Browser: NSObject, ObservableObject {
                 announce("“Let coding agents use Search” was turned on outside Settings, and stays off")
             }
             welcoming = !prefs.welcomed
-            newsShowing = WhatsNew.due(prefs: prefs, welcoming: welcoming)
             // Once a day, quietly: is there a newer one?
             Updater.shared.checkIfDue { [weak self] line in self?.announce(line) }
-            // With your other Macs, if that is on (see Sync.swift).
-            Sync.shared.start()
-            // With iCloud, if that is on instead (see ICloudSync.swift).
-            ICloudSync.shared.start()
             // An icon that arrives is looked for again by every tab showing
             // that site, in every window, not only the one that asked for it:
             // each puts on its own page's, or its nearest neighbour's.
@@ -7316,9 +7309,7 @@ final class Browser: NSObject, ObservableObject {
     func closePanel() -> Bool {
         // Settings, History and the rest are tabs now (InternalPages.swift):
         // ⌘W closes them as it closes any tab, and Escape leaves them be.
-        if newsShowing { newsShowing = false }
-        else { return false }
-        return true
+        return false
     }
 
     /// ⌘W, or the cross on the tab. Closing the last one leaves a blank tab
@@ -11584,12 +11575,6 @@ final class Browser: NSObject, ObservableObject {
         }
         // A bookmark found only through a typo: under where you have been.
         kept.slips.forEach(add)
-        // Tabs open on your other devices (Sync with iCloud), as Safari
-        // shows iCloud Tabs: under your own places, a page here already
-        // being the same row.
-        for page in ICloudSync.shared.offers(for: typed) where seen.insert(History.identity(for: page.url)).inserted {
-            list.append(page)
-        }
         // Last in the list, and only when what was typed cannot be a place.
         if !typed.isEmpty, Address.url(from: typed) == nil {
             if let (keyword, rest) = Keyword.match(typed, in: prefs.keywords),
@@ -13084,7 +13069,7 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
             DevToolsPackages.heard(response.response, for: webView)
             if let tab = anyTab(for: webView) {
                 tab.remoteMarkdownResponse = nil
-                if prefs.localMarkdown, !tab.agent, let http = response.response as? HTTPURLResponse,
+                if !tab.agent, let http = response.response as? HTTPURLResponse,
                    RemoteMarkdown.accepts(http) {
                     tab.remoteMarkdownResponse = http
                 }
@@ -14369,12 +14354,7 @@ extension Browser: WKDownloadDelegate {
     private func whereToSave(_ name: String, listed: Bool) -> URL? {
         let name = Browser.fileName(name)
         guard prefs.asksWhereToSave else { return Browser.free(name, in: downloadsFolder) }
-        let scope = listed ? Preferences.DownloadScope(profile: profileID, space: prefs.usesSpaces ? spaceID : nil) : nil
-        let base = downloadsFolder
-        let folder = prefs.downloadPanelFolder(for: scope, defaultFolder: base)
-        guard let file = askWhere(name, in: folder) else { return nil }
-        prefs.rememberDownload(file, for: scope, defaultFolder: base)
-        return file
+        return askWhere(name, in: downloadsFolder)
     }
 
     /// Tests stand in for macOS's Files and Folders privacy, under which
@@ -14589,17 +14569,12 @@ extension Browser: WKDownloadDelegate {
     }
 
     /// The folder you picked in place of one that refused, kept where the
-    /// refused one was set: the space's own, the profile's, or Settings'
-    /// downloads folder.
+    /// refused one was set (a space's own folder, if one was configured).
     private func keepDownloadsFolder(_ folder: URL, for refused: URL) {
         guard folder.standardizedFileURL != refused.standardizedFileURL,
               downloadsFolder.standardizedFileURL == refused.standardizedFileURL else { return }
         if prefs.usesSpaces, space.downloads != nil {
             setSpaceDownloads(space.id, to: folder)
-        } else if Profiles.shared.profile(profileID).downloads != nil {
-            Profiles.shared.setDownloads(profileID, to: folder)
-        } else {
-            prefs.downloads = folder
         }
     }
 

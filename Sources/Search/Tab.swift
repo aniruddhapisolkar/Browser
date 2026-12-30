@@ -1560,7 +1560,7 @@ final class Tab: ObservableObject, Identifiable, HandsKeysBack {
 
     func canOpenMarkdown(_ url: URL) -> Bool {
         guard url.isFileURL, !agent, let browser = delegate as? Browser,
-              LocalMarkdown.accepts(url, enabled: browser.prefs.localMarkdown) else { return false }
+              LocalMarkdown.accepts(url, enabled: true) else { return false }
         return browser.tabs.contains(where: { $0 === self })
     }
 

@@ -682,20 +682,10 @@ struct DownloadsPanel: View {
                                 }
                                 .frame(width: 68, height: 3)
                         }
-                        // Keep the rate visible even in the narrow side panel.
-                        if prefs.showsDownloadSpeed, let speed = entry.speedLabel {
-                            ViewThatFits(in: .horizontal) {
-                                status("\(stateLabel) · \(bytes) · \(speed)")
-                                status("\(bytes) · \(speed)")
-                                status("\(received) · \(speed)")
-                                status(speed)
-                            }
-                        } else {
-                            ViewThatFits(in: .horizontal) {
-                                status("\(stateLabel) · \(bytes)")
-                                status("\(stateLabel) · \(received)")
-                                status(stateLabel)
-                            }
+                        ViewThatFits(in: .horizontal) {
+                            status("\(stateLabel) · \(bytes)")
+                            status("\(stateLabel) · \(received)")
+                            status(stateLabel)
                         }
                     }
                     if case .failed = entry.state {
@@ -707,22 +697,10 @@ struct DownloadsPanel: View {
                     }
                     // Beside the text, the buttons left it a few letters
                     // wide; under it, the name and status read whole.
-                    if hasControls {
-                        controls
-                            .padding(.top, 4)
-                    }
+                    controls
+                        .padding(.top, 4)
                 }
                 Spacer(minLength: 0)
-                // Icons are narrow enough to sit to the right, where a
-                // finished download's are (KeptRow), level with the name
-                // and status.
-                if iconsBeside {
-                    HStack(spacing: 2) {
-                        if entry.canResume { QuickIcon("play", "Resume", act: resume) }
-                        QuickIcon("xmark", "Remove", tint: .red, act: cancel)
-                    }
-                    .padding(.top, 6)
-                }
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
@@ -733,18 +711,7 @@ struct DownloadsPanel: View {
             .contextMenu { if let address = entry.address { CopyAddress(address: address) } }
         }
 
-        /// Resume and Remove as an outlined ▶ and a red ✕ to the right of
-        /// the text, with Settings' icons on, for a paused or failed download.
-        private var iconsBeside: Bool {
-            guard prefs.downloadIcons else { return false }
-            switch entry.state {
-            case .paused, .failed: return true
-            case .downloading, .pausing, .resuming: return false
-            }
-        }
-
-        /// Retry keeps its word under the text; with the icons beside it, a
-        /// download that can resume has nothing left to put there.
+        /// Retry keeps its word under the text for a download that can't resume.
         private var retryShown: Bool {
             switch entry.state {
             case .paused: return !entry.canResume && entry.canRetry
@@ -752,8 +719,6 @@ struct DownloadsPanel: View {
             case .downloading, .pausing, .resuming: return false
             }
         }
-
-        private var hasControls: Bool { !iconsBeside || retryShown }
 
         @ViewBuilder
         private var controls: some View {
@@ -771,12 +736,12 @@ struct DownloadsPanel: View {
                 }
             case .paused, .failed:
                 HStack(spacing: 4) {
-                    if !iconsBeside, entry.canResume { Quick("Resume", act: resume) }
+                    if entry.canResume { Quick("Resume", act: resume) }
                     if retryShown {
                         Quick("Retry", act: retry)
                             .help("Start the download again from the beginning")
                     }
-                    if !iconsBeside { Quick("Remove", act: cancel) }
+                    Quick("Remove", act: cancel)
                 }
             case .resuming:
                 HStack(spacing: 4) {
@@ -818,7 +783,7 @@ struct DownloadsPanel: View {
                 Spacer(minLength: 8)
                 if hovering {
                     // Three words leave the name no room in the narrow list.
-                    if prefs.downloadIcons || compact {
+                    if compact {
                         HStack(spacing: 2) {
                             if keep.stillThere { QuickIcon("arrow.up.forward.app", "Open", act: open) }
                             if keep.stillThere { QuickIcon("folder", "Show in Finder", act: reveal) }

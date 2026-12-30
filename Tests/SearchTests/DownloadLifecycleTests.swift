@@ -46,7 +46,8 @@ final class DownloadLifecycleTests: XCTestCase {
         downloadFolder = FileManager.default.temporaryDirectory
             .appendingPathComponent("Search-download-ui-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: downloadFolder, withIntermediateDirectories: true)
-        browser.prefs.downloads = downloadFolder
+        browser.prefs.usesSpaces = true
+        browser.setSpaceDownloads(browser.space.id, to: downloadFolder)
         browser.prefs.asksWhereToSave = false
         // These ask for the same fixture again and again, some at once:
         // the warning before a second download (DownloadTwiceTests) is off.
@@ -217,7 +218,7 @@ final class DownloadLifecycleTests: XCTestCase {
         let alongside = try await startDownload("/range.bin", in: tab)
         try await waitUntil { browser.loot.kept.filter { $0.path.hasPrefix(picked.path) }.count == 2 }
         XCTAssertEqual(asked, 1, "two refused at once: one question")
-        XCTAssertEqual(browser.prefs.downloads.standardizedFileURL, picked.standardizedFileURL)
+        XCTAssertEqual(browser.downloadsFolder.standardizedFileURL, picked.standardizedFileURL)
         XCTAssertFalse(browser.fetches.entries.contains { $0.id == entry.id || $0.id == alongside.id })
 
         let next = try await startDownload("/range.bin", in: tab)
@@ -283,7 +284,8 @@ final class DownloadLifecycleTests: XCTestCase {
         guard let volume = ProcessInfo.processInfo.environment["SEARCH_DOWNLOAD_VOLUME"], !volume.isEmpty else {
             throw XCTSkip("no volume given")
         }
-        browser.prefs.downloads = URL(fileURLWithPath: volume, isDirectory: true)
+        browser.prefs.usesSpaces = true
+        browser.setSpaceDownloads(browser.space.id, to: URL(fileURLWithPath: volume, isDirectory: true))
         let tab = try await openFixturePage()
         let entry = try await startDownload("/failure.bin", in: tab)
         try await waitUntil { entry.state == .failed }

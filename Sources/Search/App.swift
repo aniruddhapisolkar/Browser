@@ -23,8 +23,6 @@ struct SearchApp: App {
     @ObservedObject private var shortcuts = ShortcutStore.shared
     /// Only for the File menu's Profile list, once there is a second one.
     @ObservedObject private var profiles = Profiles.shared
-    /// Only for History's tabs on your other devices (Sync with iCloud).
-    @ObservedObject private var icloud = ICloudSync.shared
     /// Links from other apps, and the Dock icon.
     @NSApplicationDelegateAdaptor(Links.self) private var links
 
@@ -40,18 +38,6 @@ struct SearchApp: App {
         guard markdownTab != nil, let combo = shortcuts.key(for: id),
               combo == KeyCombo("s") || combo == KeyCombo("s", shift: true) else { return id }
         return nil
-    }
-
-    /// A page open on another device, as History's menu lists it.
-    @ViewBuilder
-    private func elsewhere(_ page: DeviceTabs.Page) -> some View {
-        if let url = URL(string: page.url) {
-            Button {
-                browser.open(url, foreground: true)
-            } label: {
-                MenuLine(title: page.title.isEmpty ? Address.withoutWWW(page.url) : page.title, url: url)
-            }
-        }
     }
 
     init() {
@@ -586,36 +572,6 @@ struct SearchApp: App {
                         }
                     }
                 }
-                // As Safari's iCloud Tabs: what is open on your iPhone and
-                // other Macs, a menu each, opened here only when picked.
-                if icloud.on, !icloud.devices.isEmpty {
-                    Section("Tabs on Your Other Devices") {
-                        ForEach(icloud.devices, id: \.id) { device in
-                            // Its tab groups first, a menu each, as they
-                            // are on that device (idea 1093), then the rest.
-                            Menu(ICloudSync.title(device.tabs)) {
-                                ForEach(Array(device.tabs.sections.enumerated()), id: \.offset) { _, section in
-                                    if let group = section.group {
-                                        Menu(group.name.isEmpty ? "Group" : group.name) {
-                                            ForEach(section.pages, id: \.self) { page in elsewhere(page) }
-                                            if browser.prefs.usesTabGroups {
-                                                Divider()
-                                                Button("Open All in Tab Group") {
-                                                    let urls = section.pages.compactMap { URL(string: $0.url) }
-                                                    if let id = browser.openInTabGroup(urls, named: group.name), let colour = group.colour {
-                                                        browser.setTabGroupColour(id, to: colour)
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    } else {
-                                        ForEach(section.pages, id: \.self) { page in elsewhere(page) }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
                 Divider()
                 Button("Show History…") { browser.recalling = true }
                     .shortcut("history.show")
@@ -638,8 +594,6 @@ struct SearchApp: App {
             CommandGroup(replacing: .appInfo) {
                 Button("About Search") { AboutWindow.show() }
                 UpdateMenuItem()
-                Button("What's New…") { WhatsNew.showAgain(in: browser) }
-                    .disabled(WhatsNew.current == nil)
             }
             CommandGroup(after: .appSettings) {
                 Button("Settings…") { browser.tuning = true }
@@ -1406,19 +1360,6 @@ struct ContentView: View {
             WelcomePanel(browser: browser, prefs: browser.prefs)
                 .ignoresSafeArea()
         }
-        // What's new, once after an update (see WhatsNew.swift). Every
-        // version's notes are a tab.
-        if browser.newsShowing, let release = WhatsNew.current {
-            sheet {
-                WhatsNewCard(release: release, close: { browser.newsShowing = false }, settings: {
-                    browser.newsShowing = false
-                    browser.show(InternalPage(.settings, SettingsPanel.Page.whatsNew.rawValue))
-                }, open: { url in
-                    browser.newsShowing = false
-                    _ = browser.open(url, foreground: true)
-                })
-            } close: { browser.newsShowing = false }
-        }
         if browser.reviewing {
             // No dimming for this one: the whole point is to keep looking at
             // the page while the list offers to put things back on it.
@@ -1462,24 +1403,15 @@ struct ContentView: View {
     }
 
     /// The window held, dressed and named for the page in front (see
-    /// WindowTitle.swift), which it offers to your other devices too (see
-    /// Handoff.swift).
+    /// WindowTitle.swift).
     private var windowSetup: some View {
         ZStack {
             WindowSetup(ready: setUp)
             WidthBridge(active: needsWidth, windowRoom: windowRoom, width: $observedWidth)
             if let tab = browser.active {
-                // Not the window a view leaving it (Browsers.rehost)
-                // was in: its name and its Handoff are the next browser's.
                 let window = browser.window === window ? window : nil
                 WindowTitle(tab: tab, window: window).id(tab.id)
-                Handoff(tab: tab, prefs: browser.prefs, window: window).id(tab.id)
             }
-        }
-        // With no tab in front, nothing stays offered from the last one.
-        .onChange(of: browser.activeID) { _, id in
-            // Not from a window this view is leaving (Browsers.rehost).
-            if id == nil, let window, browser.window === window { Handoff.offer(nil, in: window) }
         }
     }
 
@@ -1691,7 +1623,6 @@ struct ContentView: View {
             }
             .onChange(of: browser.activeID) { _, _ in handBack() }
             .animation(Motion.settle, value: browser.welcoming)
-            .animation(Motion.settle, value: browser.newsShowing)
             .animation(Motion.settle, value: browser.reviewing)
             .animation(Motion.settle, value: browser.styling)
         .onAppear {

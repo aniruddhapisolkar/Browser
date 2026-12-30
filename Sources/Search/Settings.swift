@@ -20,22 +20,15 @@ struct SettingsPanel: View {
     /// for it, as only the tab on screen is drawn and going to another tab
     /// took the panel, and the words, away (#1655).
     var tabID: UUID? = nil
-    /// What's New's release, for pictures; otherwise the last update's.
-    var news: WhatsNew.Release? = nil
     @Environment(\.asTab) private var asTab
 
     @ObservedObject private var updater = Updater.shared
     @ObservedObject private var spotify = SpotifyPlayer.shared
     @ObservedObject private var shield = Shield.shared
-    @ObservedObject private var sync = Sync.shared
-    @ObservedObject private var icloud = ICloudSync.shared
     /// The keys rows name, as Settings › Shortcuts has them now.
     @ObservedObject private var shortcuts = ShortcutStore.shared
     @ObservedObject private var profiles = Profiles.shared
     @State private var isDefault = Links.isDefault
-    /// Whether Search opens email links, and which app does now.
-    @State private var mailDefault = Mail.isDefault
-    @State private var mailHandler = Mail.handlerName
     /// Whether macOS lets Search use its passkeys, kept here so the row that
     /// asks goes away once it has been answered: macOS says nothing when it
     /// changes.
@@ -61,17 +54,9 @@ struct SettingsPanel: View {
     @State private var earlier = Retired.earlier()
     /// What Set Up Like Arc changed, for Undo.
     @ObservedObject private var likeArc = LikeArc.shared
-    /// What's New's dot, until it's opened once after an update.
-    @State private var newsDot = WhatsNew.unopened()
-    /// What's New › Worth a look, read once as the section opens: a row
-    /// switched on there stays rather than vanishing under the hand.
-    @State private var worth: [String]?
 
     enum Page: String, CaseIterable, Identifiable {
         case general, appearance, themes, tabs, browsing, spaces, signIns, passwords, privacy, ai, extensions, keyboard, about
-        /// What the last update added or changed (WhatsNew.swift), at the
-        /// top of the rail. Last here so the find field's order holds.
-        case whatsNew
         var id: String { rawValue }
         var title: String {
             switch self {
@@ -88,7 +73,6 @@ struct SettingsPanel: View {
             case .extensions: return "Extensions"
             case .keyboard: return "Keyboard & Mouse"
             case .about: return "About"
-            case .whatsNew: return "What's New"
             }
         }
         var icon: String {
@@ -106,7 +90,6 @@ struct SettingsPanel: View {
             case .extensions: return "puzzlepiece.extension"
             case .keyboard: return "keyboard"
             case .about: return "info.circle"
-            case .whatsNew: return "sparkle"
             }
         }
         /// A section by its name in an address or in the settings file,
@@ -117,7 +100,6 @@ struct SettingsPanel: View {
             case "downloads": return .general
             case "profiles": return .spaces
             case "shortcuts", "mouse": return .keyboard
-            case "whatsnew", "new": return .whatsNew
             case "signins", "sign-ins", "sign ins": return .signIns
             default: return Page(rawValue: name.lowercased())
             }
@@ -127,7 +109,7 @@ struct SettingsPanel: View {
         /// reached from Spaces & Pins › Spaces › Shared sign-ins.
         var railPage: Page { self == .signIns ? .spaces : self }
         static var blocks: [[Page]] {
-            [[.whatsNew, .general, .appearance, .themes, .tabs, .browsing, .spaces],
+            [[.general, .appearance, .themes, .tabs, .browsing, .spaces],
              [.passwords, .privacy] + (AI.shipped ? [.ai] : []) + [.extensions, .keyboard],
              [.about]]
         }
@@ -168,8 +150,6 @@ struct SettingsPanel: View {
         .onChange(of: advancedOpen) { _, open in
             if let tabID { browser.settingsAdvanced[tabID] = open.isEmpty ? nil : open }
         }
-        .onAppear { if page == .whatsNew { sawNews() } }
-        .onChange(of: page) { _, page in if page == .whatsNew { sawNews() } }
     }
 
     /// Where this tab keeps how far down the section on screen was read:
@@ -180,17 +160,6 @@ struct SettingsPanel: View {
     }
 
     static func scrollKey(tab: UUID, page: Page) -> String { "\(tab.uuidString)/\(page.rawValue)" }
-
-    private func sawNews() {
-        if worth == nil {
-            let ids = WhatsNew.worthALook(prefs)
-            worth = ids
-            WhatsNew.sawWorth(ids)
-        }
-        guard newsDot else { return }
-        WhatsNew.opened()
-        newsDot = false
-    }
 
     /// In a tab of its own (see InternalPages.swift): the sections down the
     /// left, the window's whole height, and the section down the middle of
@@ -210,37 +179,6 @@ struct SettingsPanel: View {
             Store.settings.set(page.rawValue, forKey: "settings.page")
             browser.settingsMoved(to: page)
         }
-    }
-
-    private func restoreBookmarks() {
-        let copies = Backups.bookmarkCopies(of: "bookmarks.json")
-        guard !copies.isEmpty else {
-            browser.announce("No bookmark backups on this Mac yet")
-            return
-        }
-        let picker = NSPopUpButton(frame: NSRect(x: 0, y: 0, width: 280, height: 26), pullsDown: false)
-        for file in copies {
-            let when = try? file.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
-            picker.menu?.addItem(withTitle: when?.formatted(date: .abbreviated, time: .standard) ?? file.lastPathComponent,
-                                  action: nil, keyEquivalent: "")
-        }
-        picker.selectItem(at: 0)
-        let alert = NSAlert()
-        alert.messageText = "Restore missing bookmarks?"
-        alert.informativeText = "Choose a backup on this Mac. Current bookmarks stay. With sync on, restored bookmarks go to your other devices too."
-        alert.accessoryView = picker
-        alert.addButton(withTitle: "Restore")
-        alert.addButton(withTitle: "Cancel")
-        guard alert.runModal() == .alertFirstButtonReturn, copies.indices.contains(picker.indexOfSelectedItem) else { return }
-        do {
-            let data = try Data(contentsOf: copies[picker.indexOfSelectedItem])
-            let backup = try JSONDecoder().decode([Bookmark].self, from: data)
-            let store = Profiles.bookmarks(Profile.personalID)
-            let restored = BookmarkSync.join(store.roots, backup)
-            let count = Bookmarks.count(restored) - store.count
-            store.adopt(restored)
-            browser.announce(count == 1 ? "Restored 1 bookmark" : "Restored \(count) bookmarks")
-        } catch { browser.announce("Couldn't read that bookmark backup") }
     }
 
     private func follow(_ asked: String?) {
@@ -290,8 +228,7 @@ struct SettingsPanel: View {
                 ForEach(block) { item in
                     PageRow(page: item, on: !searching && (whiteAt ?? page).railPage == item,
                             under: !searching && (whiteAt ?? page).railPage == item,
-                            count: searching ? counts[item] ?? 0 : nil,
-                            dot: item == .whatsNew && newsDot) {
+                            count: searching ? counts[item] ?? 0 : nil) {
                         query = ""
                         page = item
                     }
@@ -425,8 +362,6 @@ struct SettingsPanel: View {
         let under: Bool
         /// While searching: how many rows of this section match.
         let count: Int?
-        /// What's New, until it's opened once after an update.
-        var dot = false
         let act: () -> Void
         @State private var hovering = false
 
@@ -439,10 +374,6 @@ struct SettingsPanel: View {
                     Text(page.title)
                         .font(.system(size: 13, weight: on ? .medium : .regular))
                     Spacer(minLength: 0)
-                    if dot, count == nil {
-                        Circle().fill(Palette.ink).frame(width: 6, height: 6)
-                            .accessibilityLabel("New")
-                    }
                     if let count, count > 0 {
                         Text("\(count)")
                             .font(.system(size: 10.5, weight: .medium).monospacedDigit())
@@ -557,71 +488,11 @@ struct SettingsPanel: View {
             SharedSignInsSettings(browser: browser, prefs: prefs)
         case .ai:
             if AI.shipped { AISettings(browser: browser, prefs: prefs) }
-        case .whatsNew:
-            whatsNew
         default:
             groups(of: page)
         }
         // Last on the page, under everything else it has.
         advanced(of: page)
-    }
-
-    /// What's New: the last update in a sentence, then the settings it
-    /// added or changed, each its live row, and its notable changes with
-    /// nothing to set. Every version's notes are a button away.
-    @ViewBuilder
-    private var whatsNew: some View {
-        if let release = news ?? WhatsNew.latest {
-            let items = WhatsNew.items(release)
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Search \(release.version)")
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(Palette.ink)
-                Text((release.changes == nil ? "" : WhatsNew.summary(release) + ". ")
-                     + (release.highlights.isEmpty ? "Everything is already set as it should be: try what you like, at your own pace." : "What changed, and nothing to decide."))
-                    .font(.system(size: 12))
-                    .foregroundStyle(Palette.muted)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .padding(.leading, 2)
-            if !release.highlights.isEmpty {
-                Card { HighlightList(highlights: release.highlights).padding(14) }
-            }
-            if !items.isEmpty {
-                GroupBlock(title: "New and changed settings", icon: "slider.horizontal.3") {
-                    Card { rows(items, searched: true) }
-                }
-            }
-            if !release.lines.isEmpty {
-                GroupBlock(title: "Also new", icon: "sparkle") {
-                    Card {
-                        ForEach(Array(release.lines.enumerated()), id: \.offset) { index, line in
-                            if index > 0 { Rule() }
-                            HStack(alignment: .firstTextBaseline, spacing: 10) {
-                                Text("•").foregroundStyle(Palette.faint)
-                                Text(line)
-                                    .foregroundStyle(Palette.ink)
-                                    .fixedSize(horizontal: false, vertical: true)
-                                Spacer(minLength: 0)
-                            }
-                            .font(.system(size: 12.5))
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 10)
-                        }
-                    }
-                }
-            }
-            let worthRows = (worth ?? []).compactMap(SettingsIndex.item)
-            if !worthRows.isEmpty {
-                GroupBlock(title: "Worth a look", icon: "hand.thumbsup") {
-                    Card { rows(worthRows, searched: true) }
-                }
-            }
-            HStack {
-                Spacer()
-                Pill("Every version's notes…") { browser.show(InternalPage(.notes)) }
-            }
-        }
     }
 
     private func groups(of page: Page) -> some View {
@@ -847,23 +718,6 @@ struct SettingsPanel: View {
         switch item.id {
         case "general.default":
             return isDefault ? "Search is the default browser on this Mac" : item.detail
-        case "mail.default":
-            if mailDefault { return "Email links from other apps open here" }
-            return mailHandler.map { "Email links from other apps go to \($0) now" } ?? item.detail
-        case "downloads.folder":
-            return profiles.several ? "Each profile's folder" : shortPath(prefs.downloads)
-        case "sync": return sync.on ? sync.summary : item.detail
-        case "icloud":
-            // Which profile goes up, with more than one (idea 1330): only
-            // Personal's tabs, pins and bookmarks reach the iPhone.
-            let summary = icloud.summary(otherwise: item.detail)
-            let front = Browsers.front.flatMap { $0.isPopup ? nil : $0 }
-            let line = icloud.on && icloud.available
-                ? ICloudSync.profileLine(several: Profiles.shared.several,
-                                         name: Profiles.shared.profile(Profile.personalID).name,
-                                         elsewhere: front.map { $0.profileID != Profile.personalID } ?? false)
-                : nil
-            return line.map { summary + "\n" + $0 } ?? summary
         case "search.engine": return searchDetail
         case "search.shift": return shiftDetail
         case "search.suggest": return suggestDetail
@@ -972,22 +826,6 @@ struct SettingsPanel: View {
             .labelsHidden()
             .pickerStyle(.menu)
             .fixedSize()
-        case "mail.default":
-            if mailDefault {
-                Image(systemName: "checkmark")
-                    .font(.system(size: 12, weight: .medium))
-                    .foregroundStyle(Palette.ink)
-                    .frame(width: 24)
-            } else {
-                // Only ever from this click: macOS asks to confirm.
-                Pill("Make default", filled: true) {
-                    Mail.becomeDefault { worked in
-                        mailDefault = Mail.isDefault
-                        mailHandler = Mail.handlerName
-                        browser.announce(worked && mailDefault ? "Email links now open here" : "macOS didn't change it")
-                    }
-                }
-            }
         case "general.import":
             // Coming from another browser, now or any time later: the same
             // page as File › Bring Things Over… and the Welcome's.
@@ -1001,43 +839,8 @@ struct SettingsPanel: View {
             Pill("Export Spaces…") { browser.exportSpaces() }
         case "general.exportBookmarks":
             Pill("Export Bookmarks…") { browser.exportBookmarks() }
-        case "sync":
-            // On asks for the folder first; cancelled, it stays off. With
-            // Sync with iCloud too, this Mac bridges the two (ICloudSync).
-            Switch(on: Binding(get: { sync.on }, set: { $0 ? sync.choose() : sync.turnOff() }))
-        case "handoff": Switch(on: $prefs.handoff)
-        case "icloud":
-            if browser.profileID == Profile.personalID, !Backups.bookmarkCopies(of: "bookmarks.json").isEmpty {
-                Pill("Restore Bookmarks…") { restoreBookmarks() }
-            }
-            // Off limits in a build not signed for iCloud.
-            let locked = !icloud.on && !icloud.available
-            Switch(on: Binding(get: { icloud.on }, set: { $0 ? icloud.turnOn() : icloud.turnOff() }))
-                .disabled(locked)
-                .opacity(locked ? 0.4 : 1)
-        case "icloud.erase":
-            Pill("Delete…") {
-                let alert = NSAlert()
-                alert.messageText = "Delete Search's data from iCloud?"
-                alert.informativeText = "Open tabs, pins, spaces, bookmarks and settings leave iCloud for every device. What is on each device stays. Sync with iCloud turns off here and on your other devices."
-                alert.addButton(withTitle: "Delete")
-                alert.addButton(withTitle: "Cancel")
-                if alert.runModal() == .alertFirstButtonReturn { icloud.erase() }
-            }
-        case "quit.confirm": Switch(on: $prefs.confirmsQuit)
-        case "markdown.local": Switch(on: $prefs.localMarkdown)
-        case "downloads.folder":
-            // With several profiles, each has its own line under the row.
-            if !profiles.several {
-                Pill("Change…") { chooseFolder(from: prefs.downloads).map { prefs.downloads = $0 } }
-            }
         case "downloads.ask": Switch(on: $prefs.asksWhereToSave)
-        case "downloads.rememberFolder": Switch(on: $prefs.remembersDownloadFolder)
         case "downloads.twice": Switch(on: $prefs.warnsDownloadingTwice)
-        case "downloads.button": Switch(on: $prefs.alwaysShowsDownloads)
-        case "downloads.icons": Switch(on: $prefs.downloadIcons)
-        case "downloads.speed": Switch(on: $prefs.showsDownloadSpeed)
-        case "downloads.screenshots": ScreenshotsSwitch(prefs: prefs)
         case "downloads.open":
             Picker("Open Downloads", selection: $prefs.downloadsOpening) {
                 ForEach(DownloadsOpening.allCases) { Text($0.title).tag($0) }
@@ -1444,7 +1247,6 @@ struct SettingsPanel: View {
         case "newtab.high": Switch(on: $prefs.newTabFieldHigh)
         case "newtab.arc": Switch(on: $prefs.arcTabPopup)
         case "field.bookmarksAfter": Switch(on: $prefs.bookmarksAfterHistory)
-        case "news.note": Switch(on: $prefs.updateNote)
         case "start.fresh":
             Picker("", selection: $prefs.startupMode) {
                 Text("Continue where you left off").tag(Preferences.StartupMode.continueLast)
@@ -1563,7 +1365,6 @@ struct SettingsPanel: View {
         case "note.switcher": Always()
         case "updates.version": versionControl
         case "updates.auto": Switch(on: $prefs.installsUpdates)
-        case "about.notes": Pill("What's New…") { browser.lead(to: InternalPage(.notes)) }
         case "developer.local": Switch(on: $prefs.developerLocal)
         case "bench": Switch(on: $prefs.bench)
         case "scripting.setURL": Switch(on: $prefs.scriptsSetAddress)
@@ -1653,8 +1454,6 @@ struct SettingsPanel: View {
                 .under()
         case "contacts.fill":
             if !searched, prefs.fillsCards { SavedCardsSettings(browser: browser).under() }
-        case "downloads.folder":
-            ProfileDownloads(prefs: prefs).under()
         case "profiles":
             if !searched || searching {
                 ProfileList(browser: browser)
@@ -1943,42 +1742,6 @@ private func chooseFolder(from folder: URL) -> URL? {
 
 private func shortPath(_ folder: URL) -> String {
     folder.path.replacingOccurrences(of: NSHomeDirectory(), with: "~")
-}
-
-/// Settings › General › Save to, once there is more than one profile: each
-/// profile's folder. Personal's is Settings' own, which the others use until
-/// given one of their own; a space's own folder still comes first.
-private struct ProfileDownloads: View {
-    @ObservedObject var prefs: Preferences
-    @ObservedObject var profiles = Profiles.shared
-
-    var body: some View {
-        if profiles.several {
-            ForEach(profiles.list) { profile in
-                let own = profile.downloads.map { URL(fileURLWithPath: $0) }
-                Rule()
-                Line(profile.name, place(of: profile, own: own)) {
-                    HStack(spacing: 6) {
-                        if own != nil {
-                            Pill("Reset") { profiles.setDownloads(profile.id, to: nil) }
-                                .help("Save to \(personal.name)'s folder again")
-                        }
-                        Pill("Change…") {
-                            guard let picked = chooseFolder(from: own ?? prefs.downloads) else { return }
-                            if profile.isPersonal { prefs.downloads = picked } else { profiles.setDownloads(profile.id, to: picked) }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    private var personal: Profile { profiles.profile(Profile.personalID) }
-
-    private func place(of profile: Profile, own: URL?) -> String {
-        if let own { return shortPath(own) }
-        return profile.isPersonal ? shortPath(prefs.downloads) : "\(shortPath(prefs.downloads)), as \(personal.name)"
-    }
 }
 
 // MARK: - pieces

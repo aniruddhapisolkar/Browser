@@ -194,22 +194,3 @@ final class Screenshots: ObservableObject {
         return digits.count == 5 && digits.prefix(4).allSatisfy(\.isNumber) && digits.last == "-"
     }
 }
-
-/// Settings' switch, saying so when macOS keeps the folder from Search.
-struct ScreenshotsSwitch: View {
-    @ObservedObject var prefs: Preferences
-    @ObservedObject private var screenshots = Screenshots.shared
-
-    var body: some View {
-        HStack(spacing: 8) {
-            if prefs.screenshotsInDownloads, let folder = screenshots.refused {
-                Text("Can't see \(folder.lastPathComponent): allow it in System Settings › Privacy & Security › Files and Folders")
-                    .font(.system(size: 11))
-                    .foregroundStyle(Palette.muted)
-                    .multilineTextAlignment(.trailing)
-                    .frame(maxWidth: 220, alignment: .trailing)
-            }
-            Switch(on: $prefs.screenshotsInDownloads)
-        }
-    }
-}

@@ -43,8 +43,6 @@ final class PinPreviewTests: XCTestCase {
         let item = SettingsIndex.items.first { $0.id == "tabs.preview" }
         XCTAssertEqual(item?.within, "pins.folderPeek")
         XCTAssertEqual(item?.findOnly, false)
-        // Screenshots in Downloads stays off.
-        XCTAssertFalse(Preferences().screenshotsInDownloads)
     }
 
     func testAPlainTabIsPreviewedToo() {

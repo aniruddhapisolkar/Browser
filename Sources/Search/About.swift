@@ -1,10 +1,7 @@
 import AppKit
 import SwiftUI
 
-// Search › About Search: the icon, the name and the version, as the
-// standard panel shows them, with a What's New button under the version
-// line that brings back this version's card (idea 968). A window of our
-// own, because the standard panel takes no button.
+// Search › About Search: the icon, the name and the version.
 
 @MainActor
 enum AboutWindow {
@@ -18,12 +15,7 @@ enum AboutWindow {
             window.makeKeyAndOrderFront(nil)
             return
         }
-        let host = NSHostingView(rootView: AboutView(whatsNew: {
-            AboutWindow.close()
-            let browser = Browsers.frontBrowser
-            browser.window?.makeKeyAndOrderFront(nil)
-            WhatsNew.showAgain(in: browser)
-        }))
+        let host = NSHostingView(rootView: AboutView())
         host.frame = NSRect(origin: .zero, size: host.fittingSize)
         let window = NSWindow(contentRect: host.frame, styleMask: [.titled, .closable, .fullSizeContentView],
                               backing: .buffered, defer: false)
@@ -45,8 +37,6 @@ enum AboutWindow {
 
 /// What the About window holds. Its own view, so the bench can draw it.
 struct AboutView: View {
-    let whatsNew: () -> Void
-
     var body: some View {
         VStack(spacing: 0) {
             Image(nsImage: NSApp.applicationIconImage)
@@ -61,10 +51,6 @@ struct AboutView: View {
                 .foregroundStyle(Palette.muted)
                 .textSelection(.enabled)
                 .padding(.top, 3)
-            if WhatsNew.current != nil {
-                Pill("What's New", action: whatsNew)
-                    .padding(.top, 12)
-            }
             if !AboutView.copyright.isEmpty {
                 Text(verbatim: AboutView.copyright)
                     .font(.system(size: 10.5))
