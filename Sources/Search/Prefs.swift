@@ -1912,9 +1912,7 @@ final class Preferences: ObservableObject {
     /// its heading, and those of the folders inside it, as Arc does, until ⌘W
     /// puts one away (Tab.keptInView,
     /// #1603). Off unless turned on: off, only the page in front shows there.
-    @Published var folderKeepsOpen: Bool {
-        didSet { store.set(folderKeepsOpen, forKey: "pins.folderKeepsOpen") }
-    }
+    var folderKeepsOpen: Bool { get { false } set {} }
     /// The card pins show on hover (pinPreviews) on every tab too: a row in
     /// the column, a tile in the column of icons, a page in a peek list.
     /// Off unless turned on: a card under the pointer on every tab is a
@@ -2331,7 +2329,6 @@ final class Preferences: ObservableObject {
         // Built in, with no switch since 27 Nov 2026; a choice made before stands (see Retired).
         pinFolders = Retired.on("pins.folders", store)
         pinFolderPeek = store.bool(forKey: "pins.folderPeek")
-        folderKeepsOpen = store.bool(forKey: "pins.folderKeepsOpen")
         // "Pins keep their site": built in, with no switch since 27 Nov 2026
         // (see Retired). Its two keys are read as the switch read them (see
         // Retired.chosen). Nothing is written here.
@@ -2577,7 +2574,6 @@ final class Preferences: ObservableObject {
         take(\.clearKeepsFront, store.bool(forKey: "tabs.clearKeepsFront"))
         take(\.copiesSelectedTabAddresses, store.bool(forKey: "tabs.copySelectedAddresses"))
         take(\.bookmarksIconsOnly, store.bool(forKey: "bookmarks.iconsOnly"))
-        take(\.folderKeepsOpen, store.bool(forKey: "pins.folderKeepsOpen"))
     }
 
     /// The setting as its line reads, or `fallback` where there's no line,
