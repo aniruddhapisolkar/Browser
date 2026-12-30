@@ -58,7 +58,6 @@ struct SettingsTransfer: Codable, Equatable {
             "foldButton": ("Sidebar button", \.foldButton),
             "arcSidebar": ("Arc-style sidebar", \.arcSidebar),
             "foldsToIcons": ("Fold the column to icons", \.foldsToIcons),
-            "iconCrossOnEvery": ("Close button on every tab", \.iconCrossOnEvery),
             "openedIconPills": ("Opened icons as one pill per tab", \.openedIconPills),
             "foldStaysPut": ("Only ⌘S brings the folded column back", \.foldStaysPut),
             "narrowsToIcons": ("Narrow the column to icons", \.narrowsToIcons),
