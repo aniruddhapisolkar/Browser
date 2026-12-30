@@ -21,6 +21,7 @@ struct ShortcutsPage: View {
         if Command.archive.contains(command.id), prefs.tabLife == .never { return false }
         if Command.capture.contains(command.id), !prefs.capturesPages { return false }
         if Command.styles.contains(command.id), !prefs.sitesStyles { return false }
+        if ["history.show", "history.downloads", Command.downloadsPanel, "history.clearData", "history.clear"].contains(command.id) { return false }
         return command.found(by: hunt, key: store.key(for: command.id))
     }
 
