@@ -1785,16 +1785,12 @@ final class Preferences: ObservableObject {
     }
     /// Videos wait for a click instead of starting by themselves, as Safari's
     /// Never Auto-Play has it (see Web.configuration). Off unless asked for.
-    @Published var waitsForPlay: Bool {
-        didSet { store.set(waitsForPlay, forKey: Preferences.waitsKey) }
-    }
+    var waitsForPlay: Bool { get { true } set {} }
     nonisolated static let waitsKey = "media.click"
     /// Every site plays its videos with sound, as Safari's Allow All
     /// Auto-Play has it; waitsForPlay wins. Off unless asked for. The two
     /// are Settings › Auto-play (see Preferences.autoplay).
-    @Published var playsSound: Bool {
-        didSet { store.set(playsSound, forKey: Preferences.soundKey) }
-    }
+    var playsSound: Bool { get { false } set {} }
     nonisolated static let soundKey = "media.sound"
     /// Empty follows the Mac's preferred language.
     @Published var translateTarget: String {
@@ -2455,8 +2451,6 @@ final class Preferences: ObservableObject {
         escapeTwice = store.bool(forKey: "fullscreen.escapeTwice")
         keepsWindow = store.bool(forKey: "fullscreen.keepsWindow")
         fullScreenInWindow = store.bool(forKey: InWindowFullScreen.key)
-        waitsForPlay = store.bool(forKey: Preferences.waitsKey)
-        playsSound = store.bool(forKey: Preferences.soundKey)
         translateTarget = store.string(forKey: "translate.target") ?? ""
         let rules = store.stringArray(forKey: PageTranslator.alwaysKey) ?? []
         translateAlways = Set(rules)
