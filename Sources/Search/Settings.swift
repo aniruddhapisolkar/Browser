@@ -715,7 +715,6 @@ struct SettingsPanel: View {
         case "general.default":
             return isDefault ? "Search is the default browser on this Mac" : item.detail
         case "search.engine": return searchDetail
-        case "search.shift": return shiftDetail
         case "search.keywords": return keywordDetail
         case "passwords.save": return savingDetail
         case "passkeys":
@@ -976,17 +975,6 @@ struct SettingsPanel: View {
             .labelsHidden()
             .pickerStyle(.menu)
             .fixedSize()
-        case "search.shift":
-            Picker("", selection: $prefs.shiftEngine) {
-                Text("Off").tag(Engine?.none)
-                Divider()
-                ForEach(Engine.allCases) { engine in
-                    Text(engine.title).tag(Engine?.some(engine))
-                }
-            }
-            .labelsHidden()
-            .pickerStyle(.menu)
-            .fixedSize()
         case "field.top": Switch(on: $prefs.returnTakesTop)
         case "search.keywords":
             if draft == nil {
@@ -1238,8 +1226,6 @@ struct SettingsPanel: View {
             if prefs.engine == .custom {
                 templateField($prefs.customEngine, suggest: $prefs.customSuggest)
             }
-        case "search.shift":
-            if prefs.shiftEngine == .custom { templateField($prefs.shiftCustom) }
         case "search.keywords":
             keywordEditor
             // What ⌘T opens to, and the way back after an extension took

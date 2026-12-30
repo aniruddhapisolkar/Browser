@@ -828,12 +828,7 @@ final class Preferences: ObservableObject {
     /// Where Shift-Return in the address field sends the words instead of
     /// the default engine (#848). Nil, as for anyone who never picks one:
     /// Shift-Return is Return, as it always was.
-    @Published var shiftEngine: Engine? {
-        didSet {
-            if let shiftEngine { store.set(shiftEngine.rawValue, forKey: "search.shift") }
-            else { store.removeObject(forKey: "search.shift") }
-        }
-    }
+    var shiftEngine: Engine? { get { nil } set {} }
     @Published var shiftCustom: String {
         didSet { store.set(shiftCustom, forKey: "search.shiftCustom") }
     }
@@ -2273,7 +2268,6 @@ final class Preferences: ObservableObject {
         engine = store.string(forKey: "search.engine").flatMap(Engine.init) ?? .standard
         customEngine = store.string(forKey: "search.custom") ?? ""
         customSuggest = store.string(forKey: "search.customSuggest") ?? ""
-        shiftEngine = store.string(forKey: "search.shift").flatMap(Engine.init)
         shiftCustom = store.string(forKey: "search.shiftCustom") ?? ""
         keywords = store.data(forKey: "search.keywords")
             .flatMap { try? JSONDecoder().decode([Keyword].self, from: $0) } ?? []
