@@ -480,9 +480,7 @@ final class Preferences: ObservableObject {
     @Published var roomyTabs: Bool {
         didSet { store.set(roomyTabs, forKey: "sidebar.roomy") }
     }
-    @Published var showsGroupColourBelowTabs: Bool {
-        didSet { store.set(showsGroupColourBelowTabs, forKey: "tabs.groupColourBelow") }
-    }
+    var showsGroupColourBelowTabs: Bool { get { false } set {} }
     /// With Roomier tabs, the pinned squares grow with the rows (idea 1383);
     /// turned off, roomy rows keep the usual squares, as in Arc, for a small
     /// screen (idea 1484). On unless turned off: no line reads as on.
@@ -2262,7 +2260,6 @@ final class Preferences: ObservableObject {
         sidePosition = store.string(forKey: "sidebar.position").flatMap(SidebarPosition.init) ?? .left
         sideHides = store.bool(forKey: "sidebar.hides")
         roomyTabs = store.bool(forKey: "sidebar.roomy")
-        showsGroupColourBelowTabs = store.bool(forKey: "tabs.groupColourBelow")
         roomySquares = store.object(forKey: "sidebar.roomy.squares") as? Bool ?? true
         pinCorner = store.string(forKey: Preferences.pinCornerKey).flatMap(PinCorner.init) ?? .rounded
         pinSize = store.string(forKey: Preferences.pinSizeKey).flatMap(PinSize.init) ?? .compact
@@ -2655,7 +2652,6 @@ final class Preferences: ObservableObject {
              or: .left)
         take(\.sideHides, store.bool(forKey: "sidebar.hides"))
         take(\.roomyTabs, store.bool(forKey: "sidebar.roomy"))
-        take(\.showsGroupColourBelowTabs, store.bool(forKey: "tabs.groupColourBelow"))
         take(\.peekMissionControl, store.bool(forKey: "links.peek.mission"))
         take(\.roomySquares, "sidebar.roomy.squares", store.object(forKey: "sidebar.roomy.squares") as? Bool, or: true)
         take(\.pinCorner, Preferences.pinCornerKey, store.string(forKey: Preferences.pinCornerKey).flatMap(PinCorner.init), or: .rounded)
