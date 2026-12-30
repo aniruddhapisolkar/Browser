@@ -550,12 +550,6 @@ enum SettingsIndex {
               keys: ["pins.folderKeepsOpen"],
               words: ["arc", "folder", "folded", "collapsed", "open", "opened", "loaded", "awake", "visible", "keep", "pinned folder", "tabs"],
               advanced: true, within: "pins.folderPeek"),
-        .init(id: "pins.linksNewTab", group: "pins", icon: "arrow.up.forward.square",
-              title: "Links from pinned tabs open in a new tab",
-              detail: "A link clicked in a pin opens beside the loose tabs, and the pin stays on its page",
-              more: "For pins in folders and loose pins alike, and links to the pin's own site as well as to others. A redirect, a form, a jump within the page and the site's own sign-in pages still go in the pin. Off, a link within the site goes in the pin, as in Arc. While on, it takes the place of Pins keep their site's peek.",
-              keys: ["pins.linksNewTab"],
-              words: ["pinned", "pinned folder", "links", "new tab", "arc", "pin stays", "open links"], advanced: true, within: "pins.clicks"),
         .init(id: "pins.crossDeletes", group: "pins", icon: "xmark.circle",
               title: "A pinned row's cross deletes the pin",
               detail: "Under the pointer, a cross in place of the minus that puts the pin down",
@@ -1401,7 +1395,6 @@ extension SettingsIndex {
         case "pins.folders":
             guard let on = value as? Bool else { return false }
             prefs.pinFolders = on
-        case "pins.linksNewTab":
             guard let on = value as? Bool else { return false }
             prefs.pinLinksOpenTabs = on
         case "keys.singleNavigation":

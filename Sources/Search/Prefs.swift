@@ -1938,9 +1938,7 @@ final class Preferences: ObservableObject {
     /// pin (idea 1039). Only a click taking the pin to another page: a
     /// redirect, a form, a jump within the page and the site's own sign-in
     /// pages stay in the pin (see Browser.leavesPin). Off unless asked for.
-    @Published var pinLinksOpenTabs: Bool {
-        didSet { store.set(pinLinksOpenTabs, forKey: "pins.linksNewTab") }
-    }
+    var pinLinksOpenTabs: Bool { get { false } set {} }
     /// Settings › Spaces & Pins › Advanced › Use the same tab across spaces: a
     /// pin every space shows keeps one page as you move between the spaces of a
     /// window that share sign-ins (see Browser.exchangePins). Off unless turned
@@ -2339,7 +2337,6 @@ final class Preferences: ObservableObject {
         pinFolderPeek = store.bool(forKey: "pins.folderPeek")
         folderKeepsOpen = store.bool(forKey: "pins.folderKeepsOpen")
         tabPreviews = store.bool(forKey: "tabs.preview")
-        pinLinksOpenTabs = store.bool(forKey: "pins.linksNewTab")
         pinCrossDeletes = store.bool(forKey: "pins.crossDeletes")
         // "Pins keep their site": built in, with no switch since 27 Nov 2026
         // (see Retired). Its two keys are read as the switch read them (see
