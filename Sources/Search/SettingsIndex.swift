@@ -192,18 +192,6 @@ enum SettingsIndex {
         .init(id: "look", group: "theme", icon: "circle.lefthalf.filled",
               title: "Appearance", detail: "Light or dark. Pages follow it too",
               keys: ["look"], words: ["dark mode", "light mode", "theme"], kind: .wide),
-        .init(id: "inspector.colors", group: "theme", icon: "hammer",
-              title: "Web Inspector", detail: "Colours like Chrome's, and dark even when Search is light",
-              kind: .wide, advanced: true),
-        .init(id: "inspector.chrome", group: "theme", icon: "paintpalette",
-              title: "Chrome's colors in the Web Inspector",
-              detail: "A flat tab strip, and DevTools' colors for the row and the code",
-              more: "Off, the inspector is left as it comes. The panels and the tools stay Web Inspector's.",
-              keys: ["inspector.chrome"], words: ["devtools", "inspect", "console", "chrome"], advanced: true, within: "inspector.colors"),
-        .init(id: "inspector.dark", group: "theme", icon: "moon.stars",
-              title: "Keep the Web Inspector dark", detail: "The tools stay dark while Search is light",
-              more: "Off, it follows Appearance. Chrome's colors, when they're on, follow this too.",
-              keys: ["inspector.dark"], words: ["devtools", "inspect", "console", "dark"], advanced: true, within: "inspector.colors"),
         .init(id: "tabs.layout", group: "window", icon: "sidebar.left",
               title: "Tabs", detail: "Across the top of the window, down a side as a column, or as icons only",
               more: "Icons only is a narrow column of each tab's icon, the title in a tooltip. Nothing grows under the pointer.",
@@ -1374,7 +1362,6 @@ enum SettingsIndex {
         }
         switch item.id {
         // Shown while on whatever the look, so it can always be turned off.
-        case "inspector.dark": return prefs.look != .dark
         case YouTubePiPSkip.key: return prefs.floatStyle == .search
         case SpotifyRowStyle.key: return prefs.showsSpotifyPlayer && prefs.sidebar && !prefs.sideIcons
         case "sidebar.roomy", "sidebar.player", "sidebar.expandPlayers", "sidebar.spotify", "sidebar.doorsUp", "sidebar.foldButton", "sidebar.narrowIcons", "sidebar.arc": return prefs.sidebar && !prefs.sideIcons
@@ -1479,7 +1466,6 @@ enum SettingsIndex {
     static func needs(_ item: SettingsItem) -> String {
         switch item.id {
         case "passwords.generate": return item.more ?? item.detail
-        case "inspector.dark": return "Only while Search isn't set to Dark"
         case YouTubePiPSkip.key: return "Choose Search’s window under Browsing › The floating video"
         case "toolbar.left", "tabs.compact", "address.width", "window.top": return "Only with the tabs across the top"
         case "tabs.click": return "Only with titles in the column or tabs across the top"

@@ -856,8 +856,6 @@ struct SettingsPanel: View {
             Pictures(options: Look.allCases.map { look in
                 (look, look.title, AnyView(LookPicture(look: look)))
             }, selection: $prefs.look)
-        case "inspector.chrome": Switch(on: $prefs.inspectorChrome)
-        case "inspector.dark": Switch(on: $prefs.inspectorDark)
         case "tabs.layout":
             Pictures(options: TabsLayout.allCases.map { ($0, $0.title, AnyView(LayoutPicture(layout: $0))) },
                      selection: Binding(
