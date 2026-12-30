@@ -63,13 +63,6 @@ struct SettingsTransfer: Codable, Equatable {
             "panelToolbar": ("Side Panel toolbar", \.panelToolbar),
             "floatingAddressOnCommand": ("Floating address field on ⌘L", \.floatingAddressOnCommand),
             "floatingAddressOnClick": ("Floating field on address click", \.floatingAddressOnClick),
-            "hidesBack": ("Hide Back", \.hidesBack),
-            "hidesForward": ("Hide Forward", \.hidesForward),
-            "hidesReload": ("Hide Reload", \.hidesReload),
-            "hidesExtensionsDoor": ("Hide the extensions button", \.hidesExtensionsDoor),
-            "hidesBookmarksDoor": ("Hide the bookmarks button", \.hidesBookmarksDoor),
-            "hidesProfileDoor": ("Hide the profile button", \.hidesProfileDoor),
-            "hidesNewTabRow": ("Hide the new tab row", \.hidesNewTabRow),
             "newTabRowOnTop": ("New tab row at the top", \.newTabRowOnTop),
 
             "showsTabShortcuts": ("Tab numbers while ⌘ is held", \.showsTabShortcuts),

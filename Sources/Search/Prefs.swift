@@ -911,9 +911,9 @@ final class Preferences: ObservableObject {
     }
     /// Back, forward and reload, each hidden on its own, for whoever uses
     /// the keys: the tabs get the room (idea 815). Shown unless hidden.
-    @Published var hidesBack: Bool { didSet { store.set(hidesBack, forKey: "helm.back.hidden") } }
-    @Published var hidesForward: Bool { didSet { store.set(hidesForward, forKey: "helm.forward.hidden") } }
-    @Published var hidesReload: Bool { didSet { store.set(hidesReload, forKey: "helm.reload.hidden") } }
+    var hidesBack: Bool { get { false } set {} }
+    var hidesForward: Bool { get { false } set {} }
+    var hidesReload: Bool { get { false } set {} }
     /// How many of back, forward and reload are shown.
     var helmDoors: Int { [hidesBack, hidesForward, hidesReload].filter { !$0 }.count }
     /// How many of them sit in the lights' row: none once the row above
@@ -925,12 +925,12 @@ final class Preferences: ObservableObject {
     /// The buttons at the column's foot (and the strip's end), each hidden on
     /// its own: the extensions' puzzle, bookmarks and the profile (idea 426).
     /// Shown unless hidden. A pinned extension keeps its button.
-    @Published var hidesExtensionsDoor: Bool { didSet { store.set(hidesExtensionsDoor, forKey: "foot.extensions.hidden") } }
-    @Published var hidesBookmarksDoor: Bool { didSet { store.set(hidesBookmarksDoor, forKey: "foot.bookmarks.hidden") } }
-    @Published var hidesProfileDoor: Bool { didSet { store.set(hidesProfileDoor, forKey: "foot.profile.hidden") } }
+    var hidesExtensionsDoor: Bool { get { false } set {} }
+    var hidesBookmarksDoor: Bool { get { false } set {} }
+    var hidesProfileDoor: Bool { get { true } set {} }
     /// The New tab row under the column's tabs, for whoever opens them with
     /// ⌘T or a double-click below the tabs (#1846). Shown unless hidden.
-    @Published var hidesNewTabRow: Bool { didSet { store.set(hidesNewTabRow, forKey: "column.newTab.hidden") } }
+    var hidesNewTabRow: Bool { get { false } set {} }
     /// The New tab row above the column's tabs instead of under the last
     /// tab, wherever new tabs open. Off unless chosen; New tab position on
     /// Top still puts it there too (#2080).
@@ -2379,14 +2379,7 @@ final class Preferences: ObservableObject {
         dimsWaitingPins = store.bool(forKey: "tabs.sleep.dimWaitingPins")
         pageLimit = PageLimit.chosen
         sleepsSelfSaving = store.bool(forKey: "tabs.sleep.selfSaving")
-        hidesBack = store.bool(forKey: "helm.back.hidden")
-        hidesForward = store.bool(forKey: "helm.forward.hidden")
-        hidesReload = store.bool(forKey: "helm.reload.hidden")
-        hidesExtensionsDoor = store.bool(forKey: "foot.extensions.hidden")
-        hidesBookmarksDoor = store.bool(forKey: "foot.bookmarks.hidden")
-        hidesNewTabRow = store.bool(forKey: "column.newTab.hidden")
         newTabRowOnTop = store.bool(forKey: "column.newTab.top")
-        hidesProfileDoor = store.bool(forKey: "foot.profile.hidden")
         tabLife = TabLife(rawValue: store.integer(forKey: "tabs.close.after")) ?? .never
         sleepPace = SleepPace.chosen
         lazyTabs = store.bool(forKey: "tabs.lazy")
