@@ -1612,9 +1612,7 @@ final class Preferences: ObservableObject {
     nonisolated static let spaceButtonsKey = "spaces.buttons"
     /// With a button per space, the spaces you aren't in as small dots
     /// in their colour; the one on screen keeps its icon (#1756). Off unless asked for.
-    @Published var spaceDots: Bool {
-        didSet { store.set(spaceDots, forKey: Preferences.spaceDotsKey) }
-    }
+    var spaceDots: Bool { get { false } set {} }
     nonisolated static let spaceDotsKey = "spaces.dots"
     /// With a button per space, the + after the last that makes a new
     /// space (#2305). On unless turned off (#2318, #2319).
@@ -2435,7 +2433,6 @@ final class Preferences: ObservableObject {
         littleLinks = store.bool(forKey: Preferences.littleKey)
         webmail = store.string(forKey: "mail.webmail").flatMap(Webmail.init(rawValue:)) ?? .none
         sendsLinksToSpaces = store.bool(forKey: SpaceRoutes.key)
-        spaceDots = store.bool(forKey: Preferences.spaceDotsKey)
         spacePlus = store.object(forKey: Preferences.spacePlusKey) as? Bool ?? true
         spaceButtonsEveryProfile = store.bool(forKey: Preferences.spaceButtonsEveryProfileKey)
         spaceHeading = store.bool(forKey: Preferences.spaceHeadingKey)
