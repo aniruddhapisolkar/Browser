@@ -1018,9 +1018,7 @@ final class Preferences: ObservableObject {
     /// tabs (see Browser.switcherRow). Off unless asked for (#1110).
     var switcherLeavesOutPins: Bool { get { false } set {} }
     /// Next Tab, Previous Tab and ⌘1–9 count all pins unless asked otherwise.
-    @Published var tabKeyPins: TabKeyPins {
-        didSet { store.set(tabKeyPins.rawValue, forKey: TabKeyPins.key) }
-    }
+    var tabKeyPins: TabKeyPins { get { .all } set {} }
     /// Private tabs in a window of their own, one for each profile (see
     /// Browsers.privateWindow). Off: in the window they were asked for in.
     var privateTabsInSeparateWindow: Bool { get { true } set {} }
@@ -2338,7 +2336,6 @@ final class Preferences: ObservableObject {
         undoReopensTab = Retired.on("tabs.undoReopens", store)
         // Built in, with no switch since 27 Nov 2026; a choice made before stands (see Retired).
         homeGrid = Retired.on("home.grid", store)
-        tabKeyPins = TabKeyPins(saved: store.string(forKey: TabKeyPins.key),
                                leavesOutPins: store.bool(forKey: TabKeyPins.legacyKey))
         // Built in, with no switch since 27 Nov 2026; a choice made before stands (see Retired).
         frontLinksBeside = Retired.on("tabs.frontBeside", store)
