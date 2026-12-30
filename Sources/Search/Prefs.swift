@@ -715,9 +715,7 @@ final class Preferences: ObservableObject {
     /// In edge-to-edge mode (`cards == false`), keeps the hidden or folded
     /// vertical sidebar floating as a rounded card over the page (#1952).
     /// Off unless turned on.
-    @Published var floatingColumn: Bool {
-        didSet { store.set(floatingColumn, forKey: "sidebar.floating") }
-    }
+    var floatingColumn: Bool { get { false } set {} }
     /// The window's own corners square while ⌘S has the column folded away,
     /// the page then reaching every edge of it; round again as the column
     /// comes back (see WindowCorners). Off unless turned on.
@@ -2380,7 +2378,6 @@ final class Preferences: ObservableObject {
         let width = store.object(forKey: "sidebar.width") as? Double ?? Double(Metrics.side)
         sideWidth = min(Metrics.sideMax, max(Metrics.sideMin, CGFloat(width)))
         cards = store.object(forKey: "layout.cards") as? Bool ?? true
-        floatingColumn = store.bool(forKey: "sidebar.floating")
         lightsInFullScreen = store.bool(forKey: "window.lightsFullScreen")
         menuBarOverPage = store.bool(forKey: "window.menuBarOver")
         squareFolded = store.bool(forKey: "window.squareFolded")
@@ -2826,7 +2823,6 @@ final class Preferences: ObservableObject {
         take(\.sidePanelWidth, "sidepanel.width", (store.object(forKey: "sidepanel.width") as? Double).map { CGFloat($0) }
             .flatMap { Preferences.sidePanelWidths.contains($0) ? $0 : nil }, or: 380)
         take(\.cards, "layout.cards", store.object(forKey: "layout.cards") as? Bool, or: true)
-        take(\.floatingColumn, store.bool(forKey: "sidebar.floating"))
         take(\.lightsInFullScreen, store.bool(forKey: "window.lightsFullScreen"))
         take(\.menuBarOverPage, store.bool(forKey: "window.menuBarOver"))
         take(\.squareFolded, store.bool(forKey: "window.squareFolded"))

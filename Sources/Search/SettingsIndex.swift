@@ -208,9 +208,6 @@ enum SettingsIndex {
               title: "The page as a card", detail: "A little room around the page, with rounded corners",
               more: "Off, the page reaches the window's edges and the column is white with its hairline.",
               keys: ["layout.cards"], words: ["edge to edge", "rounded", "margin"], kind: .wide, parent: "tabs.layout"),
-        .init(id: "sidebar.floating", group: "window", icon: "sidebar.left",
-              title: "Float the hidden column as a card", detail: "Rounded floating sidebar when folded or hidden in edge to edge mode",
-              keys: ["sidebar.floating"], words: ["floating", "island", "card", "edge to edge", "rounded", "sidebar", "folded", "hidden"], advanced: true, within: "window.column"),
         .init(id: "window.squareFolded", group: "window", icon: "square",
               title: "Square window corners with the column folded away", detail: "⌘S takes the window's rounded corners with the column, and gives them back with it",
               keys: ["window.squareFolded"], words: ["corners", "corner radius", "rounded", "square", "edge to edge", "edgeless", "hide sidebar", "fold"], advanced: true, within: "window.column"),
@@ -1827,9 +1824,6 @@ extension SettingsIndex {
         case "field.bookmarksAfter":
             guard let on = value as? Bool else { return false }
             prefs.bookmarksAfterHistory = on
-        case "sidebar.floating":
-            guard let on = value as? Bool else { return false }
-            prefs.floatingColumn = on
         case "window.lightsFullScreen":
             guard let on = value as? Bool else { return false }
             prefs.lightsInFullScreen = on
