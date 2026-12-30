@@ -568,10 +568,6 @@ enum SettingsIndex {
               within: "contacts.fill"),
 
         // Privacy
-        .init(id: "privacy.gpc", group: "blocking", icon: "hand.raised",
-              title: "Tell sites not to sell or share your data", detail: "Sends a signal asking sites not to sell your data. Private tabs always",
-              more: "Sends Sec-GPC: 1, which some laws make a site honour.",
-              keys: ["privacy.gpc"], words: ["gpc", "do not sell", "do not track", "dnt", "global privacy control"]),
         .init(id: "privacy.httpsFirst", group: "blocking", icon: "lock",
               title: "Try HTTPS first, and notice Wi-Fi sign-ins", detail: "Loads the secure version of a page when the site has one",
               more: "HTTPS first: where a site hasn't HTTPS, the page loads as asked. Local addresses (localhost, .test, .local, IP addresses) are left as they are. Wi-Fi sign-in: with it on, Search checks (one request to captive.apple.com over http, one to 8.8.8.8 over https) only when the network changes or a page fails to load, then shows a bar offering the login page. Off, nothing runs.",

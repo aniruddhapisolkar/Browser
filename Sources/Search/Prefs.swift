@@ -1175,12 +1175,7 @@ final class Preferences: ObservableObject {
     var keepsSignIns: Bool { get { false } set {} }
     /// Global Privacy Control sent with every request (see Privacy.swift).
     /// On unless turned off.
-    @Published var sendsPrivacySignal: Bool {
-        didSet {
-            store.set(sendsPrivacySignal, forKey: "privacy.gpc")
-            PrivacySignal.on = sendsPrivacySignal
-        }
-    }
+    var sendsPrivacySignal: Bool { get { true } set {} }
     /// http:// pages tried over HTTPS first (see Privacy.swift). On unless
     /// turned off.
     @Published var triesHTTPSFirst: Bool {
@@ -2211,7 +2206,6 @@ final class Preferences: ObservableObject {
         Store.keepsSignIns = keeps
         Spaces.everyStore.forEach(Store.followCookies)
         let signals = store.object(forKey: "privacy.gpc") as? Bool ?? true
-        sendsPrivacySignal = signals
         PrivacySignal.on = signals
         // On for everyone who never touched it (Drice, 25 Nov 2026).
         let https = store.object(forKey: "privacy.httpsFirst") as? Bool ?? true

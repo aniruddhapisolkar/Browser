@@ -1058,7 +1058,6 @@ struct SettingsPanel: View {
                 }
                 prefs.fillsCards = true
             }))
-        case "privacy.gpc": Switch(on: $prefs.sendsPrivacySignal)
         case "privacy.httpsFirst":
             HStack(spacing: 16) {
                 LabelledSwitch(title: "Wi-Fi sign-in", on: $prefs.detectsCaptivePortals)
