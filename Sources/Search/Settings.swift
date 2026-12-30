@@ -1083,7 +1083,6 @@ struct SettingsPanel: View {
             .labelsHidden()
             .pickerStyle(.menu)
             .fixedSize()
-        case "links.optionSplit": Switch(on: $prefs.optionClickSplits)
         case "split.controls": Switch(on: $prefs.splitControls)
         case "tabs.dropOnto": Switch(on: $prefs.splitsOnDrop)
         case "tabs.splitRow": Switch(on: $prefs.splitsSideBySide)

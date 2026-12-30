@@ -1466,9 +1466,7 @@ final class Preferences: ObservableObject {
     /// Split View does (see Browser.openLinkBeside). Safari's ⌥-click
     /// downloads the link instead, so off unless asked for; off, a ⌥-click
     /// follows the link as before.
-    @Published var optionClickSplits: Bool {
-        didSet { store.set(optionClickSplits, forKey: "links.optionSplit") }
-    }
+    var optionClickSplits: Bool { get { false } set {} }
     /// A small capsule over the page of a split under the pointer, with
     /// what the divider's menu and the Tabs menu already do to it: move it
     /// left or right, take it out of the split, close it (SplitControls.swift).
@@ -2333,7 +2331,6 @@ final class Preferences: ObservableObject {
         updateHiddenBuild = store.integer(forKey: UpdateNotice.hiddenKey)
         peeksLinks = store.object(forKey: "links.peek") as? Bool ?? true
         peekClick = store.string(forKey: "links.peekClick").flatMap(PeekClick.init(rawValue:)) ?? .shift
-        optionClickSplits = store.bool(forKey: "links.optionSplit")
         // On unless turned off: a tab let go on another makes a split, as
         // in Arc.
         splitsOnDrop = store.object(forKey: "tabs.dropOnto") as? Bool ?? true
