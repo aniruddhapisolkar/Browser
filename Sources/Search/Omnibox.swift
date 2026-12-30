@@ -73,15 +73,14 @@ struct Omnibox: View {
     }
 
     var body: some View {
-        let tuning = !over && listOnly == nil ? Self.themedTuning(prefs, high: high) : nil
         Group {
             if let width = listOnly {
                 if browser.fieldShowing, showsList {
                     list.frame(width: width)
                 }
-            } else if fitted || high || tuning != nil {
+            } else if fitted || high {
                 GeometryReader { geometry in
-                    let layout = Self.fieldLayout(in: geometry.size, tuning: tuning, high: high)
+                    let layout = Self.fieldLayout(in: geometry.size, high: high)
                     content(width: layout.width, top: layout.top, scale: layout.scale)
                 }
             } else {
@@ -91,18 +90,13 @@ struct Omnibox: View {
         .allowsHitTesting(browser.fieldShowing)
     }
 
-    static func themedTuning(_ prefs: Preferences, high: Bool) -> HomeTuning? {
-        !high && HomeBackground.behind(prefs) ? prefs.homeTuning : nil
-    }
-
     /// The field and the bottom edge the grid and tiles hang from.
-    static func fieldLayout(in page: CGSize, tuning: HomeTuning?, high: Bool = false)
+    static func fieldLayout(in page: CGSize, high: Bool = false)
     -> (width: CGFloat, top: CGFloat?, bottom: CGFloat, scale: CGFloat) {
-        let scale = tuning?.fieldSize.scale ?? 1
-        let height = fieldHeight * scale
-        let top = high || tuning?.fieldPosition == .upper ? page.height * 0.24 : nil
+        let height = fieldHeight
+        let top = high ? page.height * 0.24 : nil
         let bottom = top.map { $0 + height } ?? (page.height - centrePadding + height) / 2
-        return (width(in: page.width, scale: scale), top, bottom, scale)
+        return (width(in: page.width, scale: 1), top, bottom, 1)
     }
 
     /// The field's width in room that wide: its usual width, or the room
@@ -202,7 +196,6 @@ struct Omnibox: View {
     }
 
     private func field(scale: CGFloat) -> some View {
-        let clarity = over ? 0 : Self.themedTuning(prefs, high: high)?.fieldClarity ?? 0
         let size = AddressField.defaultSize * scale
         return HStack(spacing: 8) {
             if preview {
@@ -226,18 +219,8 @@ struct Omnibox: View {
             .padding(.vertical, 14 * scale)
             .background {
                 ZStack {
-                    // A slow, almost invisible breath under the field. It is
-                    // the only thing on an empty tab, and a thing that never
-                    // moves at all reads as a picture of an app rather than
-                    // an app. Not over a theme (Settings › Themes): the wall
-                    // moves the eye already, and the ink's haze lay over a
-                    // picture as a white or dark smudge (idea 952).
-                    UnlessThemed(over: over) { Breath() }
-
-                    // Settings › Themes › Transparency: never past 70%, so
-                    // what is typed on it still reads over any picture.
+                    Breath()
                     PanelGround(glassy: browser.glassy, style: browser.prefs.glassStyle, cornerRadius: 14 * scale)
-                        .opacity(1 - clarity * 0.7)
                 }
             }
             .overlay(
@@ -248,9 +231,7 @@ struct Omnibox: View {
                     )
                     .allowsHitTesting(false)
             )
-            // Under a see-through field the shadow would show through as a smudge.
-            .shadow(color: .black.opacity(0.06 * (1 - clarity)), radius: 24, y: 8)
-            .animation(Motion.settle, value: clarity)
+            .shadow(color: .black.opacity(0.06), radius: 24, y: 8)
             .modifier(Shake(travel: shake))
             .onAppear {
                 shake = 0
@@ -515,37 +496,6 @@ private struct SiteOfferRow: View {
         .onHover { hovering = $0 }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Search \(site.name), press Tab")
-    }
-}
-
-/// Its content only where no theme is behind the field: over a page (⌘L) or
-/// on a plain blank tab. A view of its own, so only it watches the settings.
-private struct UnlessThemed<Content: View>: View {
-    let over: Bool
-    @ViewBuilder let content: () -> Content
-    @ObservedObject private var prefs = Shared.prefs
-
-    var body: some View {
-        if over || !themed { content() }
-    }
-
-    private var themed: Bool { HomeBackground.behind(prefs) }
-}
-
-/// Under a new tab's site chips and tiles when a theme is behind them
-/// (Settings › Themes): the window's own ground, mostly opaque, with its
-/// hairline, so their ink reads on any picture. On their own they were all
-/// but gone wherever the picture was as light, or as dark, as the ink:
-/// a light picture with the Mac in dark mode (idea 881).
-struct WallBacking<S: InsettableShape>: View {
-    let shape: S
-    @ObservedObject private var prefs = Shared.prefs
-
-    var body: some View {
-        if HomeBackground.behind(prefs) {
-            shape.fill(Palette.ground.opacity(0.82))
-                .overlay(shape.strokeBorder(Palette.hairline))
-        }
     }
 }
 

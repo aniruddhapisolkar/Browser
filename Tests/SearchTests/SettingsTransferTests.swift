@@ -107,7 +107,7 @@ final class SettingsTransferLayoutTests: XCTestCase {
         let file = SettingsTransfer(look: "unknown", sidebar: !prefs.sidebar, roomyTabs: prefs.roomyTabs,
                                     sendsPrivacySignal: !prefs.sendsPrivacySignal,
                                     layout: .init(switches: ["glass": !prefs.glass, "agents": true],
-                                                  sideWidth: -1, pinCorner: "unknown", glassClear: 2, homeTheme: "custom"))
+                                                  sideWidth: -1, pinCorner: "unknown", glassClear: 2))
         let plan = file.plan(for: prefs, filters: .shared)
         XCTAssertEqual(plan.changes.count, 3)
         XCTAssertTrue(plan.changes.contains { $0.hasPrefix("Glass ") })
@@ -171,7 +171,7 @@ final class SettingsTransferLayoutTests: XCTestCase {
         {"format":"search-settings","version":1,"blocksAdsAndTrackers":false,"removesClickIDs":false,"sendsPrivacySignal":false,
          "look":"EVIL \u202e\n","agents":true,"proxy":"EVIL","scripts":["EVIL"],"customFilters":"EVIL##.x\n",
          "filterSubscriptions":["https://EVIL.example/a","javascript:EVIL","http://EVIL.example/"],
-         "layout":{"switches":{"EVIL":true,"agents":true,"developer":true},"pinSize":"EVIL","homeTheme":"EVIL"}}
+         "layout":{"switches":{"EVIL":true,"agents":true,"developer":true},"pinSize":"EVIL"}}
         """#.utf8).write(to: file)
         let transfer = try XCTUnwrap(SettingsTransfer.read(file))
         let changes = transfer.plan(for: prefs, filters: .shared).changes
@@ -200,8 +200,6 @@ final class SettingsTransferLayoutTests: XCTestCase {
         prefs.addressPlace = .page
         prefs.pinCorner = .round
         prefs.glassGrain = 0.75
-        prefs.homeTheme = .gradient
-        prefs.homeTuning.gradientA = "#112233"
         prefs.floatingNewTab = true
         prefs.bookmarksIconsOnly = true
         let sent = SettingsTransfer.capture(prefs, filters: .shared, includeFilters: false)
@@ -217,8 +215,6 @@ final class SettingsTransferLayoutTests: XCTestCase {
         prefs.addressPlace = .side
         prefs.pinCorner = .sharp
         prefs.glassGrain = 0
-        prefs.homeTheme = .off
-        prefs.homeTuning.gradientA = "#FFFFFF"
         prefs.floatingNewTab = false
         prefs.bookmarksIconsOnly = false
         let received = try XCTUnwrap(SettingsTransfer.read(file))
@@ -230,8 +226,6 @@ final class SettingsTransferLayoutTests: XCTestCase {
         XCTAssertEqual(restored.addressPlace, .page)
         XCTAssertEqual(restored.pinCorner, .round)
         XCTAssertEqual(restored.glassGrain, 0.75)
-        XCTAssertEqual(restored.homeTheme, .gradient)
-        XCTAssertEqual(restored.homeTuning.gradientA, "#112233")
         XCTAssertTrue(restored.floatingNewTab)
         XCTAssertTrue(restored.bookmarksIconsOnly)
     }
@@ -243,11 +237,8 @@ final class SettingsTransferLayoutTests: XCTestCase {
         legacy.apply(to: prefs, filters: .shared, addSubscriptions: false)
         XCTAssertEqual(SettingsTransfer.Layout.capture(prefs), original)
         let before = prefs.bench
-        var invalid = HomeTuning()
-        invalid.angle = -1
         SettingsTransfer.Layout(switches: ["bench": !before], sideWidth: -10, sidePanelWidth: 100000,
-                                pinCorner: "unknown", addressPlace: "unknown", glassGrain: 2,
-                                homeTheme: "custom", homeTuning: invalid).apply(to: prefs)
+                                pinCorner: "unknown", addressPlace: "unknown", glassGrain: 2).apply(to: prefs)
         XCTAssertEqual(prefs.bench, before)
         XCTAssertEqual(SettingsTransfer.Layout.capture(prefs), original)
     }
@@ -271,19 +262,13 @@ final class SettingsTransferLayoutTests: XCTestCase {
             #"{"format":"search-settings","version":1,"layout":{"switches":{"cards":"yes"}}}"#.utf8)))
     }
 
-    func testTemporaryFoldAndLocalImageStayOnThisMac() {
+    func testTemporaryFoldStaysOnThisMac() {
         let prefs = Preferences()
         let original = SettingsTransfer.Layout.capture(prefs)
-        let theme = prefs.homeTheme
-        defer {
-            original.apply(to: prefs)
-            prefs.homeTheme = theme
-        }
-        prefs.homeTheme = .custom
+        defer { original.apply(to: prefs) }
         prefs.turnIconsByFold()
         let layout = SettingsTransfer.Layout.capture(prefs)
         XCTAssertEqual(layout.sideIcons, original.sideIcons)
-        XCTAssertNil(layout.homeTheme)
     }
 
     func testSettingsSearchFindsBothActions() {

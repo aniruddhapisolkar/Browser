@@ -396,8 +396,7 @@ struct HomeTiles: View {
             }
         } else if prefs.homeTiles, HomeGrid.showsSites(browser, preview: preview) {
             GeometryReader { page in
-                let tuning = Omnibox.themedTuning(prefs, high: !prefs.splitView && prefs.newTabFieldHigh)
-                let field = Omnibox.fieldLayout(in: page.size, tuning: tuning)
+                let field = Omnibox.fieldLayout(in: page.size, high: !prefs.splitView && prefs.newTabFieldHigh)
                 let top = field.bottom + 14
                 // Lines that don't fit under the field are cut off: a short
                 // window keeps what fits, rather than chips under its edge.
@@ -705,8 +704,6 @@ struct HomeTiles: View {
             Capsule(style: .continuous)
                 .fill(Palette.ground.opacity(0.92))
                 .overlay(Capsule(style: .continuous).strokeBorder(Palette.hairline))
-        } else {
-            WallBacking(shape: Capsule(style: .continuous))
         }
     }
 

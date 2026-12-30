@@ -753,15 +753,6 @@ struct ContentView: View {
                 Color.black
             } else if browser.glassy {
                 GlassGround(prefs: browser.prefs, look: browser.wash, mix: browser.washMix)
-            } else if browser.homeCanShow {
-                // Going between a space on its blank tab and one that isn't,
-                // the one ground giving way to the other with the rows.
-                HomeBlend(mix: browser.washMix, atRest: browser.homeBehindChrome) {
-                    cards ? Palette.frame : Palette.ground
-                } home: {
-                    HomeBackground(theme: browser.prefs.homeTheme, tuning: browser.prefs.homeTuning,
-                                   image: browser.prefs.homeThemeImage)
-                }
             } else {
                 cards ? Palette.frame : Palette.ground
             }
@@ -818,11 +809,11 @@ struct ContentView: View {
                 .modifier(PixelOffset(offset: CGSize(width: sideOnRight ? farGap - laidFar : chrome.width - roomed.width,
                                                      height: chrome.height - roomed.height),
                                       scale: displayScale))
-                .modifier(CardEdge(on: cards && !browser.prefs.splitView && !browser.homeBehindChrome, insets: cardInsets,
+                .modifier(CardEdge(on: cards && !browser.prefs.splitView, insets: cardInsets,
                                    corner: cardCorner, scale: displayScale))
                 // The page's own view cut to the card, on the same frames.
                 .modifier(CardClip(card: cardInsets, corner: cardCorner, scale: displayScale,
-                                   on: cards && !browser.homeBehindChrome, squareTop: rowsInCard))
+                                   on: cards, squareTop: rowsInCard))
 
             // An extension's side panel, on the side away from the column
             // (see SidePanel.swift); two pages in Split View share what's left.
@@ -996,12 +987,6 @@ struct ContentView: View {
                     }
                 }
                 .animation(Motion.quick, value: browser.applePairing)
-        } else if browser.homeBehindChrome {
-            Color.clear
-        } else if browser.prefs.homeTheme != .off {
-            HomeBackground(theme: browser.prefs.homeTheme, tuning: browser.prefs.homeTuning,
-                           image: browser.prefs.homeThemeImage)
-                .clipShape(Metrics.cardOutline(cardCorner, squareTop: rowsInCard))
         } else {
             Palette.ground
         }
@@ -1158,7 +1143,7 @@ struct ContentView: View {
     /// the page's card rather than on the window's ground above it (see
     /// Toolbar). Two pages side by side are each a card under the one row.
     private var rowsInCard: Bool {
-        toolbarShown && cards && !edgeToEdge && !browser.homeBehindChrome
+        toolbarShown && cards && !edgeToEdge
     }
 
     /// Beside a card, the window's ground; folded away (⌘S), the page is the
@@ -1318,8 +1303,7 @@ struct ContentView: View {
             // vertical room, with the full window's width.
             let preview = tab != browser.activeID
             ActiveWindowWidth(windowRoom: windowRoom) { width in
-                let scale = Omnibox.themedTuning(browser.prefs, high: false)?.fieldSize.scale ?? 1
-                let inset = windowFieldInset(for: width, scale: scale)
+                let inset = windowFieldInset(for: width, scale: 1)
                 BlankField(browser: browser, tab: tab, preview: preview)
                     .padding(.leading, sideOnRight ? 0 : inset)
                     .padding(.trailing, sideOnRight ? inset : 0)

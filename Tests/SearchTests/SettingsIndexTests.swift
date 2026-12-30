@@ -826,31 +826,6 @@ final class SettingsIndexTests: XCTestCase {
         XCTAssertTrue(SettingsIndex.find("export spaces").contains { $0.id == "general.exportSpaces" })
     }
 
-    /// Home background: Off, Solid colour, Gradient and Image. A wall or the
-    /// stickers left by an earlier build reads as Off, and its line stays.
-    func testRetiredHomeThemesReadAsOff() {
-        XCTAssertEqual(HomeTheme.Family.allCases.map(\.title), ["Off", "Solid colour", "Gradient", "Image"])
-        for name in ["openRoad", "monsoonForest", "stickers"] {
-            XCTAssertEqual(HomeTheme.stored(name), .off, name)
-        }
-        XCTAssertEqual(HomeTheme.stored("gradient"), .gradient)
-        XCTAssertNil(HomeTheme.stored("not-a-theme"))
-        let keys = ["home.theme", "home.shuffle", "home.tuning"]
-        let saved = keys.map { ($0, Store.settings.object(forKey: $0)) }
-        defer { for (key, value) in saved { Store.settings.set(value, forKey: key) } }
-        Store.settings.set("stickers", forKey: "home.theme")
-        Store.settings.set(true, forKey: "home.shuffle")
-        Store.settings.set(#"{"pack":"ocean","intensity":0.5}"#, forKey: "home.tuning")
-        let prefs = Preferences()
-        XCTAssertEqual(prefs.homeTheme, .off)
-        XCTAssertFalse(HomeBackground.behind(prefs))
-        prefs.reread()
-        XCTAssertEqual(prefs.homeTheme, .off)
-        XCTAssertEqual(Store.settings.string(forKey: "home.theme"), "stickers", "the line is left as it was")
-        XCTAssertEqual(Store.settings.object(forKey: "home.shuffle") as? Bool, true)
-        XCTAssertEqual(prefs.homeTuning.pack, .ocean, "the pack is still read, so it is written back with the rest")
-    }
-
     func testFindByWords() {
         XCTAssertTrue(SettingsIndex.find("vertical tabs").contains { $0.id == "tabs.layout" })
         XCTAssertTrue(SettingsIndex.find("pip").contains { $0.id == "float.own" })

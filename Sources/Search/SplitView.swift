@@ -65,7 +65,7 @@ struct SplitStage: View {
             squareTop: squareTop,
             paneHead: head,
             immersed: immersed,
-            transparent: browser.homeBehindChrome || browser.pagesOnGlass
+            transparent: browser.pagesOnGlass
         )
         .overlay(alignment: .topLeading) {
             ZStack(alignment: .topLeading) {

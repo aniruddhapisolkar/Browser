@@ -363,13 +363,6 @@ struct TabBar: View {
         }
         .background {
             ZStack {
-                if browser.homeCanShow {
-                    HomeBlend(mix: browser.washMix, atRest: browser.homeBehindChrome) {
-                        Color.clear
-                    } home: {
-                        Palette.ground.opacity(HomeBackground.chromeTint)
-                    }
-                }
                 landing ? Palette.hover : Color.clear
                 // The space's colour, if it has one, over whatever ground the
                 // row lies on: the window's, or the one it brings along when

@@ -38,8 +38,8 @@ struct SideBar: View {
     /// light hairline read as a white border down a dark page, the glass and
     /// the page meeting plainly enough without it, as beside the card.
     /// Folded out over the page, the column keeps it.
-    static func edgeLine(onFrame: Bool, onGlass: Bool, homeBehind: Bool, folded: Bool) -> Bool {
-        (!onFrame && !onGlass) || (homeBehind && !folded)
+    static func edgeLine(onFrame: Bool, onGlass: Bool) -> Bool {
+        !onFrame && !onGlass
     }
 
     @Namespace private var pill
@@ -658,7 +658,6 @@ struct SideBar: View {
         .spaceDragNames(onRight: onRight)
         .onAppear { SpaceSwipe.shared.start(for: browser) }
         .background {
-            let overHome = browser.homeBehindChrome && !browser.folded
             ZStack {
                 // The arrow is the column's own while it lies over a page
                 // (see CursorGround): the page's I-beam last set stayed on it
@@ -668,12 +667,6 @@ struct SideBar: View {
                 // On glass the window's ground shows through (Glass.swift).
                 if browser.columnGlass {
                     GlassGround(prefs: prefs, look: browser.wash, frosted: true, mix: browser.washMix)
-                } else if browser.homeCanShow && !browser.folded {
-                    HomeBlend(mix: browser.washMix, atRest: overHome) {
-                        if browser.columnGround { onFrame ? Palette.frame : Palette.ground }
-                    } home: {
-                        Palette.ground.opacity(HomeBackground.chromeTint)
-                    }
                 } else if browser.columnGround {
                     onFrame ? Palette.frame : Palette.ground
                 }
@@ -689,8 +682,7 @@ struct SideBar: View {
             .clipShape(RoundedRectangle(cornerRadius: corner, style: .continuous))
         }
         .overlay(alignment: innerEdge) {
-            if Self.edgeLine(onFrame: onFrame, onGlass: browser.glassUnder,
-                             homeBehind: browser.homeBehindChrome, folded: browser.folded) {
+            if Self.edgeLine(onFrame: onFrame, onGlass: browser.glassUnder) {
                 Rectangle().fill(Palette.hairline).frame(width: 1)
             }
         }

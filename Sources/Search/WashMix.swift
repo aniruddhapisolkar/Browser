@@ -15,16 +15,6 @@ struct Mixing: Equatable {
     let from: SpaceLook?
     let toward: SpaceLook?
     let amount: CGFloat
-    /// Whether each space shows the Home background behind the chrome
-    /// (Browser.homeBehindChrome) — on a blank tab, with Settings › Themes
-    /// asking for it — in place of a ground and a colour.
-    var fromHome = false
-    var towardHome = false
-
-    /// How much of the Home background lies behind the chrome, 0 to 1.
-    var homeShare: Double {
-        (1 - Double(amount)) * (fromHome ? 1 : 0) + Double(amount) * (towardHome ? 1 : 0)
-    }
 }
 
 /// Kept apart from the browser, as the rows' place is (SwipeOffset): only
@@ -49,7 +39,7 @@ extension Browser {
         // the rows are put back.
         if let heading = spaceHeading, !spaces.contains(where: { $0.id == heading }) {
             if let step = [-1, 1].first(where: { beyondPage($0)?.space.id == heading }), let there = pageAt(step < 0 ? -1 : spaces.count) {
-                return washMix.set(Mixing(from: there.look, toward: there.look, amount: 0, fromHome: there.home, towardHome: there.home))
+                return washMix.set(Mixing(from: there.look, toward: there.look, amount: 0))
             }
         }
         let page = SpaceSwipe.page(self)
@@ -73,16 +63,10 @@ extension Browser {
         switch (pageAt(lower), pageAt(lower + 1)) {
         case let (from?, toward?):
             let amount = min(1, max(0, at - CGFloat(lower)))
-            // Standing on a space, that space alone: not the next at nothing.
-            washMix.set(amount < 0.0005 ? Mixing(from: from.look, toward: from.look, amount: 0, fromHome: from.home, towardHome: from.home)
-                : Mixing(from: from.look, toward: toward.look, amount: amount, fromHome: from.home, towardHome: toward.home))
-        // Drawn past the first space or the last, where nothing lies (the
-        // rows pulled on past the one they bring, or toward the card for a
-        // new space): the space at that end, whole. With no mix there, the
-        // wash went back to the space being left, under the new one's rows,
-        // for as long as the fingers held them there.
+            washMix.set(amount < 0.0005 ? Mixing(from: from.look, toward: from.look, amount: 0)
+                : Mixing(from: from.look, toward: toward.look, amount: amount))
         case let (end?, nil), let (nil, end?):
-            washMix.set(Mixing(from: end.look, toward: end.look, amount: 0, fromHome: end.home, towardHome: end.home))
+            washMix.set(Mixing(from: end.look, toward: end.look, amount: 0))
         case (nil, nil):
             washMix.set(nil)
         }
@@ -97,64 +81,14 @@ extension Browser {
         return nil
     }
 
-    /// What the chrome wears on the page at `index`: the space's colour, or
-    /// with the Home background behind it (on its blank tab) that alone.
+    /// What the chrome wears on the page at `index`: the space's colour.
     private func pageAt(_ index: Int) -> (look: SpaceLook?, home: Bool)? {
         guard let space = spaceAt(index) else { return nil }
-        let home: Bool
-        if space.id == spaceID {
-            home = homeBehindChrome
-        } else {
-            let row = spaces.indices.contains(index) ? parked[space.id] : beyondPage(index < 0 ? -1 : 1)?.row
-            home = homeBehind(row)
-        }
-        return (home ? nil : space.look, home)
+        return (space.look, false)
     }
 
-    /// Whether a space not on screen, its row as it stands, would show the
-    /// Home background behind the chrome, as homeBehindChrome says of the
-    /// one on screen. A row not read yet is taken as a blank tab's.
-    private func homeBehind(_ row: Parked?) -> Bool {
-        guard homeCanShow else { return false }
-        guard let row, let id = row.active, let tab = row.tabs.first(where: { $0.id == id }) else { return true }
-        return tab.isBlank && !row.splits.contains { $0.tabs.contains(id) }
-    }
-
-    /// Whether the Home background can lie behind the chrome at all, on
-    /// some space's blank tab: the blend is drawn only then.
-    var homeCanShow: Bool { prefs.homeThemeBehindSidebar && !glassy && HomeBackground.behind(prefs) }
-
-    /// The colour the chrome's washes wear at rest: none where the Home
-    /// background lies behind it.
-    var chromeWash: SpaceLook? { homeBehindChrome ? nil : wash }
-}
-
-/// The ground under a piece of the chrome, `plain` or with the Home
-/// background behind it `home`: one or the other at rest, and while a swipe
-/// goes between a space that has it and one that hasn't, as much of each
-/// as the rows have gone (Mixing.homeShare). Added, as the washes are
-/// (WashCrossfade), so that the two make exactly the one and the other
-/// whatever either's strength.
-struct HomeBlend<Plain: View, Home: View>: View {
-    @ObservedObject var mix: WashMix
-    let atRest: Bool
-    @ViewBuilder var plain: () -> Plain
-    @ViewBuilder var home: () -> Home
-
-    var body: some View {
-        let moving = mix.now?.homeShare
-        let share = moving ?? (atRest ? 1 : 0)
-        ZStack {
-            plain().opacity(1 - share)
-            // Added only while the one gives way to the other; at rest the
-            // one shown is drawn plainly, no blend to go wrong. On macOS 27
-            // the added layer came out white at rest, the window's ground
-            // under it counted in, and the blank tab, column and strip were
-            // all white with Show behind the tabs on (#2448).
-            home().opacity(share).blendMode(moving == nil ? .normal : .plusLighter)
-        }
-        .compositingGroup()
-    }
+    /// The colour the chrome's washes wear at rest.
+    var chromeWash: SpaceLook? { wash }
 }
 
 /// A wash's layer drawn as the mix has it: the look it would have alone, or

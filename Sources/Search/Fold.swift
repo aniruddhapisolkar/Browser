@@ -844,7 +844,7 @@ struct Fold: View {
                                              strength: browser.folded && browser.peeking || prefs.iconsOpened ? 1 : 0,
                                              // Opened over the page from icons, a ground of its own
                                              // whatever lies behind the column at rest.
-                                             ground: prefs.iconsOpened || browser.columnGround && !(browser.homeBehindChrome && !browser.folded),
+                                             ground: prefs.iconsOpened || browser.columnGround,
                                              corner: floating ? Metrics.cardRadius : 0))
                         // Folded away beside a page that is a card, the
                         // page has the whole window, and the column comes

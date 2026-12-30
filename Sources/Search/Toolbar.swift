@@ -82,13 +82,7 @@ struct Toolbar: View {
                 // In the card, the card's own ground (CardEdge); on glass
                 // the window's shows through (Glass.swift).
                 if ground != .card {
-                    if browser.homeCanShow {
-                        HomeBlend(mix: browser.washMix, atRest: browser.homeBehindChrome) {
-                            ground == .frame ? Palette.frame : Palette.ground
-                        } home: {
-                            Palette.ground.opacity(HomeBackground.chromeTint)
-                        }
-                    } else if !browser.glassy {
+                    if !browser.glassy {
                         ground == .frame ? Palette.frame : Palette.ground
                     }
                     // The space's wash carried on under it, as under the column.

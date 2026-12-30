@@ -8,25 +8,15 @@ import XCTest
 @MainActor
 final class GlassColumnEdgeTests: XCTestCase {
     func testNoHairlineOnTheGlassBesideThePage() {
-        XCTAssertFalse(SideBar.edgeLine(onFrame: false, onGlass: true, homeBehind: false, folded: false))
+        XCTAssertFalse(SideBar.edgeLine(onFrame: false, onGlass: true))
     }
 
     func testHairlineEdgeToEdgeWithoutGlass() {
-        XCTAssertTrue(SideBar.edgeLine(onFrame: false, onGlass: false, homeBehind: false, folded: false))
-    }
-
-    func testHairlineFoldedOutOverThePage() {
-        // Folded, the column isn't on the glass (Browser.glassUnder).
-        XCTAssertTrue(SideBar.edgeLine(onFrame: false, onGlass: false, homeBehind: false, folded: true))
+        XCTAssertTrue(SideBar.edgeLine(onFrame: false, onGlass: false))
     }
 
     func testNoHairlineBesideTheCard() {
-        XCTAssertFalse(SideBar.edgeLine(onFrame: true, onGlass: false, homeBehind: false, folded: false))
-        XCTAssertFalse(SideBar.edgeLine(onFrame: true, onGlass: true, homeBehind: false, folded: false))
-    }
-
-    func testHomeBehindTheTabsKeepsItsLine() {
-        XCTAssertTrue(SideBar.edgeLine(onFrame: true, onGlass: false, homeBehind: true, folded: false))
-        XCTAssertFalse(SideBar.edgeLine(onFrame: true, onGlass: false, homeBehind: true, folded: true))
+        XCTAssertFalse(SideBar.edgeLine(onFrame: true, onGlass: false))
+        XCTAssertFalse(SideBar.edgeLine(onFrame: true, onGlass: true))
     }
 }

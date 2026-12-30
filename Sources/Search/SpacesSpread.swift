@@ -495,7 +495,7 @@ struct SpacesSpread: View {
         .background {
             ZStack {
                 Palette.frame
-                if !browser.glassy && !browser.homeBehindChrome { SpaceWash(look: browser.wash) }
+                if !browser.glassy { SpaceWash(look: browser.wash) }
             }
         }
         .opacity(phase == .hidden ? 0 : 1)

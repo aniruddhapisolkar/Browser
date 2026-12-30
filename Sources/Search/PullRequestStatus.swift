@@ -108,10 +108,10 @@ struct PullRequestSign: View {
     private var colour: Color {
         let dark = scheme == .dark
         switch state {
-        case .open: return Color(hex: dark ? "#3fb950" : "#1a7f37")
-        case .merged: return Color(hex: dark ? "#ab7df8" : "#8250df")
-        case .closed: return Color(hex: dark ? "#f85149" : "#d1242f")
-        case .draft: return Color(hex: dark ? "#9198a1" : "#59636e")
+        case .open: return dark ? Color(red: 0x3f/255, green: 0xb9/255, blue: 0x50/255) : Color(red: 0x1a/255, green: 0x7f/255, blue: 0x37/255)
+        case .merged: return dark ? Color(red: 0xab/255, green: 0x7d/255, blue: 0xf8/255) : Color(red: 0x82/255, green: 0x50/255, blue: 0xdf/255)
+        case .closed: return dark ? Color(red: 0xf8/255, green: 0x51/255, blue: 0x49/255) : Color(red: 0xd1/255, green: 0x24/255, blue: 0x2f/255)
+        case .draft: return dark ? Color(red: 0x91/255, green: 0x98/255, blue: 0xa1/255) : Color(red: 0x59/255, green: 0x63/255, blue: 0x6e/255)
         }
     }
 

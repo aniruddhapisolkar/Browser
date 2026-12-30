@@ -449,26 +449,6 @@ final class Preferences: ObservableObject {
     /// View › Toggle Dark Mode: from what is on screen now to the other, so
     /// one press changes it whichever of the three it is set to.
     func toggleLook() { look = look.opposite(darkNow: NSApp.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua) }
-    /// The painted wall behind the blank tab (see HomeTheme). Off unless chosen.
-    @Published var homeTheme: HomeTheme {
-        didSet { store.set(homeTheme.rawValue, forKey: "home.theme") }
-    }
-    /// The sliders and colours behind it: intensity, density, scale, pack.
-    @Published var homeTuning: HomeTuning {
-        didSet { store.set(homeTuning.text, forKey: "home.tuning") }
-    }
-    /// Where the chosen picture's copy lives, for the image theme.
-    @Published var homeThemeImage: String? {
-        didSet {
-            if let homeThemeImage { store.set(homeThemeImage, forKey: "home.theme.image") }
-            else { store.removeObject(forKey: "home.theme.image") }
-        }
-    }
-    /// Show the Home background behind the sidebar or tab strip on a blank
-    /// tab, matching the Themes preview (#1807). Off unless turned on.
-    @Published var homeThemeBehindSidebar: Bool {
-        didSet { store.set(homeThemeBehindSidebar, forKey: "home.theme.behindSidebar") }
-    }
     /// Titles down a side instead of across the top.
     @Published var sidebar: Bool {
         didSet { store.set(sidebar, forKey: "sidebar") }
@@ -2427,10 +2407,6 @@ final class Preferences: ObservableObject {
         if setAddressAsked, !setAddressAllowed { store.set(false, forKey: "scripting.setURL") }
         let chosen = store.string(forKey: "look").flatMap(Look.init) ?? .system
         look = chosen
-        homeTheme = store.string(forKey: "home.theme").flatMap(HomeTheme.stored) ?? .off
-        homeThemeImage = store.string(forKey: "home.theme.image")
-        homeTuning = HomeTuning.read(store.string(forKey: "home.tuning")) ?? HomeTuning()
-        homeThemeBehindSidebar = store.bool(forKey: "home.theme.behindSidebar")
         // Before the first window, and not deferred: the window that is about
         // to be made should be made in the right appearance. Through `shared`
         // rather than `NSApp`: on macOS 14 SwiftUI builds this before it has
@@ -2902,10 +2878,6 @@ final class Preferences: ObservableObject {
     /// written back.
     func reread() {
         take(\.look, "look", store.string(forKey: "look").flatMap(Look.init), or: .system)
-        take(\.homeTheme, "home.theme", store.string(forKey: "home.theme").flatMap(HomeTheme.stored), or: .off)
-        take(\.homeThemeImage, store.string(forKey: "home.theme.image"))
-        take(\.homeTuning, "home.tuning", HomeTuning.read(store.string(forKey: "home.tuning")), or: HomeTuning())
-        take(\.homeThemeBehindSidebar, store.bool(forKey: "home.theme.behindSidebar"))
         take(\.navigationLeft, store.bool(forKey: "toolbar.left"))
         take(\.compactStrip, store.bool(forKey: "tabs.compact"))
         take(\.sidebar, "sidebar", store.object(forKey: "sidebar") as? Bool,

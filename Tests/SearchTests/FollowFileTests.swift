@@ -34,8 +34,6 @@ final class FollowFileTests: XCTestCase {
             "glassClear", "glassStyle", "liquidTabs", "bounces", "spacesOnCommand",
             // The Liquid Glass tab on the live pinned square too (#2060).
             "liquidPins",
-            // Themes: the empty tab's background is part of the look.
-            "homeTheme", "homeThemeImage", "homeTuning", "homeThemeBehindSidebar",
             // The column narrowed to icons, and the sidebar button beside the
             // window's buttons (#1360, #1351).
             "narrowed", "narrowsToIcons", "foldButton",

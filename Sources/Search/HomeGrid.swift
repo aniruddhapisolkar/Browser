@@ -41,8 +41,7 @@ struct HomeGrid: View {
            case let sites = browser.bookmarks.homeSites, !sites.isEmpty {
             // Hang the grid under the field at its width.
             GeometryReader { page in
-                let tuning = Omnibox.themedTuning(prefs, high: !prefs.splitView && prefs.newTabFieldHigh)
-                let field = Omnibox.fieldLayout(in: page.size, tuning: tuning)
+                let field = Omnibox.fieldLayout(in: page.size, high: !prefs.splitView && prefs.newTabFieldHigh)
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
                     ForEach(sites) { site in
                         Button { site.address.map(browser.openBookmark) } label: {
@@ -53,7 +52,6 @@ struct HomeGrid: View {
                                 .padding(.horizontal, 10)
                                 .frame(maxWidth: .infinity, minHeight: 50, maxHeight: 50)
                                 .background(RoundedRectangle(cornerRadius: 14).strokeBorder(Palette.hairline))
-                                .background(WallBacking(shape: RoundedRectangle(cornerRadius: 14)))
                                 .contentShape(RoundedRectangle(cornerRadius: 14))
                         }
                         .buttonStyle(.plain)

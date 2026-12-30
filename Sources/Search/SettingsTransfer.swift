@@ -44,8 +44,6 @@ struct SettingsTransfer: Codable, Equatable {
         var glassStyle: String?
         var glassGrain: Double?
         var glassClear: Double?
-        var homeTheme: String?
-        var homeTuning: HomeTuning?
 
         // The same allowlist drives both directions. Never read arbitrary
         // defaults or treat a file key as a preference name.
@@ -119,7 +117,6 @@ struct SettingsTransfer: Codable, Equatable {
             "fieldOnWindow": ("Address field on the window", \.fieldOnWindow),
             "newTabFieldHigh": ("New tab field higher up", \.newTabFieldHigh),
             "fieldHidesPage": ("Hide the page behind the field", \.fieldHidesPage),
-            "homeThemeBehindSidebar": ("Home theme behind the sidebar", \.homeThemeBehindSidebar),
         ]
 
         @MainActor static func capture(_ prefs: Preferences) -> Self {
@@ -130,9 +127,7 @@ struct SettingsTransfer: Codable, Equatable {
                  pinSize: prefs.pinSize.rawValue, pinCorner: prefs.pinCorner.rawValue,
                  addressWidth: prefs.addressWidth.rawValue, addressPlace: prefs.addressPlace.rawValue,
                  glassStyle: prefs.glassStyle.rawValue, glassGrain: prefs.glassGrain,
-                 glassClear: prefs.glassClear,
-                 homeTheme: prefs.homeTheme == .custom ? nil : prefs.homeTheme.rawValue,
-                 homeTuning: prefs.homeTuning)
+                 glassClear: prefs.glassClear)
         }
 
         @MainActor func apply(to prefs: Preferences) {
@@ -170,17 +165,6 @@ struct SettingsTransfer: Codable, Equatable {
             }
             if let glassClear, (0...1).contains(glassClear) {
                 plan.set("Glass clarity", \.glassClear, glassClear) { $0.formatted(.percent) }
-            }
-            if let theme = homeTheme.flatMap(HomeTheme.init(rawValue:)), [.off, .solid, .gradient].contains(theme) {
-                plan.set("Home theme", \.homeTheme, theme) { $0.title }
-            }
-            if let tuning = homeTuning, (0...360).contains(tuning.angle),
-               [tuning.intensity, tuning.density, tuning.scale, tuning.fieldClarity].allSatisfy({ (0...1).contains($0) }),
-               [tuning.solid, tuning.gradientA, tuning.gradientB].allSatisfy({
-                   $0.count == 7 && $0.first == "#" && $0.dropFirst().allSatisfy(\.isHexDigit)
-               }) {
-                if plan.prefs.homeTuning != tuning { plan.changes.append("Replace Home colours and theme adjustments") }
-                plan.actions.append { [prefs = plan.prefs] in prefs.homeTuning = tuning }
             }
         }
     }

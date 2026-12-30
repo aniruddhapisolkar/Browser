@@ -2389,8 +2389,6 @@ final class Bench {
                 case nil: return 0
                 }
             }
-            // How much of the Home background lies behind a window's chrome.
-            let home = { (b: Browser) -> Double in b.washMix.now?.homeShare ?? (b.homeBehindChrome ? 1 : 0) }
             let sampler = Timer(timeInterval: 1.0 / 120, repeats: true) { _ in
                 MainActor.assumeIsolated {
                     // Then the colour drawn: the space the wash is of, and
@@ -2404,7 +2402,7 @@ final class Bench {
                                     Double(index(browser.washSpace.id)), mix.map { worn($0.from) } ?? -1,
                                     mix.map { worn($0.toward) } ?? -1, mix.map { Double($0.amount) } ?? -1,
                                     drawn(browser), Browsers.front === browser ? 1 : 0, Browsers.front.map(drawn) ?? -1,
-                                    home(browser), Browsers.front.map(home) ?? -1])
+                                    0, -1])
                 }
             }
             RunLoop.main.add(sampler, forMode: .common)
