@@ -944,7 +944,6 @@ struct SettingsPanel: View {
                     .font(.system(size: 11))
                     .foregroundStyle(Palette.muted)
             }
-        case "tabs.sleep.dimWaitingPins": Switch(on: $prefs.dimsWaitingPins)
         case "tabs.keepAwakeRing": Switch(on: $prefs.ringsKeptAwakeTabs)
         case PageLimit.key: PageLimitPicker(prefs: prefs)
         case "tabs.sleep.selfSaving": Switch(on: $prefs.sleepsSelfSaving)

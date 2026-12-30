@@ -904,9 +904,7 @@ final class Preferences: ObservableObject {
     /// Pins not opened since launch look asleep too, as they did before
     /// 1.0.25, so the column shows which pins hold a page (#2140). Off
     /// unless chosen.
-    @Published var dimsWaitingPins: Bool {
-        didSet { store.set(dimsWaitingPins, forKey: "tabs.sleep.dimWaitingPins") }
-    }
+    var dimsWaitingPins: Bool { get { false } set {} }
     /// Back, forward and reload, each hidden on its own, for whoever uses
     /// the keys: the tabs get the room (idea 815). Shown unless hidden.
     var hidesBack: Bool { get { false } set {} }
@@ -2321,7 +2319,6 @@ final class Preferences: ObservableObject {
         appSites = (store.dictionary(forKey: "privacy.appSites") as? [String: [String]])?
             .mapValues { Set($0) }.filter { !$0.value.isEmpty } ?? [:]
         sleepsTabs = store.object(forKey: "tabs.sleep") as? Bool ?? true
-        dimsWaitingPins = store.bool(forKey: "tabs.sleep.dimWaitingPins")
         pageLimit = PageLimit.chosen
         sleepsSelfSaving = store.bool(forKey: "tabs.sleep.selfSaving")
         tabLife = TabLife(rawValue: store.integer(forKey: "tabs.close.after")) ?? .never
