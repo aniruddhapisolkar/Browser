@@ -58,7 +58,6 @@ struct SettingsTransfer: Codable, Equatable {
             "foldsToIcons": ("Fold the column to icons", \.foldsToIcons),
             "openedIconPills": ("Opened icons as one pill per tab", \.openedIconPills),
             "foldStaysPut": ("Only ⌘S brings the folded column back", \.foldStaysPut),
-            "narrowsToIcons": ("Narrow the column to icons", \.narrowsToIcons),
             "stripHelm": ("Back, forward and reload in the strip", \.stripHelm),
 
             "cards": ("Page cards", \.cards),

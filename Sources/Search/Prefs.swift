@@ -642,9 +642,7 @@ final class Preferences: ObservableObject {
     /// titles again: under that width the rows' titles, the lights' row and
     /// the foot ran into each other. Off unless asked for; Settings ›
     /// Appearance › Tabs.
-    @Published var narrowsToIcons: Bool {
-        didSet { store.set(narrowsToIcons, forKey: "sidebar.narrowIcons") }
-    }
+    var narrowsToIcons: Bool { get { true } set {} }
     /// Whether the column was last let go of as that strip. Kept, so it is
     /// still a strip after a relaunch.
     @Published var narrowed: Bool {
@@ -2392,7 +2390,6 @@ final class Preferences: ObservableObject {
         openedIconPills = store.bool(forKey: "sidebar.icons.pills")
         iconsTurnedByFold = store.bool(forKey: "sidebar.foldTurned")
         foldStaysPut = store.bool(forKey: "sidebar.foldStays")
-        narrowsToIcons = store.object(forKey: "sidebar.narrowIcons") as? Bool ?? true
         stripHelm = store.bool(forKey: "sidebar.narrowIcons.helm")
         narrowed = store.bool(forKey: "sidebar.narrowed")
         // Built in, with no switch since 27 Nov 2026; a choice made before stands (see Retired).
@@ -2844,7 +2841,6 @@ final class Preferences: ObservableObject {
         take(\.foldsToIcons, store.bool(forKey: "sidebar.foldIcons"))
         take(\.openedIconPills, store.bool(forKey: "sidebar.icons.pills"))
         take(\.foldStaysPut, store.bool(forKey: "sidebar.foldStays"))
-        take(\.narrowsToIcons, store.object(forKey: "sidebar.narrowIcons") as? Bool ?? true)
         take(\.stripHelm, store.bool(forKey: "sidebar.narrowIcons.helm"))
         take(\.narrowed, store.bool(forKey: "sidebar.narrowed"))
         take(\.expandPlayers, store.bool(forKey: "sidebar.expandPlayers"))
