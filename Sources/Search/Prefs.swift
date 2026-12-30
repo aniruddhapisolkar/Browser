@@ -2405,7 +2405,7 @@ final class Preferences: ObservableObject {
         let setAddressAllowed = setAddressAsked && (Store.testing || Preferences.scriptsSetAddressMark.given)
         scriptsSetAddress = setAddressAllowed
         if setAddressAsked, !setAddressAllowed { store.set(false, forKey: "scripting.setURL") }
-        let chosen = store.string(forKey: "look").flatMap(Look.init) ?? .system
+        let chosen = store.string(forKey: "look").flatMap(Look.init) ?? .dark
         look = chosen
         // Before the first window, and not deferred: the window that is about
         // to be made should be made in the right appearance. Through `shared`
@@ -2877,7 +2877,7 @@ final class Preferences: ObservableObject {
     /// bool as launch reads them: any line, or none, is off, and that is
     /// written back.
     func reread() {
-        take(\.look, "look", store.string(forKey: "look").flatMap(Look.init), or: .system)
+        take(\.look, "look", store.string(forKey: "look").flatMap(Look.init), or: .dark)
         take(\.navigationLeft, store.bool(forKey: "toolbar.left"))
         take(\.compactStrip, store.bool(forKey: "tabs.compact"))
         take(\.sidebar, "sidebar", store.object(forKey: "sidebar") as? Bool,

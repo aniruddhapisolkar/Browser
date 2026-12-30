@@ -207,7 +207,7 @@ struct LiveContrastEdge: View {
 
 /// Light, dark, or the Mac's own — the one choice that colours everything.
 enum Look: String, CaseIterable, Identifiable {
-    case light, dark, system
+    case light, dark
 
     var id: String { rawValue }
 
@@ -215,7 +215,6 @@ enum Look: String, CaseIterable, Identifiable {
         switch self {
         case .light: return "Light"
         case .dark: return "Dark"
-        case .system: return "System"
         }
     }
 
@@ -225,7 +224,6 @@ enum Look: String, CaseIterable, Identifiable {
         switch self {
         case .light: return .dark
         case .dark: return .light
-        case .system: return darkNow ? .light : .dark
         }
     }
 
@@ -235,7 +233,6 @@ enum Look: String, CaseIterable, Identifiable {
         switch self {
         case .light: return NSAppearance(named: .aqua)
         case .dark: return NSAppearance(named: .darkAqua)
-        case .system: return nil
         }
     }
 

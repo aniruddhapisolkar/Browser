@@ -190,8 +190,8 @@ enum SettingsIndex {
 
         // Appearance
         .init(id: "look", group: "theme", icon: "circle.lefthalf.filled",
-              title: "Appearance", detail: "Light, dark, or whatever the Mac is doing. Pages follow it too",
-              keys: ["look"], words: ["dark mode", "light mode", "theme", "system"], kind: .wide),
+              title: "Appearance", detail: "Light or dark. Pages follow it too",
+              keys: ["look"], words: ["dark mode", "light mode", "theme"], kind: .wide),
         .init(id: "pages.dusk", group: "theme", icon: "moon",
               title: "Darken pages that stay light", detail: "Pages with no dark look of their own are darkened too",
               more: "Sites with a dark look of their own already follow it. ⇧⌘D for the site you're on, ⌥⇧⌘D to pause everywhere.",

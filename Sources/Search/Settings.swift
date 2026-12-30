@@ -854,7 +854,7 @@ struct SettingsPanel: View {
         switch id {
         case "look":
             Pictures(options: Look.allCases.map { look in
-                (look, look == .system ? "Auto" : look.title, AnyView(LookPicture(look: look)))
+                (look, look.title, AnyView(LookPicture(look: look)))
             }, selection: $prefs.look)
         case "pages.dusk": Switch(on: $prefs.darkensPages)
         case "inspector.chrome": Switch(on: $prefs.inspectorChrome)
@@ -2068,11 +2068,6 @@ private struct LookPicture: View {
         switch look {
         case .light: Window(dark: false)
         case .dark: Window(dark: true)
-        default:
-            ZStack {
-                Window(dark: false)
-                Window(dark: true).mask(HStack(spacing: 0) { Color.clear; Color.black })
-            }
         }
     }
 
