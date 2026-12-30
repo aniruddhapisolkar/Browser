@@ -699,7 +699,6 @@ struct SettingsPanel: View {
         case "updates.version": return versionTitle
         // ⌃ while it picks the tabs (Settings › Spaces & Pins).
         // A line shows no detail: say it in the title, where it is read.
-        case "pins.meetings" where meetingsDenied: return "Next meeting on calendar pins: Calendars access is off in System Settings › Privacy & Security"
         default: return item.title
         }
     }
@@ -722,7 +721,6 @@ struct SettingsPanel: View {
                 : Passkeys.access == .denied
                 ? "macOS was told no: System Settings › Privacy & Security › Passkeys"
                 : item.detail
-        case "pins.meetings" where meetingsDenied: return "Calendars access is off in System Settings › Privacy & Security"
         case "shield": return shield.trouble ?? item.detail
         case "updates.version": return versionDetail
         default: return item.detail
@@ -1028,24 +1026,6 @@ struct SettingsPanel: View {
         case "pins.list": Switch(on: $prefs.listsPins)
         // Turned on, macOS is asked whether Search may read Calendars; a no
         // leaves it off and says why.
-        case "pins.meetings":
-            HStack(spacing: 10) {
-                // Every calendar counts until some are chosen off.
-                Pill("Choose…") { choosingCalendars = true }
-                    .disabled(!prefs.showsMeetingCountdown || !MeetingClock.allowed)
-                    .opacity(prefs.showsMeetingCountdown && MeetingClock.allowed ? 1 : 0.4)
-                Switch(on: Binding(get: { prefs.showsMeetingCountdown }, set: { on in
-                    guard on else { prefs.showsMeetingCountdown = false; return }
-                    Task { @MainActor in
-                        guard await MeetingClock.shared.ask() else {
-                            browser.announce("Search may not read Calendars: System Settings › Privacy & Security › Calendars")
-                            return
-                        }
-                        prefs.showsMeetingCountdown = true
-                    }
-                }))
-            }
-            .sheet(isPresented: $choosingCalendars) { MeetingCalendarsSheet(prefs: prefs) }
         case "pins.listedTiles": Switch(on: $prefs.listedPinsTiles)
         case "pins.folderPeek": Switch(on: $prefs.pinFolderPeek)
         case "tabs.preview": Switch(on: $prefs.tabPreviews)

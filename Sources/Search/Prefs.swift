@@ -1910,12 +1910,7 @@ final class Preferences: ObservableObject {
     /// The next meeting from the Mac's Calendar on a pinned calendar site's
     /// square (Meetings.swift, #2711). Off unless turned on, which is when
     /// macOS asks; not in reread(), so a settings file can't skip the ask.
-    @Published var showsMeetingCountdown: Bool {
-        didSet {
-            store.set(showsMeetingCountdown, forKey: "pins.meetings")
-            MeetingClock.shared.run(showsMeetingCountdown)
-        }
-    }
+    var showsMeetingCountdown: Bool { get { false } set {} }
     /// With Pinned rows on, the space's own pins (outside folders) draw as
     /// a bare tile grid under the squares, as Zen's Essentials do (#2529).
     /// Off unless turned on: today's tall rows stay.
@@ -2366,7 +2361,6 @@ final class Preferences: ObservableObject {
         spacesOnCommand = store.bool(forKey: Preferences.spacesOnCommandKey)
         listsPins = store.bool(forKey: "pins.list")
         let meetings = store.bool(forKey: "pins.meetings")
-        showsMeetingCountdown = meetings
         let skipped = store.stringArray(forKey: "pins.meetings.skip") ?? []
         skippedMeetingCalendars = skipped
         listedPinsTiles = store.bool(forKey: Preferences.listedPinsTilesKey)
