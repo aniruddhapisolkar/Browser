@@ -1096,9 +1096,7 @@ final class Preferences: ObservableObject {
         didSet { store.set(engineSuggests, forKey: "search.suggest") }
     }
     /// Numbers beside tabs while Command is held. Off unless asked for.
-    @Published var showsTabShortcuts: Bool {
-        didSet { store.set(showsTabShortcuts, forKey: "tabs.shortcuts") }
-    }
+    var showsTabShortcuts: Bool { get { false } set {} }
     /// Copy Address uses the tab selection when it contains several addresses.
     /// Off unless asked for.
     @Published var copiesSelectedTabAddresses: Bool {
@@ -2336,7 +2334,6 @@ final class Preferences: ObservableObject {
         engineSuggests = store.bool(forKey: "search.suggest")
         siteNotifications = store.object(forKey: "notifications.ask") as? Bool ?? true
         webMIDI = store.bool(forKey: WebMIDI.key)
-        showsTabShortcuts = store.bool(forKey: "tabs.shortcuts")
         copiesSelectedTabAddresses = store.bool(forKey: "tabs.copySelectedAddresses")
         showsPullRequestStatus = store.bool(forKey: "tabs.pullRequestStatus")
         showsReading = Retired.off("tabs.reading", store)
@@ -2703,7 +2700,6 @@ final class Preferences: ObservableObject {
         take(\.tabsOutPinless, store.bool(forKey: "tabs.outPinless"))
         take(\.tabRowDoubleClickLikeTitleBar, store.bool(forKey: "tabs.doubleClickTitleBar"))
         take(\.clearKeepsFront, store.bool(forKey: "tabs.clearKeepsFront"))
-        take(\.showsTabShortcuts, store.bool(forKey: "tabs.shortcuts"))
         take(\.copiesSelectedTabAddresses, store.bool(forKey: "tabs.copySelectedAddresses"))
         take(\.showsPullRequestStatus, store.bool(forKey: "tabs.pullRequestStatus"))
         take(\.spacesOnCommand, store.bool(forKey: Preferences.spacesOnCommandKey))

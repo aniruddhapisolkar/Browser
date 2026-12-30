@@ -699,7 +699,6 @@ struct SettingsPanel: View {
         switch item.id {
         case "updates.version": return versionTitle
         // ⌃ while it picks the tabs (Settings › Spaces & Pins).
-        case "tabs.shortcuts" where prefs.usesSpaces && prefs.spacesOnCommand: return "Show tab numbers while ⌃ is held"
         // A line shows no detail: say it in the title, where it is read.
         case "pins.meetings" where meetingsDenied: return "Next meeting on calendar pins: Calendars access is off in System Settings › Privacy & Security"
         default: return item.title
@@ -957,7 +956,6 @@ struct SettingsPanel: View {
             .labelsHidden()
             .pickerStyle(.menu)
             .fixedSize()
-        case "tabs.shortcuts": Switch(on: $prefs.showsTabShortcuts)
         case "tabs.groupColourBelow": Switch(on: $prefs.showsGroupColourBelowTabs)
         case "tabs.copySelectedAddresses": Switch(on: $prefs.copiesSelectedTabAddresses)
         case "tabs.clickKeepsName": Switch(on: $prefs.tabClickKeepsName)

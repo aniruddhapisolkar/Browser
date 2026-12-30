@@ -64,7 +64,6 @@ struct SettingsTransfer: Codable, Equatable {
             "floatingAddressOnCommand": ("Floating address field on ⌘L", \.floatingAddressOnCommand),
             "floatingAddressOnClick": ("Floating field on address click", \.floatingAddressOnClick),
 
-            "showsTabShortcuts": ("Tab numbers while ⌘ is held", \.showsTabShortcuts),
             "showsReading": ("Reading progress", \.showsReading),
             "showsPinCounts": ("Unread counts on pins", \.showsPinCounts),
             "tabPreviews": ("Tab previews", \.tabPreviews),
