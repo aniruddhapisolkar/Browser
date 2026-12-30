@@ -1167,9 +1167,7 @@ final class Preferences: ObservableObject {
     /// The tab you're on says where its page is, at rest, without a click:
     /// its site, from the address on screen (see AtRest.swift). On unless
     /// turned off.
-    @Published var showsAddress: Bool {
-        didSet { store.set(showsAddress, forKey: "tabs.address") }
-    }
+    var showsAddress: Bool { get { true } set {} }
     /// A click on the tab you're on opens its address to edit and nothing
     /// else: no site card under it. Site Information… in the tab's menu
     /// still shows the card. Off unless turned on (idea 951).
@@ -2394,7 +2392,6 @@ final class Preferences: ObservableObject {
         highContrastText = store.bool(forKey: "tabs.highContrast")
         // On for everyone who never touched it (Drice, 24 Oct 2026, on
         // Security's advice); a choice made before stands.
-        showsAddress = store.object(forKey: "tabs.address") as? Bool ?? true
         tabClickAddressOnly = Retired.off("tabs.clickAddressOnly", store)
         tabClickKeepsName = store.bool(forKey: "tabs.clickKeepsName")
         tidiesTitles = store.bool(forKey: "tabs.tidy")

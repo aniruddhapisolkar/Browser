@@ -981,11 +981,6 @@ struct SettingsPanel: View {
         case "tabs.shortcuts": Switch(on: $prefs.showsTabShortcuts)
         case "tabs.groupColourBelow": Switch(on: $prefs.showsGroupColourBelowTabs)
         case "tabs.copySelectedAddresses": Switch(on: $prefs.copiesSelectedTabAddresses)
-        case "tabs.address":
-            Switch(on: Binding(
-                get: { prefs.showsAddress },
-                set: { on in withAnimation(Motion.glide) { prefs.showsAddress = on } }
-            ))
         case "tabs.clickKeepsName": Switch(on: $prefs.tabClickKeepsName)
         case "tabs.clickRenames": Switch(on: $prefs.tabClickRenames)
         case "tabs.doubleClickTitleBar": Switch(on: $prefs.tabRowDoubleClickLikeTitleBar)
