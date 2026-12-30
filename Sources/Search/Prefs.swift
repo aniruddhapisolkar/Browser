@@ -1647,9 +1647,7 @@ final class Preferences: ObservableObject {
     /// History and Archived Tabs shown beside the tray, in the panels' room, rather than in a tab
     /// (SpacesSpread.swift, #1958). Off unless asked for: it changes where
     /// ⌘, ⇧⌘J and the bookmarks list come up while the spaces are out.
-    @Published var spreadPages: Bool {
-        didSet { store.set(spreadPages, forKey: Preferences.spreadPagesKey) }
-    }
+    var spreadPages: Bool { get { false } set {} }
     nonisolated static let spreadPagesKey = "spaces.spreadPages"
     /// Which site goes to which space, for that.
     @Published var spaceRoutes: [SpaceRoute] {
@@ -2423,7 +2421,6 @@ final class Preferences: ObservableObject {
         littleLinks = store.bool(forKey: Preferences.littleKey)
         webmail = store.string(forKey: "mail.webmail").flatMap(Webmail.init(rawValue:)) ?? .none
         sendsLinksToSpaces = store.bool(forKey: SpaceRoutes.key)
-        spreadPages = store.bool(forKey: Preferences.spreadPagesKey)
         spaceRoutes = (store.array(forKey: SpaceRoutes.rulesKey) ?? []).compactMap(SpaceRoute.init(plist:))
         panelOwnSites = (store.array(forKey: PanelSites.ownKey) ?? []).compactMap(PanelSites.Own.init(plist:))
         spaceForOtherLinks = store.string(forKey: SpaceRoutes.otherKey).flatMap(UUID.init)
