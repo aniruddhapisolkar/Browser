@@ -936,7 +936,6 @@ struct SettingsPanel: View {
         case "tabs.closeWindowWithPage": Switch(on: $prefs.closesWindowWithLastPage)
         case "tabs.closeUnderField": Switch(on: $prefs.closeUnderField)
         case "tabs.closeGroupedTabs": Switch(on: $prefs.closesGroupedTabs)
-        case "tabs.closeAfterApp": Switch(on: $prefs.closesLeftoverTabs)
         case "tabs.switcherBehindFirst": Switch(on: $prefs.switcherBehindFirst)
         case "tabs.switcherLeavesOutPins": Switch(on: $prefs.switcherLeavesOutPins)
         case "tabs.numberStays": Switch(on: $prefs.tabNumberStays)
