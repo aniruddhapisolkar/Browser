@@ -468,9 +468,7 @@ final class Preferences: ObservableObject {
     }
     /// The column slides out and back in a longer, eased slide (Motion.slidesColumn),
     /// where it otherwise snaps out on a short spring. Off unless asked for.
-    @Published var slidesColumn: Bool {
-        didSet { store.set(slidesColumn, forKey: Motion.slidesKey) }
-    }
+    var slidesColumn: Bool { get { true } set {} }
     /// The page reflows on every frame as the column slides, as a window
     /// resize does, rather than keeping its old size and taking the new room
     /// once the slide is over (see ContentView.roomed). Off unless asked
@@ -2383,7 +2381,6 @@ final class Preferences: ObservableObject {
             ?? SidebarDefault.fresh(testing: Store.testing)
         sidePosition = store.string(forKey: "sidebar.position").flatMap(SidebarPosition.init) ?? .left
         sideHides = store.bool(forKey: "sidebar.hides")
-        slidesColumn = store.bool(forKey: Motion.slidesKey)
         liveReflow = store.bool(forKey: Preferences.liveReflowKey)
         roomyTabs = store.bool(forKey: "sidebar.roomy")
         showsGroupColourBelowTabs = store.bool(forKey: "tabs.groupColourBelow")
@@ -2836,7 +2833,6 @@ final class Preferences: ObservableObject {
         take(\.sidePosition, "sidebar.position", store.string(forKey: "sidebar.position").flatMap(SidebarPosition.init),
              or: .left)
         take(\.sideHides, store.bool(forKey: "sidebar.hides"))
-        take(\.slidesColumn, store.bool(forKey: Motion.slidesKey))
         take(\.liveReflow, store.bool(forKey: Preferences.liveReflowKey))
         take(\.roomyTabs, store.bool(forKey: "sidebar.roomy"))
         take(\.showsGroupColourBelowTabs, store.bool(forKey: "tabs.groupColourBelow"))

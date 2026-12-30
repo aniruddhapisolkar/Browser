@@ -48,7 +48,6 @@ struct SettingsTransfer: Codable, Equatable {
         // The same allowlist drives both directions. Never read arbitrary
         // defaults or treat a file key as a preference name.
         @MainActor private static let choices: [String: (title: String, path: ReferenceWritableKeyPath<Preferences, Bool>)] = [
-            "slidesColumn": ("Slide the column in and out", \.slidesColumn),
             "roomySquares": ("Bigger pinned squares", \.roomySquares),
             "doorsUp": ("Column buttons at the top", \.doorsUp),
             "evenHelm": ("Space out back, forward and reload", \.evenHelm),

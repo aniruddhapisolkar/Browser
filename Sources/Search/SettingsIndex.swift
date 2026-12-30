@@ -204,10 +204,6 @@ enum SettingsIndex {
         .init(id: "window.column", group: "window", icon: "sidebar.left",
               title: "The column", detail: "How it folds and slides, its buttons, and the card in full screen",
               kind: .wide, advanced: true),
-        .init(id: "sidebar.slides", group: "window", icon: "rectangle.lefthalf.inset.filled.arrow.left",
-              title: "Slide the column in and out", detail: "A gentler slide when ⌘S or the window's edge brings the column out or puts it away",
-              more: "With Reduce Motion on in System Settings › Accessibility › Display, the column fades in and out instead. With Reduce animations on, it comes and goes at once.",
-              keys: [Motion.slidesKey], words: ["animation", "animate", "smooth", "slide", "sidebar", "arc"], advanced: true, within: "window.column"),
         .init(id: "sidebar.liveReflow", group: "window", icon: "arrow.left.and.right",
               title: "Reflow the page while the column slides", detail: "The page follows the column on every frame, instead of resizing once it stops",
               more: "Off, the page keeps its size while the column slides over it and takes its new room once the slide is over, as before. On, New Tab pages and websites reflow frame by frame with the column; heavy pages may drop frames while it does.",
@@ -1775,7 +1771,6 @@ extension SettingsIndex {
             "tabs.newPrivate": prefs.newTabsArePrivate,
             "tabs.mirror": prefs.mirrorsTabs,
             "tabs.livePages": prefs.movesLivePages,
-            "sidebar.slides": prefs.slidesColumn,
             "sidebar.liveReflow": prefs.liveReflow,
             "always": [
                 "splitView": prefs.splitView, "tabs.groups": prefs.usesTabGroups,
@@ -1866,9 +1861,6 @@ extension SettingsIndex {
         case "tabs.groupCommandLinks":
             guard let on = value as? Bool else { return false }
             prefs.groupsCommandLinks = on
-        case "sidebar.slides":
-            guard let on = value as? Bool else { return false }
-            prefs.slidesColumn = on
         case "sidebar.liveReflow":
             guard let on = value as? Bool else { return false }
             prefs.liveReflow = on
