@@ -1109,9 +1109,7 @@ final class Preferences: ObservableObject {
     }
     /// A tab's page process shown in place of its title once the pointer has
     /// rested on the tab (Settings › Tabs › Memory). Off unless turned on.
-    @Published var showsTabMemory: Bool {
-        didSet { store.set(showsTabMemory, forKey: "tabs.memory") }
-    }
+    var showsTabMemory: Bool { get { true } set {} }
     @Published var showsReading: Bool {
         didSet { store.set(showsReading, forKey: "tabs.reading") }
     }
@@ -2341,7 +2339,6 @@ final class Preferences: ObservableObject {
         showsTabShortcuts = store.bool(forKey: "tabs.shortcuts")
         copiesSelectedTabAddresses = store.bool(forKey: "tabs.copySelectedAddresses")
         showsPullRequestStatus = store.bool(forKey: "tabs.pullRequestStatus")
-        showsTabMemory = store.bool(forKey: "tabs.memory")
         showsReading = Retired.off("tabs.reading", store)
         // Built in, with no switch since 27 Nov 2026; a choice made before stands (see Retired).
         showsPinCounts = Retired.on("tabs.pinCounts", store)

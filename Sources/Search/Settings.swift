@@ -947,7 +947,6 @@ struct SettingsPanel: View {
         case PageLimit.key: PageLimitPicker(prefs: prefs)
         case "tabs.sleep.selfSaving": Switch(on: $prefs.sleepsSelfSaving)
         case "panel.keeps": Switch(on: $prefs.keepsPanelSite)
-        case "tabs.memory": Switch(on: $prefs.showsTabMemory)
         case "tabs.pullRequestStatus": Switch(on: $prefs.showsPullRequestStatus)
         case "tabs.close.after":
             Picker("", selection: $prefs.tabLife) {
