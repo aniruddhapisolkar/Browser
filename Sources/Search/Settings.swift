@@ -1083,7 +1083,6 @@ struct SettingsPanel: View {
             .labelsHidden()
             .pickerStyle(.menu)
             .fixedSize()
-        case "tabs.splitRow": Switch(on: $prefs.splitsSideBySide)
         case "keys.singleNavigation": Switch(on: $prefs.singleKeyNavigation)
         case "keys.backspaceBack": Switch(on: $prefs.backspaceGoesBack)
         case "keys.tabLinks": Switch(on: $prefs.tabHighlightsLinks)

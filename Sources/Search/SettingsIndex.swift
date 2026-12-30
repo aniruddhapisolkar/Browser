@@ -621,10 +621,6 @@ enum SettingsIndex {
         .init(id: "peek.split", group: "mouse", icon: "rectangle.split.2x1",
               title: "Peek and Split View", detail: "Peek stays with its tab, ⌥-click splits, split controls, a tab dropped on a tab",
               kind: .wide, advanced: true),
-        .init(id: "tabs.splitRow", group: "mouse", icon: "rectangle.split.2x1.fill",
-              title: "Splits side by side in the column", detail: "A split is one line, its pages each half of it, rather than a line for each",
-              keys: ["tabs.splitRow"], words: ["split", "side by side", "half", "50/50", "one line", "column", "sidebar"],
-              parent: "tabs.dropOnto", advanced: true, within: "peek.split"),
         .init(id: "mouse.habits", group: "mouse", icon: "computermouse",
               title: "Mouse and key habits", detail: "Backspace goes back, middle-button scrolling, a smooth wheel, page bounce, menu extras",
               kind: .wide, advanced: true),
@@ -906,7 +902,6 @@ enum SettingsIndex {
         case "tabs.frontBeside", "tabs.newAfterCurrent": return prefs.newTabPlace == .next
         case "newtab.recent", "newtab.arc": return prefs.floatingNewTab
         case "links.peek.stays", "links.peek.mission": return prefs.peeksLinks || prefs.pinsPeek
-        case "tabs.splitRow": return prefs.sidebar && prefs.splitsOnDrop
         case "launcher.key", "launcher.inSearch": return prefs.launcher
         case "pages.capture.copyOnly": return prefs.capturesPages
         case InWindowFullScreen.key: return InWindowFullScreen.available
@@ -972,7 +967,6 @@ enum SettingsIndex {
         case "tabs.frontBeside", "tabs.newAfterCurrent": return "Only with New tab position on After current"
         case "newtab.recent", "newtab.arc": return "Only with the new tab in a floating field"
         case "links.peek.stays", "links.peek.mission": return "Only when links or pins open peeks"
-        case "tabs.splitRow": return "Only with Drop a tab onto another to split them on"
         case "launcher.key", "launcher.inSearch": return "Only with the address field from any app on"
         case "pins.slash", "pins.listedTiles", "pins.folderKeepsOpen": return "Only with Pinned rows on"
         default: return "Only with the tabs down a side"

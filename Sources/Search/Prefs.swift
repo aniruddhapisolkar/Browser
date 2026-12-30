@@ -2005,9 +2005,7 @@ final class Preferences: ObservableObject {
     /// A split in the column as one line, its pages side by side, rather
     /// than a line for each page. Only with splitsOnDrop on, and off unless
     /// asked for as well: it changes how every split in the column looks.
-    @Published var splitsSideBySide: Bool {
-        didSet { store.set(splitsSideBySide, forKey: "tabs.splitRow") }
-    }
+    var splitsSideBySide: Bool { get { true } set {} }
     /// What the column goes by: a tab dropped onto a tab splits them.
     var dropsOntoTabs: Bool { splitView && splitsOnDrop }
     /// What the column goes by: a split is one line, side by side.
@@ -2329,7 +2327,6 @@ final class Preferences: ObservableObject {
         peekClick = store.string(forKey: "links.peekClick").flatMap(PeekClick.init(rawValue:)) ?? .shift
         // On unless turned off: a tab let go on another makes a split, as
         // in Arc.
-        splitsSideBySide = store.bool(forKey: "tabs.splitRow")
         singleKeyNavigation = store.bool(forKey: "keys.singleNavigation")
         backspaceGoesBack = store.bool(forKey: Preferences.backspaceKey)
         tabHighlightsLinks = store.bool(forKey: Preferences.tabLinksKey)
