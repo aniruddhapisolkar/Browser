@@ -1627,9 +1627,7 @@ final class Preferences: ObservableObject {
     /// The space's icon and name above the column's rows, as Arc heads its
     /// pinned tabs with the space's name. Off unless asked for, and only with
     /// spaces on.
-    @Published var spaceHeading: Bool {
-        didSet { store.set(spaceHeading, forKey: Preferences.spaceHeadingKey) }
-    }
+    var spaceHeading: Bool { get { false } set {} }
     nonisolated static let spaceHeadingKey = "spaces.heading"
     var showsSpaceHeading: Bool { spaceHeading && usesSpaces }
     /// Past the last space, go to the first instead of the New Space card
@@ -2429,7 +2427,6 @@ final class Preferences: ObservableObject {
         littleLinks = store.bool(forKey: Preferences.littleKey)
         webmail = store.string(forKey: "mail.webmail").flatMap(Webmail.init(rawValue:)) ?? .none
         sendsLinksToSpaces = store.bool(forKey: SpaceRoutes.key)
-        spaceHeading = store.bool(forKey: Preferences.spaceHeadingKey)
         wrapSpaces = store.bool(forKey: Preferences.wrapSpacesKey)
         spreadDoor = store.bool(forKey: Preferences.spreadDoorKey)
         spreadPages = store.bool(forKey: Preferences.spreadPagesKey)
