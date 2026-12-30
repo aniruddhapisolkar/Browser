@@ -992,7 +992,6 @@ struct SettingsPanel: View {
             Segmented(options: FloatOwn.allCases.map { ($0, $0.title) }, selection: $prefs.floatOwn, wide: true)
                 .frame(maxWidth: 340)
         case "fullscreen.escapeTwice": Switch(on: $prefs.escapeTwice)
-        case "fullscreen.keepsWindow": Switch(on: $prefs.keepsWindow)
         case InWindowFullScreen.key:
             if InWindowFullScreen.available { Switch(on: $prefs.fullScreenInWindow) }
             else { Text("Unavailable on this Mac").foregroundStyle(Palette.muted) }

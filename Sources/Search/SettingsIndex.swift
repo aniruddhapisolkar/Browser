@@ -461,10 +461,6 @@ enum SettingsIndex {
               title: "Full screen in this window", detail: "The video stays here and this window goes full screen on the desktop you are on",
               more: "Off, the video moves to its own full-screen desktop, as in Safari. Esc or the player's exit button leaves; if this window was not already full screen, it returns to the size it had.",
               keys: [InWindowFullScreen.key], words: ["fullscreen", "video", "desktop", "space", "in-window", "same space", "this window"], advanced: true, within: "fullscreen.extras"),
-        .init(id: "fullscreen.keepsWindow", group: "video", icon: "square.split.1x2",
-              title: "Keep browsing on a separate desktop", detail: "The video's own full-screen desktop; this window stays here with your tabs",
-              more: "Only when Full screen in this window is off. Esc over the video brings it back into its tab.",
-              keys: ["fullscreen.keepsWindow"], words: ["full screen", "desktop", "space", "video", "keep window", "tabs"], advanced: true, within: "fullscreen.extras"),
         .init(id: "fullscreen.escapeTwice", group: "video", icon: "escape",
               title: "Press Esc twice to leave full screen", detail: "The first press shows a reminder, as in Arc",
               keys: ["fullscreen.escapeTwice"], words: ["escape", "full screen"], advanced: true, within: "fullscreen.extras"),
@@ -1146,7 +1142,6 @@ enum SettingsIndex {
         case "launcher.key", "launcher.inSearch": return prefs.launcher
         case "pages.capture.copyOnly": return prefs.capturesPages
         case InWindowFullScreen.key: return InWindowFullScreen.available
-        case "fullscreen.keepsWindow":
             return !prefs.fullScreenInWindow || !InWindowFullScreen.available
         default: return true
         }
@@ -1218,7 +1213,6 @@ enum SettingsIndex {
         case "launcher.key", "launcher.inSearch": return "Only with the address field from any app on"
         case "pins.folderPeek": return "Only with the tabs down a side or tab groups on"
         case "pins.slash", "pins.listedTiles", "pins.folderKeepsOpen": return "Only with Pinned rows on"
-        case "fullscreen.keepsWindow": return "Only when Full screen in this window is off"
         default: return "Only with the tabs down a side"
         }
     }

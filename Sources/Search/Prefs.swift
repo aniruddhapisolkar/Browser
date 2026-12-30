@@ -1848,16 +1848,10 @@ final class Preferences: ObservableObject {
     /// fills the screen on another, its other tabs in reach (see
     /// Browser.fillsHere). Off unless asked for: the window steps aside
     /// behind the video, as in Safari.
-    @Published var keepsWindow: Bool {
-        didSet {
-            store.set(keepsWindow, forKey: "fullscreen.keepsWindow")
-            if keepsWindow, fullScreenInWindow { fullScreenInWindow = false }
-        }
-    }
+    var keepsWindow: Bool { get { false } set {} }
     @Published var fullScreenInWindow: Bool {
         didSet {
             store.set(fullScreenInWindow, forKey: InWindowFullScreen.key)
-            if fullScreenInWindow, keepsWindow { keepsWindow = false }
             InWindowFullScreen.updatePages()
         }
     }
@@ -2440,7 +2434,6 @@ final class Preferences: ObservableObject {
         panelSite = store.string(forKey: "panel.site") ?? ""
         keepsPanelSite = store.bool(forKey: "panel.keeps")
         escapeTwice = store.bool(forKey: "fullscreen.escapeTwice")
-        keepsWindow = store.bool(forKey: "fullscreen.keepsWindow")
         fullScreenInWindow = store.bool(forKey: InWindowFullScreen.key)
         translateTarget = store.string(forKey: "translate.target") ?? ""
         let rules = store.stringArray(forKey: PageTranslator.alwaysKey) ?? []
