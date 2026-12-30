@@ -1622,9 +1622,7 @@ final class Preferences: ObservableObject {
     /// spaces in the row, profile by profile, as Arc's foot lists them all,
     /// rather than only those of the profile on screen (Browser.buttonSpaces).
     /// Off unless asked for.
-    @Published var spaceButtonsEveryProfile: Bool {
-        didSet { store.set(spaceButtonsEveryProfile, forKey: Preferences.spaceButtonsEveryProfileKey) }
-    }
+    var spaceButtonsEveryProfile: Bool { get { false } set {} }
     nonisolated static let spaceButtonsEveryProfileKey = "spaces.buttons.everyProfile"
     /// The space's icon and name above the column's rows, as Arc heads its
     /// pinned tabs with the space's name. Off unless asked for, and only with
@@ -2431,7 +2429,6 @@ final class Preferences: ObservableObject {
         littleLinks = store.bool(forKey: Preferences.littleKey)
         webmail = store.string(forKey: "mail.webmail").flatMap(Webmail.init(rawValue:)) ?? .none
         sendsLinksToSpaces = store.bool(forKey: SpaceRoutes.key)
-        spaceButtonsEveryProfile = store.bool(forKey: Preferences.spaceButtonsEveryProfileKey)
         spaceHeading = store.bool(forKey: Preferences.spaceHeadingKey)
         wrapSpaces = store.bool(forKey: Preferences.wrapSpacesKey)
         spreadDoor = store.bool(forKey: Preferences.spreadDoorKey)

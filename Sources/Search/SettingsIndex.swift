@@ -501,11 +501,6 @@ enum SettingsIndex {
         .init(id: "spaces.extras", group: "spaces", icon: "rectangle.3.group",
               title: "More for spaces", detail: "⌘1–⌘9, a button per space, asking where links go, and the same tab across spaces",
               kind: .wide, advanced: true),
-        .init(id: "spaces.buttons.everyProfile", group: "spaces", icon: "person.2.crop.square.stack",
-              title: "Spaces of every profile", detail: "With profiles in one window, every profile's spaces in the row",
-              more: "As in Arc: the spaces before and after the one you're in stay in sight, profile by profile, in the order of the space's menu and ⌃1–⌃9. A click on another profile's space goes there, with that profile's sign-ins. With more than fit, the row shows those around the space you're in; with Other spaces as dots, more of them fit. Spaces are moved along the row only with this off.",
-              keys: [Preferences.spaceButtonsEveryProfileKey],
-              words: ["arc", "profiles", "every profile", "all spaces", "spaces", "buttons", "footer", "one window"], parent: "spaces.buttons", advanced: true, within: "spaces.extras"),
         .init(id: "spaces.heading", group: "spaces", icon: "text.alignleft",
               title: "Space name above the tabs", detail: "The space's icon and name, as Arc shows it",
               more: "A quiet line under the pinned squares, in the space's colour for its icon, so you see which space you are in without looking at the foot of the column. Not shown in the column of icons.",
@@ -1072,7 +1067,6 @@ enum SettingsIndex {
             return false
         case "spaces.links", "links.ask", "spaces.buttons", "spaces.spread", "spaces.wrap", "spaces.heading", "pins.sameTab", "signins.manage": return prefs.usesSpaces
         case "spaces.dots", "spaces.plus": return prefs.showsSpaceButtons
-        case "spaces.buttons.everyProfile": return prefs.showsSpaceButtons && prefs.profilesInOneWindow && Profiles.shared.several
         case "spaces.spreadPages": return prefs.usesSpaces && prefs.spreadDoor
         case "tabs.frontBeside", "tabs.newAfterCurrent": return prefs.newTabPlace == .next
         case "newtab.recent", "newtab.arc": return prefs.floatingNewTab
@@ -1141,7 +1135,6 @@ enum SettingsIndex {
         case "tabs.clickRenames": return "Only with titles in the column or tabs across the top"
         case "spaces.links", "links.ask", "spaces.buttons", "spaces.spread", "spaces.wrap", "spaces.heading", "pins.sameTab", "signins.manage": return "Only with Spaces on"
         case "spaces.dots", "spaces.plus": return "Only with One button per space on"
-        case "spaces.buttons.everyProfile": return "Only with One button per space and Profiles in one window on"
         case "spaces.spreadPages": return "Only with Every space side by side on"
         case "sidebar.player", "sidebar.expandPlayers", "sidebar.spotify", SpotifyRowStyle.key: return "Only with titles in the sidebar"
         case "tabs.frontBeside", "tabs.newAfterCurrent": return "Only with New tab position on After current"
