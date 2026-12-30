@@ -514,9 +514,7 @@ final class Preferences: ObservableObject {
     /// The empty column under the tabs no longer moves the window: a press
     /// there that slips a little is still a click, the window stays put, and
     /// the window moves by its top band only (#2475). Off unless asked for.
-    @Published var columnStill: Bool {
-        didSet { store.set(columnStill, forKey: "sidebar.still") }
-    }
+    var columnStill: Bool { get { false } set {} }
     /// ⌘ and a mouse wheel's notch zoom the page in or out, as ⌘+ and ⌘−
     /// do (#2451). A trackpad pinches instead and is left alone. Off unless
     /// asked for: maps and design tools take ⌘ and the wheel themselves.
@@ -2350,7 +2348,6 @@ final class Preferences: ObservableObject {
         roomySquares = store.object(forKey: "sidebar.roomy.squares") as? Bool ?? true
         pinCorner = store.string(forKey: Preferences.pinCornerKey).flatMap(PinCorner.init) ?? .rounded
         pinSize = store.string(forKey: Preferences.pinSizeKey).flatMap(PinSize.init) ?? .compact
-        columnStill = store.bool(forKey: "sidebar.still")
         wheelZoom = store.bool(forKey: "wheel.zoom")
         extensionsAtAddress = store.bool(forKey: "extensions.atAddress")
         extensionsAtTop = store.bool(forKey: "extensions.atTop")
@@ -2788,7 +2785,6 @@ final class Preferences: ObservableObject {
         take(\.roomySquares, "sidebar.roomy.squares", store.object(forKey: "sidebar.roomy.squares") as? Bool, or: true)
         take(\.pinCorner, Preferences.pinCornerKey, store.string(forKey: Preferences.pinCornerKey).flatMap(PinCorner.init), or: .rounded)
         take(\.pinSize, Preferences.pinSizeKey, store.string(forKey: Preferences.pinSizeKey).flatMap(PinSize.init), or: .compact)
-        take(\.columnStill, store.bool(forKey: "sidebar.still"))
         take(\.wheelZoom, store.bool(forKey: "wheel.zoom"))
         take(\.extensionsAtAddress, store.bool(forKey: "extensions.atAddress"))
         take(\.extensionsAtTop, store.bool(forKey: "extensions.atTop"))
