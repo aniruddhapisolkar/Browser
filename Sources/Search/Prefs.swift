@@ -1841,9 +1841,7 @@ final class Preferences: ObservableObject {
     /// within two seconds, as in Arc; the first puts up a reminder (see
     /// FullScreenEscape). Off unless asked for: one press leaves, as in
     /// Safari.
-    @Published var escapeTwice: Bool {
-        didSet { store.set(escapeTwice, forKey: "fullscreen.escapeTwice") }
-    }
+    var escapeTwice: Bool { get { false } set {} }
     /// The window stays whole and in use on its own desktop while a page
     /// fills the screen on another, its other tabs in reach (see
     /// Browser.fillsHere). Off unless asked for: the window steps aside
@@ -2433,7 +2431,6 @@ final class Preferences: ObservableObject {
         floatsOnLeave = store.object(forKey: "float.leave") as? Bool ?? true
         panelSite = store.string(forKey: "panel.site") ?? ""
         keepsPanelSite = store.bool(forKey: "panel.keeps")
-        escapeTwice = store.bool(forKey: "fullscreen.escapeTwice")
         fullScreenInWindow = store.bool(forKey: InWindowFullScreen.key)
         translateTarget = store.string(forKey: "translate.target") ?? ""
         let rules = store.stringArray(forKey: PageTranslator.alwaysKey) ?? []
