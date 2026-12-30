@@ -879,7 +879,6 @@ struct SettingsPanel: View {
                         get: { prefs.cards },
                         set: { on in withAnimation(Motion.glide) { prefs.cards = on } }
                      ))
-        case "layout.cardsFullScreen": Switch(on: $prefs.cardsInFullScreen)
         case "sidebar.floating": Switch(on: $prefs.floatingColumn)
         case "window.lightsFullScreen": Switch(on: $prefs.lightsInFullScreen)
         case "window.menuBarOver": Switch(on: $prefs.menuBarOverPage)

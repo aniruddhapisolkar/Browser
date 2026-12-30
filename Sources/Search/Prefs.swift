@@ -696,9 +696,7 @@ final class Preferences: ObservableObject {
     }
     /// The page stays a card when the window fills the screen (#1152). Off,
     /// it goes edge to edge there, as asked for on #607.
-    @Published var cardsInFullScreen: Bool {
-        didSet { store.set(cardsInFullScreen, forKey: "layout.cardsFullScreen") }
-    }
+    var cardsInFullScreen: Bool { get { false } set {} }
     /// The window's three buttons stay in the column's or the tab bar's
     /// corner when the window fills the screen, where macOS would otherwise
     /// keep them in the bar that comes down with the menu bar (idea 1679,
@@ -2382,7 +2380,6 @@ final class Preferences: ObservableObject {
         let width = store.object(forKey: "sidebar.width") as? Double ?? Double(Metrics.side)
         sideWidth = min(Metrics.sideMax, max(Metrics.sideMin, CGFloat(width)))
         cards = store.object(forKey: "layout.cards") as? Bool ?? true
-        cardsInFullScreen = store.bool(forKey: "layout.cardsFullScreen")
         floatingColumn = store.bool(forKey: "sidebar.floating")
         lightsInFullScreen = store.bool(forKey: "window.lightsFullScreen")
         menuBarOverPage = store.bool(forKey: "window.menuBarOver")
@@ -2829,7 +2826,6 @@ final class Preferences: ObservableObject {
         take(\.sidePanelWidth, "sidepanel.width", (store.object(forKey: "sidepanel.width") as? Double).map { CGFloat($0) }
             .flatMap { Preferences.sidePanelWidths.contains($0) ? $0 : nil }, or: 380)
         take(\.cards, "layout.cards", store.object(forKey: "layout.cards") as? Bool, or: true)
-        take(\.cardsInFullScreen, store.bool(forKey: "layout.cardsFullScreen"))
         take(\.floatingColumn, store.bool(forKey: "sidebar.floating"))
         take(\.lightsInFullScreen, store.bool(forKey: "window.lightsFullScreen"))
         take(\.menuBarOverPage, store.bool(forKey: "window.menuBarOver"))

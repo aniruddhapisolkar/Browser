@@ -57,7 +57,6 @@ struct SettingsTransfer: Codable, Equatable {
             "arcSidebar": ("Arc-style sidebar", \.arcSidebar),
 
             "cards": ("Page cards", \.cards),
-            "cardsInFullScreen": ("Keep the card in full screen", \.cardsInFullScreen),
             "floatingColumn": ("Float the hidden column as a card", \.floatingColumn),
             "lightsInFullScreen": ("Window buttons beside full-screen tabs", \.lightsInFullScreen),
             "menuBarOverPage": ("Menu bar over the full-screen page", \.menuBarOverPage),
