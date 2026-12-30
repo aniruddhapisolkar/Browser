@@ -1059,9 +1059,7 @@ final class Preferences: ObservableObject {
     /// on too, as a ⌘-clicked link does (see Browser.placeForNewTab). Off
     /// unless asked for: ⌘T's tab goes at the end.
     var newTabAfterCurrent: Bool { get { false } set {} }
-    @Published var groupsCommandLinks: Bool {
-        didSet { store.set(groupsCommandLinks, forKey: "tabs.groupCommandLinks") }
-    }
+    var groupsCommandLinks: Bool { get { false } set {} }
     /// Where a new tab goes in the row. Next unless asked for.
     @Published var newTabPlace: NewTabPlace {
         didSet { store.set(newTabPlace.rawValue, forKey: "tabs.newPlace") }
@@ -2385,7 +2383,6 @@ final class Preferences: ObservableObject {
         swipeBackCloses = Retired.on("tabs.swipeBackCloses", store)
         mirrorsTabs = store.bool(forKey: "tabs.mirror")
         movesLivePages = store.bool(forKey: "tabs.livePages")
-        groupsCommandLinks = store.bool(forKey: "tabs.groupCommandLinks")
         newTabPlace = store.string(forKey: "tabs.newPlace").flatMap(NewTabPlace.init(rawValue:)) ?? .next
         startsFresh = store.bool(forKey: Preferences.freshKey)
         findCenters = store.bool(forKey: Preferences.findCenterKey)
