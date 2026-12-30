@@ -49,7 +49,6 @@ struct SettingsTransfer: Codable, Equatable {
         // defaults or treat a file key as a preference name.
         @MainActor private static let choices: [String: (title: String, path: ReferenceWritableKeyPath<Preferences, Bool>)] = [
             "roomySquares": ("Bigger pinned squares", \.roomySquares),
-            "extensionsAtAddress": ("Extensions by the address", \.extensionsAtAddress),
             "extensionsAtTop": ("Extensions at the top", \.extensionsAtTop),
 
             "cards": ("Page cards", \.cards),

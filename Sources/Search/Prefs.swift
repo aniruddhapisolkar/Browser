@@ -521,9 +521,7 @@ final class Preferences: ObservableObject {
     @Published var wheelZoom: Bool {
         didSet { store.set(wheelZoom, forKey: "wheel.zoom") }
     }
-    @Published var extensionsAtAddress: Bool {
-        didSet { store.set(extensionsAtAddress, forKey: "extensions.atAddress") }
-    }
+    var extensionsAtAddress: Bool { get { false } set {} }
     /// The extensions' puzzle at the far end of the column's top row, beside back, forward and reload,
     /// leaving the foot to the spaces. Off unless chosen.
     @Published var extensionsAtTop: Bool {
@@ -2347,7 +2345,6 @@ final class Preferences: ObservableObject {
         pinCorner = store.string(forKey: Preferences.pinCornerKey).flatMap(PinCorner.init) ?? .rounded
         pinSize = store.string(forKey: Preferences.pinSizeKey).flatMap(PinSize.init) ?? .compact
         wheelZoom = store.bool(forKey: "wheel.zoom")
-        extensionsAtAddress = store.bool(forKey: "extensions.atAddress")
         extensionsAtTop = store.bool(forKey: "extensions.atTop")
         sideIcons = store.bool(forKey: "sidebar.icons")
         iconsTurnedByFold = store.bool(forKey: "sidebar.foldTurned")
@@ -2783,7 +2780,6 @@ final class Preferences: ObservableObject {
         take(\.pinCorner, Preferences.pinCornerKey, store.string(forKey: Preferences.pinCornerKey).flatMap(PinCorner.init), or: .rounded)
         take(\.pinSize, Preferences.pinSizeKey, store.string(forKey: Preferences.pinSizeKey).flatMap(PinSize.init), or: .compact)
         take(\.wheelZoom, store.bool(forKey: "wheel.zoom"))
-        take(\.extensionsAtAddress, store.bool(forKey: "extensions.atAddress"))
         take(\.extensionsAtTop, store.bool(forKey: "extensions.atTop"))
         // Read before sideIcons is taken: a layout taken as chosen clears it.
         let foldTurned = store.bool(forKey: "sidebar.foldTurned")
