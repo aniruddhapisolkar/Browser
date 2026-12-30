@@ -1178,21 +1178,11 @@ final class Preferences: ObservableObject {
     var sendsPrivacySignal: Bool { get { true } set {} }
     /// http:// pages tried over HTTPS first (see Privacy.swift). On unless
     /// turned off.
-    @Published var triesHTTPSFirst: Bool {
-        didSet {
-            store.set(triesHTTPSFirst, forKey: "privacy.httpsFirst")
-            HTTPSFirst.on = triesHTTPSFirst
-        }
-    }
+    var triesHTTPSFirst: Bool { get { true } set {} }
     /// Wi-Fi that wants a sign-in first (see CaptivePortal.swift): a bar at
     /// the foot of the window offers the login page. Off unless turned on;
     /// while off nothing runs and nothing is sent.
-    @Published var detectsCaptivePortals: Bool {
-        didSet {
-            store.set(detectsCaptivePortals, forKey: "network.captivePortal")
-            CaptivePortal.shared.setEnabled(detectsCaptivePortals)
-        }
-    }
+    var detectsCaptivePortals: Bool { get { true } set {} }
     /// Ad-click IDs taken off links before the page loads (see
     /// Privacy.swift). On unless turned off.
     var removesClickIDs: Bool { get { true } set {} }
@@ -2209,9 +2199,7 @@ final class Preferences: ObservableObject {
         PrivacySignal.on = signals
         // On for everyone who never touched it (Drice, 25 Nov 2026).
         let https = store.object(forKey: "privacy.httpsFirst") as? Bool ?? true
-        triesHTTPSFirst = https
         HTTPSFirst.on = https
-        detectsCaptivePortals = store.bool(forKey: "network.captivePortal")
         let removes = store.object(forKey: "privacy.clickIDs") as? Bool ?? true
         ClickIDs.on = removes
         // Offered by default only in a build that can actually do them —

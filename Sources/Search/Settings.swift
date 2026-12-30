@@ -1058,11 +1058,6 @@ struct SettingsPanel: View {
                 }
                 prefs.fillsCards = true
             }))
-        case "privacy.httpsFirst":
-            HStack(spacing: 16) {
-                LabelledSwitch(title: "Wi-Fi sign-in", on: $prefs.detectsCaptivePortals)
-                if HTTPSFirst.possible { LabelledSwitch(title: "HTTPS first", on: $prefs.triesHTTPSFirst) }
-            }
         case "notifications.ask": Switch(on: $prefs.siteNotifications)
         case WebMIDI.key: Switch(on: $prefs.webMIDI)
         case "privacy.forget": Pill("Forget choices") { browser.forgetCaptureChoices() }
