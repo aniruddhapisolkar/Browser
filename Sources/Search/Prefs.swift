@@ -503,9 +503,7 @@ final class Preferences: ObservableObject {
     /// the lights' row, right of back, forward and reload, and no foot.
     /// Only where they fit; a column too narrow keeps them at the bottom.
     /// Off unless asked for.
-    @Published var doorsUp: Bool {
-        didSet { store.set(doorsUp, forKey: "sidebar.doorsUp") }
-    }
+    var doorsUp: Bool { get { false } set {} }
     /// Back, forward and reload, gone down to their own row under the
     /// lights in a narrow column, or keeping the lights' row in full screen
     /// with the lights gone when nothing else shares it (SideBar.spreadsUp),
@@ -2354,7 +2352,6 @@ final class Preferences: ObservableObject {
         roomySquares = store.object(forKey: "sidebar.roomy.squares") as? Bool ?? true
         pinCorner = store.string(forKey: Preferences.pinCornerKey).flatMap(PinCorner.init) ?? .rounded
         pinSize = store.string(forKey: Preferences.pinSizeKey).flatMap(PinSize.init) ?? .compact
-        doorsUp = store.bool(forKey: "sidebar.doorsUp")
         evenHelm = store.bool(forKey: "sidebar.evenHelm")
         columnStill = store.bool(forKey: "sidebar.still")
         wheelZoom = store.bool(forKey: "wheel.zoom")
@@ -2794,7 +2791,6 @@ final class Preferences: ObservableObject {
         take(\.roomySquares, "sidebar.roomy.squares", store.object(forKey: "sidebar.roomy.squares") as? Bool, or: true)
         take(\.pinCorner, Preferences.pinCornerKey, store.string(forKey: Preferences.pinCornerKey).flatMap(PinCorner.init), or: .rounded)
         take(\.pinSize, Preferences.pinSizeKey, store.string(forKey: Preferences.pinSizeKey).flatMap(PinSize.init), or: .compact)
-        take(\.doorsUp, store.bool(forKey: "sidebar.doorsUp"))
         take(\.evenHelm, store.bool(forKey: "sidebar.evenHelm"))
         take(\.columnStill, store.bool(forKey: "sidebar.still"))
         take(\.wheelZoom, store.bool(forKey: "wheel.zoom"))
