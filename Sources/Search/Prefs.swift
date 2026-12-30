@@ -1844,12 +1844,7 @@ final class Preferences: ObservableObject {
     }
     /// Which window a floating video goes into: Search's own, as it always
     /// was, or macOS's picture in picture (see NativePiP.swift).
-    @Published var floatStyle: FloatStyle {
-        didSet {
-            store.set(floatStyle.rawValue, forKey: "float.style")
-            NativePiP.allowEverywhere()
-        }
-    }
+    var floatStyle: FloatStyle { get { .search } set {} }
     @Published var floatYouTubeSkipAd: Bool {
         didSet { store.set(floatYouTubeSkipAd, forKey: YouTubePiPSkip.key) }
     }
@@ -2459,7 +2454,6 @@ final class Preferences: ObservableObject {
         floatsOnLeave = store.object(forKey: "float.leave") as? Bool ?? true
         panelSite = store.string(forKey: "panel.site") ?? ""
         keepsPanelSite = store.bool(forKey: "panel.keeps")
-        floatStyle = store.string(forKey: "float.style").flatMap(FloatStyle.init(rawValue:)) ?? .search
         floatYouTubeSkipAd = store.bool(forKey: YouTubePiPSkip.key)
         escapeTwice = store.bool(forKey: "fullscreen.escapeTwice")
         keepsWindow = store.bool(forKey: "fullscreen.keepsWindow")
