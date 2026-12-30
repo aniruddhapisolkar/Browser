@@ -714,12 +714,6 @@ struct SettingsPanel: View {
             return isDefault ? "Search is the default browser on this Mac" : item.detail
         case "search.engine": return searchDetail
         case "search.keywords": return keywordDetail
-        case "passkeys":
-            return !prefs.passkeysPossible
-                ? "Needs an Apple entitlement this build doesn't have"
-                : Passkeys.access == .denied
-                ? "macOS was told no: System Settings › Privacy & Security › Passkeys"
-                : item.detail
         case "shield": return shield.trouble ?? item.detail
         case "updates.version": return versionDetail
         default: return item.detail
@@ -1027,7 +1021,6 @@ struct SettingsPanel: View {
         case "passwords.open": Pill("Open…") { browser.lead(to: InternalPage(.passwords)) }
         case "passwords.generate": Switch(on: $prefs.generatesPasswords)
         case "passwords.fill.prove": Switch(on: $prefs.asksBeforeFilling)
-        case "passkeys": Switch(on: $prefs.passkeys)
         case "passwords.apple": Switch(on: $prefs.applePasswords)
         case "passwords.apple.keep": Switch(on: $prefs.appleStaysConnected)
         case "passwords.apple.save": Switch(on: $prefs.savesToApplePasswords)
@@ -1165,33 +1158,6 @@ struct SettingsPanel: View {
                     AppSiteList(prefs: prefs)
                 }
                 .under()
-            }
-        case "passkeys":
-            // Until macOS has been asked, the field offers none and never
-            // asks (Passkeys.wait), so the question is put from here.
-            if !searched, prefs.passkeysPossible, prefs.passkeys, passkeyAccess == .notDetermined {
-                Rule()
-                SettingRow(icon: "lock.open", title: "Let Search use this Mac's passkeys",
-                           detail: "macOS asks once. Until then, sign-in fields offer no passkeys") {
-                    Pill("Allow…") {
-                        Passkeys.ask {
-                            passkeyAccess = Passkeys.access
-                            if passkeyAccess == .denied {
-                                browser.announce("macOS was told no: System Settings › Privacy & Security › Passkeys")
-                            }
-                        }
-                    }
-                }
-            }
-            if !searched, !Vault.never.isEmpty {
-                Rule()
-                SettingRow(icon: "hand.raised.slash", title: "Sites never asked",
-                           detail: "\(Vault.never.count) sites told to stop offering") {
-                    Pill("Forget") {
-                        Vault.never = []
-                        browser.announce("Every site can ask again")
-                    }
-                }
             }
         case "bench":
             if prefs.bench, !Store.testing {

@@ -1216,9 +1216,7 @@ final class Preferences: ObservableObject {
     /// Whether sites may ask for a passkey here. Off sends them to the
     /// password instead — the only thing that works in a build without
     /// Apple's browser entitlement.
-    @Published var passkeys: Bool {
-        didSet { store.set(passkeys, forKey: "passkeys") }
-    }
+    var passkeys: Bool { get { false } set {} }
     /// Whether this build can actually do them: signed with the entitlement,
     /// its profile embedded. Fixed for the life of the process.
     let passkeysPossible: Bool
@@ -2278,7 +2276,6 @@ final class Preferences: ObservableObject {
         } else {
             offers = store.object(forKey: "passkeys") as? Bool ?? entitled
         }
-        passkeys = offers
         FormRelay.passkeysOffered = offers
         store.set(entitled, forKey: "passkeys.for")
         store.set(entitled, forKey: "passkeys.entitled")
