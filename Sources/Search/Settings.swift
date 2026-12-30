@@ -868,7 +868,6 @@ struct SettingsPanel: View {
                         }
                      ))
         case "sidebar.hides": Switch(on: $prefs.sideHides)
-        case "sidebar.liveReflow": Switch(on: $prefs.liveReflow)
         case "sidebar.expandPlayers": Switch(on: $prefs.expandPlayers)
         case SpotifyPlayer.settingKey: Switch(on: $prefs.showsSpotifyPlayer)
         case SpotifyRowStyle.key:

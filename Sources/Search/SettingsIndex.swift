@@ -204,10 +204,6 @@ enum SettingsIndex {
         .init(id: "window.column", group: "window", icon: "sidebar.left",
               title: "The column", detail: "How it folds and slides, its buttons, and the card in full screen",
               kind: .wide, advanced: true),
-        .init(id: "sidebar.liveReflow", group: "window", icon: "arrow.left.and.right",
-              title: "Reflow the page while the column slides", detail: "The page follows the column on every frame, instead of resizing once it stops",
-              more: "Off, the page keeps its size while the column slides over it and takes its new room once the slide is over, as before. On, New Tab pages and websites reflow frame by frame with the column; heavy pages may drop frames while it does.",
-              keys: [Preferences.liveReflowKey], words: ["live", "reflow", "resize", "smooth", "sidebar", "slide", "animation", "jank"], advanced: true, within: "window.column"),
         .init(id: "sidebar.foldIcons", group: "window", icon: "arrow.down.right.and.arrow.up.left",
               title: "⌘S makes the column icons only", detail: "The tabs stay in sight as a narrow column of icons; ⌘S again brings the titles back",
               more: "Off, ⌘S hides the column and the page takes the whole window. On, the pointer pushed against the window's edge opens the icons with their titles over the page, unless Only ⌘S brings the folded column back is on.",
@@ -1771,7 +1767,6 @@ extension SettingsIndex {
             "tabs.newPrivate": prefs.newTabsArePrivate,
             "tabs.mirror": prefs.mirrorsTabs,
             "tabs.livePages": prefs.movesLivePages,
-            "sidebar.liveReflow": prefs.liveReflow,
             "always": [
                 "splitView": prefs.splitView, "tabs.groups": prefs.usesTabGroups,
                 "panel.sites": prefs.sitesInPanel, "translate": PageTranslator.enabled,
@@ -1861,9 +1856,6 @@ extension SettingsIndex {
         case "tabs.groupCommandLinks":
             guard let on = value as? Bool else { return false }
             prefs.groupsCommandLinks = on
-        case "sidebar.liveReflow":
-            guard let on = value as? Bool else { return false }
-            prefs.liveReflow = on
         case "tabs.numberStays":
             guard let on = value as? Bool else { return false }
             prefs.tabNumberStays = on

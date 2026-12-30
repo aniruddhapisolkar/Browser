@@ -473,9 +473,7 @@ final class Preferences: ObservableObject {
     /// resize does, rather than keeping its old size and taking the new room
     /// once the slide is over (see ContentView.roomed). Off unless asked
     /// for: a heavy page may drop frames while it reflows live.
-    @Published var liveReflow: Bool {
-        didSet { store.set(liveReflow, forKey: Preferences.liveReflowKey) }
-    }
+    var liveReflow: Bool { get { true } set {} }
     nonisolated static let liveReflowKey = "sidebar.liveReflow"
     /// Taller lines and larger titles in the column, for anyone who finds
     /// the default hard to read (#570). Off unless asked for.
@@ -2381,7 +2379,6 @@ final class Preferences: ObservableObject {
             ?? SidebarDefault.fresh(testing: Store.testing)
         sidePosition = store.string(forKey: "sidebar.position").flatMap(SidebarPosition.init) ?? .left
         sideHides = store.bool(forKey: "sidebar.hides")
-        liveReflow = store.bool(forKey: Preferences.liveReflowKey)
         roomyTabs = store.bool(forKey: "sidebar.roomy")
         showsGroupColourBelowTabs = store.bool(forKey: "tabs.groupColourBelow")
         roomySquares = store.object(forKey: "sidebar.roomy.squares") as? Bool ?? true
@@ -2833,7 +2830,6 @@ final class Preferences: ObservableObject {
         take(\.sidePosition, "sidebar.position", store.string(forKey: "sidebar.position").flatMap(SidebarPosition.init),
              or: .left)
         take(\.sideHides, store.bool(forKey: "sidebar.hides"))
-        take(\.liveReflow, store.bool(forKey: Preferences.liveReflowKey))
         take(\.roomyTabs, store.bool(forKey: "sidebar.roomy"))
         take(\.showsGroupColourBelowTabs, store.bool(forKey: "tabs.groupColourBelow"))
         take(\.peekMissionControl, store.bool(forKey: "links.peek.mission"))
