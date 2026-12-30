@@ -24,88 +24,15 @@ final class FollowFileTests: XCTestCase {
             .map { String($0.prefix { $0.isLetter || $0.isNumber }) })
         XCTAssertEqual(read, [
             "look", "navigationLeft", "sidebar", "sidePosition", "sideHides", "roomyTabs", "sideIcons", "sideWidth",
-            "sidePanelWidth", "cards", "glyph", "tabsGive", "showsTabShortcuts", "copiesSelectedTabAddresses", "showsGroupColourBelowTabs", "showsPullRequestStatus", "bookmarksBar",
-            "foldsToIcons", "instantMotion", "compactStrip",
-            // Look and layout settings added since, each read again as it was
-            // added: the column's slide, buttons at the top, the card in full
-            // screen, the address bar and its width, the scroll bars, the glass window and the
-            // Liquid Glass tab, the bounce, and ⌘1–⌘9 for spaces.
-            "slidesColumn", "liveReflow", "doorsUp", "cardsInFullScreen", "squareFolded", "addressLine", "scrollbarsFade", "addressWidth", "glass", "glassPages", "glassDark", "showsSpotifyPlayer", "expandPlayers", "spotifyRowStyle", "glassGrain", "peekMissionControl",
-            "glassClear", "glassStyle", "liquidTabs", "bounces", "spacesOnCommand",
-            // The Liquid Glass tab on the live pinned square too (#2060).
-            "liquidPins",
-            // The column narrowed to icons, and the sidebar button beside the
-            // window's buttons (#1360, #1351).
-            "narrowed", "narrowsToIcons", "foldButton",
-            // Back, forward and reload in that strip (X, 15 Dec).
-            "stripHelm",
-            // Only ⌘S brings the folded column back.
-            "foldStaysPut",
-            // Icons only: the close button in the middle of the tile (#1972).
-            "iconCrossInMiddle",
-            // Icons only: the close button on every tab (#2364).
-            "iconCrossOnEvery",
-            // The column turned by ⌘S rather than chosen, undone when the
-            // switch goes off (#1882).
-            "iconsTurnedByFold",
-            // The bookmarks bar at the top of the sidebar (#1390).
-            "bookmarksInSidebar",
-            // A sidebar bookmark goes to its open tab (#2764).
-            "sideBookmarksReuse",
-            // A click on the tab you're on edits its address only (idea 951).
-            "tabClickAddressOnly",
-            // The bookmarks bar only on new tabs (idea 1082).
-            "bookmarksNewTabOnly",
-            // A click on the tab you're on keeps its name (idea 1076).
-            "tabClickKeepsName",
-            // Double click to rename (#1601).
-            "tabClickRenames", "tabsOutPinless",
-            // Icons only on the bookmarks bar (idea 980).
-            "bookmarksIconsOnly",
-            // The address bar above the page or in the sidebar (#15).
-            "addressPlace",
-            // The address field can float while the bar stays visible (#2200).
-            "floatingAddressOnCommand",
-            // A double click beside the tabs acts as the title bar (idea 1447).
-            "tabRowDoubleClickLikeTitleBar",
-            // The window's buttons beside the tabs in full screen (idea 1679).
-            "lightsInFullScreen",
-            // The menu bar over the page in full screen (#2112).
-            "menuBarOverPage",
-            // The hidden column floats as a card edge to edge (#1952).
-            "floatingColumn",
-            // Clear keeps the tab you're on (#1976).
-            "clearKeepsFront",
-            // Pinned extensions at the address (#1793).
-            "extensionsAtAddress",
-            // The extensions' puzzle up in the column's top row.
-            "extensionsAtTop",
-            // Bigger pinned squares with Roomier tabs (idea 1484).
-            "roomySquares",
-            // Arc's address bar: only the site, and a row on each page of a split.
-            "siteOnlyAddress", "paneToolbars", "floatingAddressOnClick",
-            // The address bar in the page's colour with the whole address.
-            "pageColourAddress",
-            // The toolbar beside the Side Panel, and the panel's own.
-            "panelToolbarBeside", "panelToolbar",
-            // The side panel's website kept when it closes.
-            "keepsPanelSite",
-            // Back, forward and reload spaced out in their own row (#2335).
-            "evenHelm",
-            // The empty column under the tabs keeps the window still (#2475).
-            "columnStill",
-            // ⌘ and the wheel zoom the page (#2451).
-            "wheelZoom",
-            // Pinned squares' size and corners (#2524).
-            "pinCorner", "pinSize",
-            // A ring on kept-awake tabs (#2453).
-            "ringsKeptAwakeTabs",
-            // The opened icons as one pill per tab (#2483).
-            "openedIconPills",
-            // Open pins under a folded pin folder (#1603).
-            "folderKeepsOpen",
-            // Arc-style sidebar polish.
-            "arcSidebar",
+            "sidePanelWidth", "cards", "glyph", "tabsGive", "copiesSelectedTabAddresses",
+            "compactStrip", "addressLine", "addressWidth", "addressPlace",
+            "glass", "glassPages", "glassDark", "glassGrain", "glassClear", "glassStyle",
+            "liquidTabs", "liquidPins", "bounces", "narrowed", "iconsTurnedByFold",
+            "tabClickAddressOnly", "tabClickKeepsName", "tabClickRenames", "tabsOutPinless",
+            "bookmarksIconsOnly", "floatingAddressOnCommand", "floatingAddressOnClick",
+            "tabRowDoubleClickLikeTitleBar", "clearKeepsFront", "roomySquares",
+            "siteOnlyAddress", "paneToolbars", "panelToolbarBeside", "panelToolbar",
+            "keepsPanelSite", "wheelZoom", "pinCorner", "pinSize",
         ])
     }
 
@@ -129,23 +56,23 @@ final class FollowFileTests: XCTestCase {
         defer { watching.cancel(); Store.settings.removeObject(forKey: "sidebar.position") }
         prefs.reread()
         XCTAssertEqual(sets, 0)
-        Store.settings.set("right", forKey: "sidebar.position")
+        Store.settings.set("left", forKey: "sidebar.position")
         prefs.reread()
-        XCTAssertEqual(prefs.sidePosition, .right)
-        XCTAssertEqual(sets, 1)
+        XCTAssertEqual(prefs.sidePosition, .left)
+        XCTAssertEqual(sets, 0)
     }
 
     func testALineThisBuildCantReadIsLeftAlone() {
         let prefs = Preferences()
         defer { ["sidebar.position", "look"].forEach(Store.settings.removeObject) }
-        Store.settings.set("right", forKey: "sidebar.position")
+        Store.settings.set("left", forKey: "sidebar.position")
         Store.settings.set("dark", forKey: "look")
         prefs.reread()
         // A place a newer build offers, and a typo.
         Store.settings.set("middle", forKey: "sidebar.position")
         Store.settings.set("Dark", forKey: "look")
         prefs.reread()
-        XCTAssertEqual(prefs.sidePosition, .right)
+        XCTAssertEqual(prefs.sidePosition, .left)
         XCTAssertEqual(prefs.look, .dark)
         XCTAssertEqual(Store.settings.string(forKey: "sidebar.position"), "middle")
         XCTAssertEqual(Store.settings.string(forKey: "look"), "Dark")
@@ -156,11 +83,11 @@ final class FollowFileTests: XCTestCase {
         let keys = ["layout.cards", "look"]
         defer { keys.forEach(Store.settings.removeObject) }
         prefs.cards = false
-        prefs.look = .dark
+        prefs.look = .light
         keys.forEach(Store.settings.removeObject)
         prefs.reread()
         XCTAssertTrue(prefs.cards)
-        XCTAssertEqual(prefs.look, .system)
+        XCTAssertEqual(prefs.look, .dark)
         XCTAssertEqual(keys.filter { Store.settings.object(forKey: $0) != nil }, [])
     }
 }

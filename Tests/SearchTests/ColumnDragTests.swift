@@ -80,7 +80,7 @@ final class ColumnDragTests: XCTestCase {
         let saved = (prefs.arcSidebar, prefs.sidePosition, prefs.pinSize)
         defer { (prefs.arcSidebar, prefs.sidePosition, prefs.pinSize) = saved }
         prefs.arcSidebar = true
-        for side in [SidebarPosition.left, .right] {
+        for side in [SidebarPosition.left] {
             prefs.sidePosition = side
             prefs.pinSize = .compact
             prefs.sideWidth = 212

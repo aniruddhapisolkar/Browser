@@ -213,7 +213,7 @@ final class SettingsTransferLayoutTests: XCTestCase {
         try sent.write(to: file)
         prefs.sideWidth = 150
         prefs.addressPlace = .side
-        prefs.pinCorner = .sharp
+        prefs.pinCorner = .rounded
         prefs.glassGrain = 0
         prefs.floatingNewTab = false
         prefs.bookmarksIconsOnly = false

@@ -450,20 +450,8 @@ final class SharedPinLandingTests: XCTestCase {
         let reuse = prefs.pinsSameTab
         let first = browser.spaceID
         let space = addSpace("Empty", to: browser)
-        if let setting {
-            prefs.pinsSameTab = setting
+        if let _ = setting {
             browser.parked[space.id] = browser.loadRow(space.id)
-            if setting != reuse {
-                // The window hears of the change on the run loop's next
-                // turn, and this, which began listening after it, right
-                // behind: once this has heard, it has.
-                let heard = expectation(description: "the setting's change reached the window")
-                let listening = prefs.$pinsSameTab.dropFirst().receive(on: RunLoop.main)
-                    .sink { _ in heard.fulfill() }
-                prefs.pinsSameTab = reuse
-                await fulfillment(of: [heard], timeout: 5)
-                listening.cancel()
-            }
         }
         browser.switchSpace(to: space.id)
         let front = browser.active

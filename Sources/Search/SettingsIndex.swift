@@ -555,8 +555,7 @@ enum SettingsIndex {
         .init(id: "passwords.fill.prove", group: "passwords", icon: "touchid",
               title: "Ask for Touch ID before filling", detail: "Or your Mac's password, before a saved password goes into a page",
               more: "Once you've said yes, Search doesn't ask again for a minute, until your Mac sleeps or locks. Apple Passwords and extensions ask in their own way.",
-              keys: ["passwords.fill.prove"], words: ["touch id", "authenticate", "autofill", "lock", "biometric", "fingerprint", "password", "secure"],
-              parent: "passwords.fill"),
+              keys: ["passwords.fill.prove"], words: ["touch id", "authenticate", "autofill", "lock", "biometric", "fingerprint", "password", "secure"]),
         .init(id: "contacts.fill", group: "forms", icon: "person.crop.rectangle",
               title: "Fill in your contact details", detail: "Your details from Contacts, offered under name, email, phone and address boxes",
               more: "A click fills the rest of the form's empty boxes too. Only your own card is read, and macOS asks first.",
@@ -866,8 +865,6 @@ enum SettingsIndex {
         // Icons only: on the bar above the page or in the column alike.
         case "bookmarks.iconsOnly": return prefs.bookmarksBar
         case "passwords.fill.prove": return prefs.fillsPasswords
-            if #available(macOS 15.4, *) { return prefs.applePasswords }
-            return false
         case "toolbar.left", "tabs.compact": return !prefs.sidebar
         case "address.paneToolbars": return prefs.toolbar && prefs.splitView
         case "address.panelBeside": return prefs.toolbar

@@ -17,7 +17,6 @@ final class LikeArcTests: XCTestCase {
 
     /// Nothing like Arc, with choices of its own that Undo must give back.
     private func unlike(_ prefs: Preferences) {
-        prefs.sidePosition = .right
         prefs.sideIcons = false
         prefs.sidebar = false
         prefs.usesSpaces = false
@@ -47,7 +46,6 @@ final class LikeArcTests: XCTestCase {
     private func assertUnlike(_ prefs: Preferences, _ line: UInt = #line) {
         XCTAssertFalse(prefs.looksLikeArc, line: line)
         XCTAssertEqual(prefs.tabsLayout, .top, line: line)
-        XCTAssertEqual(prefs.sidePosition, .right, "the side kept under the top layout", line: line)
         XCTAssertFalse(prefs.usesSpaces || prefs.listsPins || prefs.pinsGoHome || prefs.floatingNewTab, line: line)
         XCTAssertTrue(prefs.pinsPeek, line: line)
         XCTAssertEqual(prefs.tabLife, .never, line: line)

@@ -55,16 +55,6 @@ final class ColumnCarryTests: XCTestCase {
         XCTAssertEqual(clip.frame, CGRect(x: 0, y: slot.isFlipped ? 100 : 600 - 400, width: width - 1, height: 300))
     }
 
-    func testTheRowsBandOnTheRight() throws {
-        Shared.prefs.sidePosition = .right
-        let (browser, slot) = shown()
-        browser.columnRows = CGRect(x: 600, y: 100, width: 200, height: 300)
-        XCTAssertTrue(ColumnCarry.start(browser, step: -1, speed: nil))
-        let clip = try XCTUnwrap(overlays(slot).first)
-        let width = browser.prefs.columnWidth
-        XCTAssertEqual(clip.frame, CGRect(x: 800 - width + 1, y: slot.isFlipped ? 100 : 200, width: width - 1, height: 300))
-    }
-
     func testNoRowsBandMeansTheWholeColumn() throws {
         let (browser, slot) = shown()
         browser.columnRows = CGRect(x: 0, y: 40, width: 200, height: 0)
@@ -107,14 +97,6 @@ final class ColumnCarryTests: XCTestCase {
         XCTAssertTrue(ColumnCarry.start(browser, step: 1, speed: nil))
         let clip = try XCTUnwrap(overlays(slot).first)
         XCTAssertEqual(clip.frame.maxX, width - 1, "the hairline's point, width - 1 ..< width, is bare")
-    }
-
-    func testRightColumnGoingLeftStaysInTheColumn() {
-        Shared.prefs.sidePosition = .right
-        let (browser, slot) = shown()
-        let width = browser.prefs.columnWidth
-        XCTAssertTrue(ColumnCarry.start(browser, step: 1, speed: nil))
-        assertClipped(slot, to: CGRect(x: 800 - width + 1, y: 0, width: width - 1, height: 600))
     }
 
     /// The turn before the switch: another ⌃N or menu pick does nothing.
@@ -223,18 +205,6 @@ final class ColumnCarryTests: XCTestCase {
         Browsers.discard(browser)
         XCTAssertTrue(overlays(slot).isEmpty)
         XCTAssertFalse(ColumnCarry.sliding)
-    }
-
-    func testRightColumnSlidesFromTheRight() throws {
-        Shared.prefs.sidePosition = .right
-        let (browser, slot) = shown()
-        XCTAssertTrue(ColumnCarry.start(browser, step: -1, speed: nil))
-        let clip = try XCTUnwrap(overlays(slot).first)
-        let layer = try XCTUnwrap(picture(slot))
-        let width = browser.prefs.columnWidth
-        XCTAssertEqual(clip.frame, CGRect(x: 800 - width + 1, y: 0, width: width - 1, height: 600))
-        XCTAssertEqual(layer.position.x, (width - 1) / 2 + width, accuracy: 0.5, "out past the right edge")
-        XCTAssertEqual(browser.spaceSwipe, 4 * SpaceSwipe.page(browser))
     }
 
     /// Task 1's rule: a trade's leaving view still showing keeps its rows

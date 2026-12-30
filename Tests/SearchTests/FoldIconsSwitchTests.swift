@@ -85,10 +85,10 @@ final class FoldIconsSwitchTests: XCTestCase {
         let browser = window()
         browser.toggleFold()
         XCTAssertTrue(prefs.iconsTurnedByFold)
-        prefs.tabsLayout = .right
+        prefs.tabsLayout = .top
         XCTAssertFalse(prefs.iconsTurnedByFold, "chosen in Settings: nothing of ⌘S's left")
         prefs.foldsToIcons = false
-        XCTAssertEqual(prefs.tabsLayout, .right)
+        XCTAssertEqual(prefs.tabsLayout, .top)
     }
 
     func testTheTurnIsKeptAcrossALaunch() {

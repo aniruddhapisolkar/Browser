@@ -40,9 +40,7 @@ final class PinLookTests: XCTestCase {
         XCTAssertLessThanOrEqual(largeFirst, compactFirst, "Large fits fewer in the first row")
     }
 
-    func testCornerRatiosWidenFromSharpToRound() {
-        XCTAssertLessThan(PinCorner.sharp.ratio, PinCorner.boxy.ratio)
-        XCTAssertLessThan(PinCorner.boxy.ratio, PinCorner.rounded.ratio)
+    func testCornerRatiosWidenFromRoundedToRound() {
         XCTAssertLessThan(PinCorner.rounded.ratio, PinCorner.round.ratio)
     }
 

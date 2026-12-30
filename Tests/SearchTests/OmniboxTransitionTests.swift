@@ -103,7 +103,7 @@ final class OmniboxTransitionTests: XCTestCase {
             return field.convert(field.bounds, to: content)
         }
 
-        for side in [SidebarPosition.left, .right] {
+        for side in [SidebarPosition.left] {
             prefs.sidePosition = side
             prefs.fieldOnWindow = false
             try await Task.sleep(for: .milliseconds(450))

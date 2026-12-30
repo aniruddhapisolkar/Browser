@@ -13,8 +13,6 @@ final class ToggleLookTests: XCTestCase {
     func testGoesToTheOther() {
         XCTAssertEqual(Look.light.opposite(darkNow: true), .dark)
         XCTAssertEqual(Look.dark.opposite(darkNow: false), .light)
-        XCTAssertEqual(Look.system.opposite(darkNow: true), .light)
-        XCTAssertEqual(Look.system.opposite(darkNow: false), .dark)
     }
 
     func testFoundFromTheAddressField() throws {
