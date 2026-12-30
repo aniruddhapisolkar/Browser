@@ -12,7 +12,7 @@ from pathlib import Path
 import split_view as sv
 
 sv.use("profile-ext")
-bundle = "com.officecommun.search.profileprobe." + uuid.uuid4().hex
+bundle = "com.aniruddhapisolkar.browser.profileprobe." + uuid.uuid4().hex
 work = sv.ROOT / "build" / bundle
 fixture = work / "fixture"
 setting = "profiles.extensions"

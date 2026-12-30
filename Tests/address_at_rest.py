@@ -55,7 +55,7 @@ def typing(times=3):
     """Milliseconds from a key into the field to the run loop resting, per key."""
     out = []
     for _ in range(times):
-        r = sv.cmd({"do": "field", "text": "github.com/driceroland", "type": True})
+        r = sv.cmd({"do": "field", "text": "github.com/example", "type": True})
         out += [rested for _, rested in r["ms"]]
         sv.cmd({"do": "suggest", "action": "esc"})
         time.sleep(0.3)

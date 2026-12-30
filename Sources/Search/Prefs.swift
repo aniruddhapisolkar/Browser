@@ -425,7 +425,7 @@ final class Preferences: ObservableObject {
             if agents != oldValue { AgentTrust.shared.forgetAll() }
         }
     }
-    static let agentsMark = SwitchMark(service: "com.officecommun.search.agents")
+    static let agentsMark = SwitchMark(service: "com.aniruddhapisolkar.browser.agents")
     /// Found on at launch without the mark, and put back to off.
     private(set) var agentsRefused = false
     /// A script may set a tab's address (Scripting.swift, #2668): an
@@ -438,7 +438,7 @@ final class Preferences: ObservableObject {
             scriptsSetAddress ? Preferences.scriptsSetAddressMark.grant() : Preferences.scriptsSetAddressMark.revoke()
         }
     }
-    static let scriptsSetAddressMark = SwitchMark(service: "com.officecommun.search.scripting.setURL")
+    static let scriptsSetAddressMark = SwitchMark(service: "com.aniruddhapisolkar.browser.scripting.setURL")
     /// Light, dark, or the Mac's own.
     @Published var look: Look {
         didSet {

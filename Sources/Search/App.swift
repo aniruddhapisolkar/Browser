@@ -25,8 +25,6 @@ struct SearchApp: App {
     @ObservedObject private var profiles = Profiles.shared
     /// Only for History's tabs on your other devices (Sync with iCloud).
     @ObservedObject private var icloud = ICloudSync.shared
-    /// Only for Help › Search for iPhone…, for now (IPhoneAsk.swift).
-    @ObservedObject private var iphoneAsk = IPhoneAskWatch.shared
     /// Links from other apps, and the Dock icon.
     @NSApplicationDelegateAdaptor(Links.self) private var links
 
@@ -652,7 +650,7 @@ struct SearchApp: App {
                     .shortcut("app.passwords")
             }
             QuitAndHelp(browser: browser, pinless: browser.pinless,
-                        offersPinless: browser.prefs.tabsOutPinless || browser.pinless, iphoneAsk: iphoneAsk.open)
+                        offersPinless: browser.prefs.tabsOutPinless || browser.pinless)
         }
     }
 }
@@ -671,8 +669,6 @@ private struct QuitAndHelp: Commands {
     /// out open in a window without pins on, or in a window already without
     /// them: nobody who never turned it on sees it.
     let offersPinless: Bool
-    /// Whether Help offers Search for iPhone… (IPhoneAsk.swift).
-    let iphoneAsk: Bool
 
     var body: some Commands {
         CommandGroup(after: .windowArrangement) {
@@ -694,14 +690,7 @@ private struct QuitAndHelp: Commands {
             }
             .keyboardShortcut("q", modifiers: .command)
         }
-        CommandGroup(replacing: .help) {
-            Button("Send Feedback…") { Links.writeFeedback() }
-            Button("Search Website") { Links.openWebsite() }
-            // For now, until the iPhone beta opens (IPhoneAsk.swift).
-            if iphoneAsk {
-                Button(IPhoneAsk.menuTitle) { Browsers.frontBrowser.iphoneAsking = true }
-            }
-        }
+        CommandGroup(replacing: .help) { }
     }
 }
 
@@ -1397,8 +1386,6 @@ struct ContentView: View {
                         .ignoresSafeArea()
                 }
                 HomeGrid(browser: browser)
-                // The iPhone beta, a line under the field for now (IPhoneAsk.swift).
-                IPhoneAskNewTab(browser: browser)
                 // Higher up on an empty tab for whoever asked (Settings ›
                 // A new tab's field higher up); over a page it stays put.
                 Omnibox(browser: browser, over: !(browser.active?.isBlank ?? true),
@@ -1431,15 +1418,6 @@ struct ContentView: View {
                     _ = browser.open(url, foreground: true)
                 })
             } close: { browser.newsShowing = false }
-        }
-        // Help › Search for iPhone… (see IPhoneAsk.swift).
-        if browser.iphoneAsking {
-            sheet {
-                IPhoneAskCard(close: { browser.iphoneAsking = false }, open: { url in
-                    browser.iphoneAsking = false
-                    _ = browser.open(url, foreground: true)
-                })
-            } close: { browser.iphoneAsking = false }
         }
         if browser.reviewing {
             // No dimming for this one: the whole point is to keep looking at
@@ -1714,7 +1692,6 @@ struct ContentView: View {
             .onChange(of: browser.activeID) { _, _ in handBack() }
             .animation(Motion.settle, value: browser.welcoming)
             .animation(Motion.settle, value: browser.newsShowing)
-            .animation(Motion.settle, value: browser.iphoneAsking)
             .animation(Motion.settle, value: browser.reviewing)
             .animation(Motion.settle, value: browser.styling)
         .onAppear {

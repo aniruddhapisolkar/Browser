@@ -48,8 +48,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import split_view as sv  # noqa: E402
 
 sv.use("native-port-idle")
-BUNDLE = "com.officecommun.search.nativeportidle"
-HOST = "com.officecommun.search.probe.echo"
+BUNDLE = "com.aniruddhapisolkar.browser.nativeportidle"
+HOST = "com.aniruddhapisolkar.browser.probe.echo"
 IDLE = int(os.environ.get("IDLE", "170"))
 # Past the 30 idle seconds after which WebKit unloads a worker.
 AFTER = int(os.environ.get("AFTER", "75"))

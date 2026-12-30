@@ -596,7 +596,7 @@ final class AgentSession: ObservableObject, Identifiable {
 @MainActor
 final class AgentControl: ObservableObject {
     static let shared = AgentControl()
-    nonisolated static let log = Logger(subsystem: "com.officecommun.search", category: "Agent")
+    nonisolated static let log = Logger(subsystem: "com.aniruddhapisolkar.browser", category: "Agent")
 
     /// In a folder of its own beside the session file, 0700 and this
     /// user's: a test world's is its own.

@@ -12,7 +12,7 @@
 import CryptoKit
 import Foundation
 
-let context = Data("com.officecommun.search.appcast".utf8)  // = Updater.postQuantumContext
+let context = Data("com.aniruddhapisolkar.browser.appcast".utf8)  // = Updater.postQuantumContext
 
 func fail(_ message: String) -> Never {
     FileHandle.standardError.write(Data("mldsa: \(message)\n".utf8))

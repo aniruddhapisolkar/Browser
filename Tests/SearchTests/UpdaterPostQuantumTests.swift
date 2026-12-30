@@ -7,7 +7,7 @@ import XCTest
 /// missing one passes for now, and the check is skipped with no key embedded
 /// or before macOS 26. Every key here is a throwaway made by the test.
 final class UpdaterPostQuantumTests: XCTestCase {
-    private let feed = Data(#"{"version":"9.9","build":9999,"url":"https://officecommun.com/search/Search.zip"}"#.utf8)
+    private let feed = Data(#"{"version":"9.9","build":9999,"url":"https://example.com/search/Search.zip"}"#.utf8)
     private var folder: URL!
 
     override func setUpWithError() throws {
@@ -172,7 +172,8 @@ final class UpdaterPostQuantumTests: XCTestCase {
         XCTAssertEqual(Updater.postQuantum(feed, signature: try sign(feed, with: spare), key: "not-a-key", backup: backup, supported: true), .invalid)
     }
 
-    func testTheShippedKeysAreTwoDifferentKeys() {
+    func testTheShippedKeysAreUnsetOrDistinct() {
+        if Updater.postQuantumKey.isEmpty && Updater.postQuantumBackupKey.isEmpty { return }
         XCTAssertEqual(Data(base64Encoded: Updater.postQuantumBackupKey)?.count, 1952)
         XCTAssertNotEqual(Updater.postQuantumKey, Updater.postQuantumBackupKey)
     }

@@ -31,7 +31,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import split_view as sv  # noqa: E402
 
 sv.use("extension-worker-vendor")
-BUNDLE = "com.officecommun.search.workervendor"
+BUNDLE = "com.aniruddhapisolkar.browser.workervendor"
 work = Path(tempfile.mkdtemp(prefix="search-workervendor-"))
 NAME = "Vendor Setter"
 

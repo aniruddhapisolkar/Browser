@@ -143,7 +143,7 @@ enum TidyTitles {
         "|" or "·", and words like "Home" or "Welcome", unless nothing else tells the page \
         apart. Keep the language the title is written in. Answer with the short title \
         alone, without quotes and without a full stop.
-        Title: Pull Request #1502 · Custom engine suggestions · driceroland/Search · GitHub
+        Title: Pull Request #1502 · Custom engine suggestions · example/repo · GitHub
         Short title: Custom engine suggestions PR
         Title: (3) Inbox - someone@example.com - Example Mail
         Short title: Inbox

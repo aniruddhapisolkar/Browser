@@ -45,7 +45,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import split_view as sv  # noqa: E402
 
 sv.use("ext-redirect-completed")
-BUNDLE = "com.officecommun.search.extredirectcompleted"
+BUNDLE = "com.aniruddhapisolkar.browser.extredirectcompleted"
 work = Path(tempfile.mkdtemp(prefix="search-extredirectcompleted-"))
 NAMES = ("onenote.test",)  # known to the proxy alone
 SITE_PORT = [0]

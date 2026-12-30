@@ -25,7 +25,7 @@ import split_view as sv  # noqa: E402
 
 sv.use("extension-taken-back")
 if len(sys.argv) > 1: sv.APP = sys.argv[1]
-BUNDLE = "com.officecommun.search.takenback." + secrets.token_hex(3)
+BUNDLE = "com.aniruddhapisolkar.browser.takenback." + secrets.token_hex(3)
 work = Path(tempfile.mkdtemp(prefix="search-taken-back-"))
 SITE = f"http://127.0.0.1:{sv.srv.server_port}"
 

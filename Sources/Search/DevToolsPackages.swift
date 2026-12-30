@@ -24,7 +24,7 @@ import WebKit
 //     links), and only then moved into place in one rename, so a failure
 //     leaves nothing half-installed;
 //   - before every load: the executable's SHA-256 is the feed's, the bundle's
-//     signature holds up, all of it, for Office Commun's Developer ID team
+//     signature holds up, all of it, for the release Developer ID team
 //     and the package's own identifier, and it was built for this Search's
 //     API version. Search never asks for disable-library-validation: the
 //     system refuses a library another team signed anyway.
@@ -102,7 +102,7 @@ struct DevToolsOffer: Equatable, Identifiable {
 @MainActor
 final class DevToolsPackages: ObservableObject {
     static let shared = DevToolsPackages()
-    nonisolated static let identifierPrefix = "com.officecommun.search.devtools."
+    nonisolated static let identifierPrefix = "com.aniruddhapisolkar.browser.devtools."
     nonisolated static let webInspectorKey = "devtools.webInspector"
 
     enum State: Equatable {
@@ -734,7 +734,7 @@ final class DevToolsHostBridge: NSObject, SearchDevToolsExtensionHost {
     lazy var defaults: UserDefaults = UserDefaults(suiteName: Self.suite(id)) ?? DevToolsMemoryDefaults()
 
     nonisolated static func suite(_ id: String) -> String {
-        let base = Store.testing ? "com.officecommun.search.test.\(Store.world ?? "test")" : (Bundle.main.bundleIdentifier ?? "com.officecommun.search")
+        let base = Store.testing ? "com.aniruddhapisolkar.browser.test.\(Store.world ?? "test")" : (Bundle.main.bundleIdentifier ?? "com.aniruddhapisolkar.browser")
         return "\(base).devtools.\(id)"
     }
 

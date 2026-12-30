@@ -11,7 +11,7 @@ take part.
 
 ## Where
 
-- CloudKit container `iCloud.com.officecommun.search`, the **private**
+- CloudKit container `iCloud.com.aniruddhapisolkar.browser`, the **private**
   database: the person's own iCloud. Nothing goes through a server of ours
   and nobody but the person can read it.
 - One custom zone: `Search` (owner: current user).
@@ -292,7 +292,7 @@ their cached parts as the starting point on upgrade.
 
 ```json
 [{"id":"…","title":"Reading","children":[{"id":"…","title":"Example","url":"https://example.com/"}]},
- {"id":"…","title":"Office Commun","url":"https://officecommun.com/"}]
+ {"id":"…","title":"Example","url":"https://example.com/"}]
 ```
 
 `spaces`:

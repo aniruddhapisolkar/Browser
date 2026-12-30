@@ -41,7 +41,7 @@ import Security
 @MainActor
 final class AppleKeeper {
     nonisolated static let flag = "--apple-passwords-keeper"
-    nonisolated static let log = Logger(subsystem: "com.officecommun.search", category: "ApplePasswords")
+    nonisolated static let log = Logger(subsystem: "com.aniruddhapisolkar.browser", category: "ApplePasswords")
     nonisolated static var folder: URL { Store.file("AppleKeeper") }
     nonisolated static var socket: URL { folder.appendingPathComponent("keeper.sock") }
 
@@ -531,7 +531,7 @@ protocol PairingStore: AnyObject {
 /// only apps signed as Search with its profile can read it.
 final class KeychainPairings: PairingStore {
     static let shared = KeychainPairings()
-    private let service = "com.officecommun.search.apple-passwords-pairing"
+    private let service = "com.aniruddhapisolkar.browser.apple-passwords-pairing"
 
     private var query: [String: Any] {
         [kSecClass as String: kSecClassGenericPassword,

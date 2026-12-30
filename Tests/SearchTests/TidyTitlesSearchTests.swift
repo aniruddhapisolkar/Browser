@@ -21,7 +21,7 @@ final class TidyTitlesSearchTests: XCTestCase {
         super.tearDown()
     }
 
-    private let raw = "Screen sharing pill: add a ✕ to hide it by harshith-ashok · Pull Request #1592 · driceroland/Search"
+    private let raw = "Screen sharing pill: add a ✕ to hide it by harshith-ashok · Pull Request #1592 · example/repo"
     private let pageURL = URL(string: "https://github.example/pull")!
 
     private func makeBrowser() -> (Browser, Tab) {

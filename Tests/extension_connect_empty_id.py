@@ -36,7 +36,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import split_view as sv  # noqa: E402
 
 sv.use("extension-connect-empty-id")
-BUNDLE = "com.officecommun.search.connectemptyid"
+BUNDLE = "com.aniruddhapisolkar.browser.connectemptyid"
 work = Path(tempfile.mkdtemp(prefix="search-connect-empty-id-"))
 
 FILES = {

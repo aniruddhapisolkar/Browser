@@ -86,7 +86,7 @@ int main(int argc, char **argv) { @autoreleasepool {
 }}
 """
 
-PLAINWEB_PLIST = """<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict><key>CFBundleExecutable</key><string>plainweb</string><key>CFBundleIdentifier</key><string>com.officecommun.plainweb.probe</string><key>CFBundlePackageType</key><string>APPL</string><key>LSUIElement</key><true/><key>LSBackgroundOnly</key><true/></dict></plist>
+PLAINWEB_PLIST = """<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict><key>CFBundleExecutable</key><string>plainweb</string><key>CFBundleIdentifier</key><string>com.example.plainweb.probe</string><key>CFBundlePackageType</key><string>APPL</string><key>LSUIElement</key><true/><key>LSBackgroundOnly</key><true/></dict></plist>
 """
 
 HIDE_M = r"""

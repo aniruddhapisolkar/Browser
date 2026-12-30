@@ -2,8 +2,7 @@ import SwiftUI
 
 /// The first time. Four short pages over the window, in the app's own
 /// language: what this is, what to bring over, how to hold it, and whether
-/// links from other apps should come here — and a fifth, until an email has
-/// been given once, offering the iPhone beta and news by email (OptIn.swift).
+/// links from other apps should come here.
 /// Nothing is asked twice, and every page can be skipped.
 ///
 /// The first page also holds Sync with iCloud and Handoff, on for a new
@@ -38,13 +37,8 @@ struct WelcomePanel: View {
 
     private var importsPasswords: Bool { (source ?? ImportSource.installed().first)?.importsPasswords ?? false }
 
-    /// Read once: the email page stays to the end once it is there, for
-    /// its thanks.
-    @State private var offersEmail = OptIn.offered()
-    /// For pictures: the page to open at, and the email page's state.
+    /// For pictures: the page to open at.
     var startPage = 0
-    var optInStart: OptInForm.Phase = .idle
-    var optInEmail = ""
     @State private var began = false
 
     /// Set Up Like Arc from the welcome: what it turned on, for its line
@@ -52,7 +46,7 @@ struct WelcomePanel: View {
     @State private var arcSaid: String?
     @ObservedObject private var likeArc = LikeArc.shared
 
-    private var pages: Int { offersEmail ? 5 : 4 }
+    private let pages = 4
 
     /// What each kind brought, as it comes back: the line under its name
     /// and a tick, or what went wrong.
@@ -105,8 +99,7 @@ struct WelcomePanel: View {
             case 0: welcome
             case 1: bring
             case 2: hold
-            case 3: links
-            default: early
+            default: links
             }
         }
         .frame(maxWidth: 520)
@@ -464,15 +457,6 @@ struct WelcomePanel: View {
             tips.append(Tip(keys: "⌘,", what: "AI summaries and questions about a page — off until you turn it on in Settings › AI."))
         }
         return tips
-    }
-
-    /// Light, and skippable like every page: Start browsing goes on
-    /// without it (OptIn.swift).
-    private var early: some View {
-        OptInWelcomePage(start: optInStart, startEmail: optInEmail) { url in
-            finish()
-            _ = browser.open(url, foreground: true)
-        }
     }
 
     // MARK: - the bottom edge

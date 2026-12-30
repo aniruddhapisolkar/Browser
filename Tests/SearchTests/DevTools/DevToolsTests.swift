@@ -133,7 +133,7 @@ final class DevToolsTests: XCTestCase {
                               "laid out")
         }
 
-        // Release checks: an ad-hoc signature isn't Office Commun's
+        // Release checks: an ad-hoc signature doesn't match the release team's
         // Developer ID, for any team.
         let unpacked = scratch.appendingPathComponent("unpacked")
         try DevToolsPackages.unzip(zip, into: unpacked)

@@ -34,7 +34,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import split_view as sv  # noqa: E402
 
 sv.use("sec-hls-media")
-BUNDLE = "com.officecommun.search.hlsmedia"
+BUNDLE = "com.aniruddhapisolkar.browser.hlsmedia"
 work = Path(tempfile.mkdtemp(prefix="search-hls-media-"))
 PORT = sv.srv.server_port
 BASE = f"http://127.0.0.1:{PORT}"

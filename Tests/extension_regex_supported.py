@@ -31,7 +31,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import split_view as sv  # noqa: E402
 
 sv.use("sec-regex-supported")
-BUNDLE = "com.officecommun.search.regexsupported"
+BUNDLE = "com.aniruddhapisolkar.browser.regexsupported"
 work = Path(tempfile.mkdtemp(prefix="search-regex-supported-"))
 PORT = sv.srv.server_port
 BASE = f"http://127.0.0.1:{PORT}"

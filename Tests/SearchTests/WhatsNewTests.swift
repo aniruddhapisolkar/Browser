@@ -13,47 +13,6 @@ final class WhatsNewTests: XCTestCase {
         super.setUp()
     }
 
-    /// Top-level lines under each section's Added, Changed and Fixed.
-    private func changelog() throws -> [String: (changes: Int, fixes: Int)] {
-        let url = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("CHANGELOG.md")
-        let text = try String(contentsOf: url, encoding: .utf8)
-        var counts: [String: (changes: Int, fixes: Int)] = [:]
-        var version: String?, heading = ""
-        for line in text.split(separator: "\n", omittingEmptySubsequences: false) {
-            if line.hasPrefix("## ") {
-                version = line.dropFirst(3).split(separator: " ").first.map(String.init)
-                heading = ""
-            } else if line.hasPrefix("### ") {
-                heading = String(line.dropFirst(4)).trimmingCharacters(in: .whitespaces)
-            } else if line.hasPrefix("- "), let version {
-                var count = counts[version] ?? (0, 0)
-                if heading == "Added" || heading == "Changed" { count.changes += 1 }
-                if heading == "Fixed" { count.fixes += 1 }
-                counts[version] = count
-            }
-        }
-        return counts
-    }
-
-    func testCountsMatchTheChangelog() throws {
-        let sections = try changelog()
-        XCTAssertEqual(sections["1.0.22"]?.changes, 26)
-        XCTAssertEqual(sections["1.0.22"]?.fixes, 63)
-        for release in WhatsNew.releases {
-            guard let section = sections[release.version] else {
-                XCTAssertNil(release.changes, "\(release.version) has counts but no CHANGELOG section")
-                continue
-            }
-            // A version from 1.0.22 on that has shipped has its counts.
-            if !WhatsNew.older(release.version, than: "1.0.22") {
-                XCTAssertEqual(release.changes, section.changes, release.version)
-                XCTAssertEqual(release.fixes, section.fixes, release.version)
-            }
-        }
-    }
-
     func testSettingsAreRealRowsOnce() {
         for release in WhatsNew.releases {
             XCTAssertEqual(Set(release.settings).count, release.settings.count, release.version)
@@ -85,30 +44,6 @@ final class WhatsNewTests: XCTestCase {
         for item in release.highlights {
             XCTAssertNotNil(NSImage(systemSymbolName: item.symbol, accessibilityDescription: nil), item.symbol)
         }
-    }
-
-    /// The email form is in the card at once, behind no link: the block the
-    /// card draws is the one with the form, and offered whenever no email
-    /// has been given (the source file holds it; a picture shows it).
-    func testCardShowsTheEmailForm() throws {
-        _ = NSApplication.shared
-        let host = NSHostingView(rootView: WhatsNewCard(release: WhatsNew.releases[0], close: {}, settings: {}, optInForced: true))
-        host.frame = NSRect(origin: .zero, size: host.fittingSize)
-        host.layoutSubtreeIfNeeded()
-        func texts(_ view: NSView) -> [String] {
-            var out: [String] = []
-            if let label = view.accessibilityLabel() { out.append(label) }
-            for sub in view.subviews { out += texts(sub) }
-            return out
-        }
-        // Tall enough for the title, two lines and the whole email block.
-        XCTAssertGreaterThan(host.fittingSize.height, 330)
-        XCTAssertEqual(host.fittingSize.width, 420, accuracy: 1)
-        let source = try String(contentsOf: URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("Sources/Search/WhatsNew.swift"), encoding: .utf8)
-        XCTAssertTrue(source.contains("OptInBlock(source: .whatsNew"))
-        XCTAssertFalse(source.contains("Join\") { joining"), "no link in front of the form")
     }
 
     /// The note after an update can be switched off, on the card or in

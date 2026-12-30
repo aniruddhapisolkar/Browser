@@ -29,7 +29,7 @@ import split_view as sv  # noqa: E402
 
 sv.use("ext-cryptokey")
 work = Path(tempfile.mkdtemp(prefix="search-cryptokey-"))
-BUNDLE = "com.officecommun.search.cryptokey." + secrets.token_hex(5)
+BUNDLE = "com.aniruddhapisolkar.browser.cryptokey." + secrets.token_hex(5)
 NAME = "KeyStore"
 NORDPASS = "eiaeiblijfjekdanodkjadfinkhbfgcd"
 

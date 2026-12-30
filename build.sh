@@ -21,8 +21,7 @@
 # app bundle is just a folder with a plist and the binary in the right place.
 #
 # The three files keep the same names from release to release, so the site
-# links to them once and the updater reads one address forever. ./publish.sh
-# copies them into the site.
+# links to them once and the updater reads one address forever.
 #
 # Two builds from 1.0.5, each for one kind of Mac: Apple Silicon, in build/,
 # and Intel, in build/intel/, served from the site's search/intel/ folder
@@ -40,12 +39,11 @@
 #   - a notarytool profile: xcrun notarytool store-credentials "search"
 #     (SEARCH_NOTARY_PROFILE names it; default "search")
 #   - SEARCH_DOWNLOAD_URL, the https folder the three files are served from,
-#     for the appcast. Default https://officecommun.com/search, which is
-#     where Updater.feed in Updater.swift looks.
+#     for the appcast.
 #
-# NOTES.md, next to this script, is what's new: newest release first, one
-# paragraph each. The first paragraph goes into the appcast, and from there
-# under the version line in Settings.
+# NOTES.md, next to this script, is optional release notes: the first
+# paragraph goes into the appcast, and from there under the version line in
+# Settings.
 set -euo pipefail
 
 cd "$(dirname "$0")"
@@ -122,7 +120,7 @@ build_devtools() {
   ID="$(plutil -extract id raw -o - "$META")"
   PVERSION="$(plutil -extract version raw -o - "$META")"
   API="$(plutil -extract api raw -o - "$META")"
-  IDENT="com.officecommun.search.devtools.$ID"
+  IDENT="com.aniruddhapisolkar.browser.devtools.$ID"
   swift build "${SWIFTFLAGS[@]}" --product "$PRODUCT"
   LIB="$(swift build "${SWIFTFLAGS[@]}" --show-bin-path)/lib$PRODUCT.dylib"
   [ "$(lipo -archs "$LIB")" = "$ARCH" ] || { echo "$LIB is not a $ARCH library" >&2; exit 1; }
@@ -269,7 +267,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleName</key><string>$NAME</string>
   <key>CFBundleDisplayName</key><string>$NAME</string>
   <key>CFBundleExecutable</key><string>$NAME</string>
-  <key>CFBundleIdentifier</key><string>com.officecommun.search</string>
+  <key>CFBundleIdentifier</key><string>com.aniruddhapisolkar.browser</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>$VERSION</string>
   <key>CFBundleVersion</key><string>$BUILD</string>
@@ -277,7 +275,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   $ICONNAME
   <key>LSMinimumSystemVersion</key><string>$MINIMUM</string>
   <key>LSApplicationCategoryType</key><string>public.app-category.productivity</string>
-  <key>NSHumanReadableCopyright</key><string>© Office Commun · Search</string>
+  <key>NSHumanReadableCopyright</key><string></string>
   <key>NSHighResolutionCapable</key><true/>
   <!-- Delivered codes belong in marked one-time-code fields, never in
        arbitrary text fields such as Search's address bar. -->
@@ -430,7 +428,7 @@ if [ -f "Search.provisionprofile" ]; then
   # Sync with iCloud (ICloudSync.swift) needs the iCloud entitlements, and
   # those only open with a profile that carries the container: signed with
   # them and a profile from before, the app would not start. So they go in
-  # only when the profile names iCloud.com.officecommun.search; otherwise
+  # only when the profile names iCloud.com.aniruddhapisolkar.browser; otherwise
   # the build is as before and Settings says it needs a new one. Of the
   # two keys a profile may or may not carry (the container's environment,
   # the pushes), only what it does carry is kept.
@@ -438,14 +436,14 @@ if [ -f "Search.provisionprofile" ]; then
   security cms -D -i "Search.provisionprofile" > "$PROFILE_PLIST" 2>/dev/null || true
   profile_has() { /usr/libexec/PlistBuddy -c "Print :Entitlements:$1" "$PROFILE_PLIST" >/dev/null 2>&1; }
   if /usr/libexec/PlistBuddy -c "Print :Entitlements:com.apple.developer.icloud-container-identifiers" "$PROFILE_PLIST" 2>/dev/null \
-      | grep -q "iCloud.com.officecommun.search"; then
+      | grep -q "iCloud.com.aniruddhapisolkar.browser"; then
     ENTITLEMENTS="build/Search.icloud.entitlements"
     mkdir -p build
     cp "Search.icloud.entitlements" "$ENTITLEMENTS"
     for key in com.apple.developer.icloud-container-environment com.apple.developer.aps-environment; do
       profile_has "$key" || /usr/libexec/PlistBuddy -c "Delete :$key" "$ENTITLEMENTS" >/dev/null
     done
-    echo "iCloud: the profile carries iCloud.com.officecommun.search, Sync with iCloud is in"
+    echo "iCloud: the profile carries iCloud.com.aniruddhapisolkar.browser, Sync with iCloud is in"
   else
     echo "iCloud: the profile has no iCloud container, built without Sync with iCloud (Settings says it needs a new build)"
   fi
@@ -513,7 +511,7 @@ echo "packed: $ZIP"
 # characters JSON minds escaped, is the line under the version in Settings.
 # Written last — after notarisation has stapled its ticket to the DMG, which
 # changes it — so the DMG's hash is the one people download.
-BASE="${SEARCH_DOWNLOAD_URL:-https://officecommun.com/search}"
+BASE="${SEARCH_DOWNLOAD_URL:-}"
 BASE="${BASE%/}$SUBFOLDER"
 NOTES=""
 if [ -f NOTES.md ]; then
@@ -532,8 +530,8 @@ write_engine() {
   [ "$ARCH" = "arm64" ] && [ -n "${SEARCH_AI_ENGINE_VERSION:-}" ] || return 0
   [[ "$SEARCH_AI_ENGINE_VERSION" =~ ^[0-9]+$ ]] || { echo "SEARCH_AI_ENGINE_VERSION is a whole number" >&2; exit 1; }
   [ -f "$ENGINE" ] || { echo "$ENGINE is missing — ./engine.sh arm64 makes it" >&2; exit 1; }
-  codesign --verify --strict -R='anchor apple generic and identifier "com.officecommun.search.ai-engine" and certificate leaf[subject.OU] = "7BYKA895MC"' "$ENGINE" \
-    || { echo "$ENGINE isn't signed with the Developer ID as com.officecommun.search.ai-engine" >&2; exit 1; }
+  codesign --verify --strict -R="anchor apple generic and identifier \"com.aniruddhapisolkar.browser.ai-engine\" and certificate leaf[subject.OU] = \"${SEARCH_TEAM_ID:-}\"" "$ENGINE" \
+    || { echo "$ENGINE isn't signed with the Developer ID as com.aniruddhapisolkar.browser.ai-engine" >&2; exit 1; }
   local FILE="search-ai-engine-arm64-$SEARCH_AI_ENGINE_VERSION"
   mkdir -p "$OUT/ai"
   cp "$ENGINE" "$OUT/ai/$FILE"
@@ -578,7 +576,7 @@ sign_postquantum() {
     PUBLIC="$(sed -n 's/.*static let postQuantumBackupKey = "\([A-Za-z0-9+/=]*\)".*/\1/p' Sources/Search/Updater.swift)"
   fi
   # SEARCH_MLDSA_UNSIGNED=1: no ML-DSA signature at all, for the one release
-  # that carries new keys after the old one was lost (see publish.sh).
+  # that carries new keys after the old one was lost.
   if [ "${SEARCH_MLDSA_UNSIGNED:-}" = 1 ]; then
     if [ -n "${SEARCH_MLDSA_KEY_FILE:-}" ] || [ -n "${SEARCH_MLDSA_KEYCHAIN:-}" ] || [ -n "${SEARCH_MLDSA_WITH_BACKUP:-}" ]; then
       echo "SEARCH_MLDSA_UNSIGNED=1 and a key to sign with: pick one" >&2; exit 1
@@ -629,7 +627,7 @@ JSON
     local SIGNED
     SIGNED="$(mktemp -d)"
     cp "$OUT/appcast.json" "$SIGNED/appcast.json"
-    codesign --force --timestamp --sign "$IDENTITY" --identifier com.officecommun.search.appcast "$SIGNED/appcast.json"
+    codesign --force --timestamp --sign "$IDENTITY" --identifier com.aniruddhapisolkar.browser.appcast "$SIGNED/appcast.json"
     sign_postquantum "$SIGNED"
     ditto -c -k --sequesterRsrc "$SIGNED" "$OUT/appcast.json.zip"
     rm -rf "$SIGNED"
@@ -648,4 +646,4 @@ for FILE in "$DMG" "$ZIP" "$OUT"/devtools/*.zip; do
 done
 xcrun stapler staple "$DMG"
 write_appcast
-echo "shipped: $DMG, $ZIP, $OUT/appcast.json and its signed ZIP — ./publish.sh <folder> puts them on the site"
+echo "shipped: $DMG, $ZIP, $OUT/appcast.json and its signed ZIP"

@@ -61,28 +61,16 @@ struct AboutView: View {
                 .foregroundStyle(Palette.muted)
                 .textSelection(.enabled)
                 .padding(.top, 3)
-            // The site, as a link: a web search for "Search" no longer
-            // finds it first.
-            Button { Links.openWebsite() } label: {
-                Text(verbatim: Links.website.host() ?? "searchbrowser.app")
-                    .font(.system(size: 11))
-                    .underline()
-                    .foregroundStyle(Palette.muted)
-            }
-            .buttonStyle(.plain)
-            .help("Open searchbrowser.app in a tab")
-            .padding(.top, 3)
             if WhatsNew.current != nil {
                 Pill("What's New", action: whatsNew)
                     .padding(.top, 12)
             }
-            // For now: the iPhone beta's waitlist (IPhoneAsk.swift).
-            IPhoneAskLine(spot: .about, centred: true)
-                .padding(.top, 16)
-            Text(verbatim: AboutView.copyright)
-                .font(.system(size: 10.5))
-                .foregroundStyle(Palette.faint)
-                .padding(.top, 16)
+            if !AboutView.copyright.isEmpty {
+                Text(verbatim: AboutView.copyright)
+                    .font(.system(size: 10.5))
+                    .foregroundStyle(Palette.faint)
+                    .padding(.top, 16)
+            }
         }
         .padding(.top, 34)
         .padding(.bottom, 20)
@@ -98,6 +86,6 @@ struct AboutView: View {
     }
 
     static var copyright: String {
-        Bundle.main.infoDictionary?["NSHumanReadableCopyright"] as? String ?? "© Office Commun · Search"
+        Bundle.main.infoDictionary?["NSHumanReadableCopyright"] as? String ?? ""
     }
 }

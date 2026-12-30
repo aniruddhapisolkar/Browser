@@ -33,7 +33,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import split_view as sv  # noqa: E402
 
 sv.use("extension-offscreen-html")
-BUNDLE = "com.officecommun.search.offscreenhtml"
+BUNDLE = "com.aniruddhapisolkar.browser.offscreenhtml"
 BOARD = f"search-probe-{uuid.uuid4().hex}"
 MARKUP = "<x-paper-html data-v=\"1\"><section onclick=\"go()\" style='color:red'>caf\u00e9</section><!-- kept --></x-paper-html>"
 work = Path(tempfile.mkdtemp(prefix="search-offscreen-html-"))

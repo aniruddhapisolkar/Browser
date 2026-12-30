@@ -33,7 +33,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import split_view as sv  # noqa: E402
 
 sv.use("extension-framed-ports")
-BUNDLE = "com.officecommun.search.framedports"
+BUNDLE = "com.aniruddhapisolkar.browser.framedports"
 work = Path(tempfile.mkdtemp(prefix="search-framedports-"))
 
 FILES = {

@@ -43,8 +43,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import split_view as sv  # noqa: E402
 
 sv.use("native-host-reap")
-BUNDLE = "com.officecommun.search.nativehostreap"
-PREFIX = "com.officecommun.search.probe.reap"
+BUNDLE = "com.aniruddhapisolkar.browser.nativehostreap"
+PREFIX = "com.aniruddhapisolkar.browser.probe.reap"
 # How long WebKit leaves a worker that hasn't posted on a port (#1122: ~150 s).
 IDLE = int(os.environ.get("IDLE", "170"))
 work = Path(tempfile.mkdtemp(prefix="search-nativehostreap-"))

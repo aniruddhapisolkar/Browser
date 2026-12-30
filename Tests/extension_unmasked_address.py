@@ -39,7 +39,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import split_view as sv  # noqa: E402
 
 sv.use("ext-unmasked")
-BUNDLE = "com.officecommun.search.extunmasked"
+BUNDLE = "com.aniruddhapisolkar.browser.extunmasked"
 LSREGISTER = "/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
 work = Path(tempfile.mkdtemp(prefix="search-extunmasked-"))
 

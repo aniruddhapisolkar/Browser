@@ -705,48 +705,6 @@ final class Links: NSObject, NSApplicationDelegate {
         }
     }
 
-    /// ⌘⇧F, the Help menu, and the About page all come here: a draft, in
-    /// Mail, that already knows what build this is. The person still reads
-    /// it and presses send themselves — nothing here sends anything.
-    static func writeFeedback() {
-        var text = URLComponents()
-        text.scheme = "mailto"
-        text.path = "hello@searchbrowser.app"
-        text.queryItems = [
-            URLQueryItem(name: "subject", value: "Search feedback — \(Updater.version) (\(Updater.build))"),
-            URLQueryItem(name: "body", value: "\n\n—\nSearch \(Updater.version), build \(Updater.build), macOS \(ProcessInfo.processInfo.operatingSystemVersionString)"),
-        ]
-        guard let url = text.url else { return }
-        // With a webmail chosen, its compose page, in a tab of the window in
-        // front: no round trip through macOS, which may not send email
-        // links here at all.
-        let compose = MainActor.assumeIsolated { Mail.compose(for: url) }
-        if let compose {
-            MainActor.assumeIsolated {
-                if Store.testing { Mail.seen.append("feedback: " + compose.absoluteString) }
-                land(compose)
-                comeForward()
-            }
-            return
-        }
-        // A test run opens no other app (Tests/webmail.py).
-        if Store.testing { MainActor.assumeIsolated { Mail.seen.append("feedback: system") }; return }
-        NSWorkspace.shared.open(url)
-    }
-
-    /// Search's own site, for Help › Search Website and the About window:
-    /// with more people searching for "Search", a web search no longer
-    /// brings it up first.
-    static let website = URL(string: "https://searchbrowser.app")!
-
-    /// The site in a tab of the window in front, as a link from another app.
-    @MainActor
-    static func openWebsite() {
-        AboutWindow.close()
-        land(website)
-        if !Store.testing { comeForward() }
-    }
-
     // MARK: - being the browser
 
     private static let probe = URL(string: "https://example.com")!

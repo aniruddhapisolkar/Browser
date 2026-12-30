@@ -100,12 +100,6 @@ try:
     t.ok("and it is the compose page", mail()["seen"][-1].startswith("page: "), mail()["seen"])
     t.ok("no blank tab left", all(x["url"] for x in now), [(x["url"][:40], x["shy"]) for x in now])
 
-    # Send Feedback: compose directly, the version in its subject.
-    mail(action="feedback"); time.sleep(1)
-    seen = mail()["seen"]
-    q = parse_qs(urlsplit(seen[-1].split(": ", 1)[1]).query) if seen[-1].startswith("feedback: ") else {}
-    t.ok("Send Feedback opens Gmail's compose page", q.get("to") == ["hello@searchbrowser.app"]
-         and q.get("su", [""])[0].startswith("Search feedback"), seen[-1])
     sv.quit()
 
     # With private tabs in a window of their own: compose from a page there

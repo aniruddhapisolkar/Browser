@@ -31,7 +31,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import split_view as sv  # noqa: E402
 
 sv.use("extension-command-keys")
-BUNDLE = "com.officecommun.search.commandkeys"
+BUNDLE = "com.aniruddhapisolkar.browser.commandkeys"
 work = Path(tempfile.mkdtemp(prefix="search-commandkeys-"))
 NAME = "Keys"
 

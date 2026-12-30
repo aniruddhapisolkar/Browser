@@ -4,8 +4,7 @@ import XCTest
 /// A row's switch is drawn by its page's function in Settings.swift
 /// (`pageControl`: `tabsControl` for Tabs, `spacesControl` for Spaces, ...).
 /// A case put in another page's function is never reached, and the row
-/// shows no switch (#2727). Read from the source, as OptInTests reads
-/// WhatsNew.swift: no Settings window is made.
+/// shows no switch (#2727). Read from the source: no Settings window is made.
 @MainActor
 final class SettingsControlPageTests: XCTestCase {
     override class func setUp() {

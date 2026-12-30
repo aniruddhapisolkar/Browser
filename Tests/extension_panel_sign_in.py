@@ -371,7 +371,7 @@ def main(provider=None, check_flow=None):
         folder = Path(tmp, "extension")
         write_fixture(folder, site, website)
         app = Path(tmp, "Search.app")
-        bundle = "com.officecommun.search." + name
+        bundle = "com.aniruddhapisolkar.browser." + name
         shutil.copytree(args.app, app, symlinks=True)
         subprocess.run(["/usr/libexec/PlistBuddy", "-c", f"Set :CFBundleIdentifier {bundle}", str(app / "Contents/Info.plist")], check=True)
         (app / "Contents/embedded.provisionprofile").unlink(missing_ok=True)

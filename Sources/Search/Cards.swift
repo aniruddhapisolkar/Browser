@@ -342,8 +342,8 @@ final class MemoryShelf: CardShelf {
 /// presence) before it gives its data, so nothing in Search reads a number
 /// without Touch ID or the Mac's password, even by mistake.
 final class KeychainShelf: CardShelf {
-    private let cardService = "com.officecommun.search.cards"
-    private let addressService = "com.officecommun.search.addresses"
+    private let cardService = "com.aniruddhapisolkar.browser.cards"
+    private let addressService = "com.aniruddhapisolkar.browser.addresses"
 
     /// A copy built without Search's profile has no access group, and
     /// nowhere to keep a card.

@@ -26,7 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import split_view as sv  # noqa: E402
 
 sv.use("extension-peek-active")
-BUNDLE = "com.officecommun.search.peekactive"
+BUNDLE = "com.aniruddhapisolkar.browser.peekactive"
 work = Path(tempfile.mkdtemp(prefix="search-peek-active-"))
 
 FILES = {

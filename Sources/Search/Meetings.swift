@@ -282,7 +282,7 @@ final class MeetingClock: ObservableObject {
 /// while access is missing; a fresh one once it is back.
 private final class MeetingReader: MeetingSource, @unchecked Sendable {
     // Unchecked: `store` is only ever touched on `queue`.
-    private let queue = DispatchQueue(label: "com.officecommun.search.meetings", qos: .utility)
+    private let queue = DispatchQueue(label: "com.aniruddhapisolkar.browser.meetings", qos: .utility)
     private var store: EKEventStore?
 
     var holdsStore: Bool { queue.sync { store != nil } }

@@ -252,7 +252,7 @@ final class Extensions: NSObject, ObservableObject {
     }
 
     private static func suite(_ profile: UUID) -> String {
-        "com.officecommun.search.extensions." + (Store.world ?? "main") + "." + profile.uuidString
+        "com.aniruddhapisolkar.browser.extensions." + (Store.world ?? "main") + "." + profile.uuidString
     }
 
     private var list: URL { Self.root(profile).appendingPathComponent("installed.json") }

@@ -30,8 +30,8 @@ final class RelaunchTests: XCTestCase {
 
     func testArgumentsPassEverythingAsArgumentsNotScript() {
         let open = ["/usr/bin/open", "/Apps/Se$(arch)arch \"x\".app"]
-        let arguments = Relaunch.arguments(pid: 4242, bundleIdentifier: "com.officecommun.search", open: open)
-        XCTAssertEqual(arguments, ["-c", Relaunch.script, "sh", "4242", "com.officecommun.search"] + open)
+        let arguments = Relaunch.arguments(pid: 4242, bundleIdentifier: "com.aniruddhapisolkar.browser", open: open)
+        XCTAssertEqual(arguments, ["-c", Relaunch.script, "sh", "4242", "com.aniruddhapisolkar.browser"] + open)
         // Nothing from the bundle's path ever lands in the script itself.
         XCTAssertFalse(Relaunch.script.contains("Apps"))
         XCTAssertEqual(Relaunch.arguments(pid: 1, bundleIdentifier: nil, open: ["/usr/bin/true"])[4], "")
@@ -62,7 +62,7 @@ final class RelaunchTests: XCTestCase {
     /// An app LaunchServices never lists again is opened five times at
     /// most, then the shell gives up.
     func testGivesUpAfterFiveTries() throws {
-        let (status, calls) = try run(pid: try gonePid(), id: "com.officecommun.search.never-\(UUID().uuidString)", failures: 0)
+        let (status, calls) = try run(pid: try gonePid(), id: "com.aniruddhapisolkar.browser.never-\(UUID().uuidString)", failures: 0)
         XCTAssertEqual(status, 1)
         XCTAssertEqual(calls.count, 5)
     }

@@ -639,9 +639,6 @@ enum WhatsNew {
             return false
         }
         guard store.string(forKey: seenKey) != current.version else { return false }
-        // A card seen since the iPhone block came onto it (1.0.18) already
-        // offered it, or the welcome did: not offered again (OptIn.shownKey).
-        if let before = store.string(forKey: seenKey), !older(before, than: OptIn.shownSince) { OptIn.markShown(store) }
         store.set(current.version, forKey: seenKey)
         store.set(current.version, forKey: dotKey)
         return prefs.updateNote
@@ -1493,13 +1490,8 @@ struct WhatsNewCard: View {
     let close: () -> Void
     /// Settings › What's New.
     let settings: () -> Void
-    /// A link from the card (the privacy page), opened in a tab.
+    /// A link from the card, opened in a tab.
     var open: (URL) -> Void = { NSWorkspace.shared.open($0) }
-    /// For pictures: the email block's state, and whether it is offered
-    /// whatever this Mac remembers.
-    var optInStart: OptInForm.Phase = .idle
-    var optInEmail = ""
-    var optInForced: Bool? = nil
     /// Where "Don't show this after updates" is kept.
     @ObservedObject var prefs: Preferences = Shared.prefs
 
@@ -1507,15 +1499,6 @@ struct WhatsNewCard: View {
     static let title = "Search is up to date"
     static let stopLabel = "Don't show this after updates"
     static let lines = ["A few small improvements and fixes.", "New: addresses like umbrel.local now open."]
-
-    /// The email block (OptIn.swift), read once as the card opens: offered
-    /// on one card only (OptIn.cardOffers), and kept after an email is
-    /// given, for its thanks.
-    @State private var offering: Bool?
-    @ObservedObject private var reach = OptIn.Reach.shared
-
-    /// Left off while the Mac is offline, where a press could only fail.
-    private var showsOptIn: Bool { (optInForced ?? offering ?? OptIn.cardOffers()) && (optInForced != nil || reach.online) }
 
     var body: some View {
         Plate(Self.title, width: 420, close: close) {
@@ -1527,9 +1510,6 @@ struct WhatsNewCard: View {
                             .foregroundStyle(Palette.muted)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                }
-                if showsOptIn {
-                    OptInBlock(source: .whatsNew, open: open, start: optInStart, startEmail: optInEmail)
                 }
             }
         } foot: {
@@ -1562,11 +1542,6 @@ struct WhatsNewCard: View {
             }
         }
         .onExitCommand(perform: close)
-        .onAppear {
-            if offering == nil { offering = OptIn.cardOffers() }
-            // Seen once is enough: the next version's card leaves it out.
-            if optInForced == nil, showsOptIn { OptIn.markShown() }
-        }
     }
 }
 

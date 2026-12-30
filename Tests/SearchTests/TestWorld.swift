@@ -65,7 +65,7 @@ enum TestWorld {
             Disk.drain()
             try? FileManager.default.removeItem(at: home)
             if let world = Store.world {
-                let suite = "com.officecommun.search.test.\(world)"
+                let suite = "com.aniruddhapisolkar.browser.test.\(world)"
                 UserDefaults.standard.removePersistentDomain(forName: suite)
                 CFPreferencesAppSynchronize(suite as CFString)
                 // The emptied file too, from the real home: this run's own.
@@ -96,12 +96,12 @@ enum TestWorld {
     }
 
     /// Settings files of earlier runs that never reached their cleanup (a
-    /// crash, a run stopped by hand): com.officecommun.search.test.unit-<pid>
+    /// crash, a run stopped by hand): com.aniruddhapisolkar.browser.test.unit-<pid>
     /// whose process is gone. A run still going keeps its own.
     private static func sweepEarlierRuns() {
         guard let preferences,
               let names = try? FileManager.default.contentsOfDirectory(atPath: preferences.path) else { return }
-        let prefix = "com.officecommun.search.test.unit-", suffix = ".plist"
+        let prefix = "com.aniruddhapisolkar.browser.test.unit-", suffix = ".plist"
         for name in names where name.hasPrefix(prefix) && name.hasSuffix(suffix) {
             let digits = name.dropFirst(prefix.count).dropLast(suffix.count)
             guard let pid = pid_t(digits), String(pid) == digits, pid != getpid() else { continue }

@@ -248,7 +248,7 @@ final class ICloudSyncTests: XCTestCase {
          + #"{"folder":"F0F00000-0000-4000-8000-000000000003","home":"https://github.com/","id":"7A2D0000-0000-4000-8000-000000000004","letter":"G","listed":true,"title":"GitHub"}]"#),
         ("bookmarks",
          #"[{"id":"B0000000-0000-4000-8000-000000000005","title":"Reading","children":[{"id":"B0000000-0000-4000-8000-000000000006","title":"Example","url":"https://example.com/"}]},"#
-         + #"{"id":"B0000000-0000-4000-8000-000000000007","title":"Office Commun","url":"https://officecommun.com/"}]"#),
+         + #"{"id":"B0000000-0000-4000-8000-000000000007","title":"Example","url":"https://example.com/"}]"#),
         ("spaces",
          #"[{"id":"00000000-0000-0000-0000-000000000001","name":"Personal","colour":0,"icon":"house"},"#
          + #"{"id":"5BAC0000-0000-4000-8000-000000000008","name":"Work","colour":3,"icon":"briefcase"}]"#),
@@ -301,7 +301,7 @@ final class ICloudSyncTests: XCTestCase {
         let marks = try JSONDecoder().decode([Bookmark].self, from: get("bookmarks"))
         XCTAssertTrue(marks[0].isFolder)
         XCTAssertEqual(marks[0].children?.first?.url, "https://example.com/")
-        XCTAssertEqual(marks[1].url, "https://officecommun.com/")
+        XCTAssertEqual(marks[1].url, "https://example.com/")
 
         let spaces = try JSONDecoder().decode([Space].self, from: get("spaces"))
         XCTAssertTrue(spaces[0].isFirst)
@@ -2355,7 +2355,7 @@ final class ICloudSyncTests: XCTestCase {
                               URL(string: "https://www.example.com/articles/2026/11/section-\(f)/a-fairly-long-slug-for-page-\(n)?utm_source=zen&ref=\(n)")!)
             })
         }
-        return [Bookmark.folder("Zen", kids), Bookmark.site("Office Commun", URL(string: "https://officecommun.com/")!)]
+        return [Bookmark.folder("Zen", kids), Bookmark.site("Example", URL(string: "https://example.com/")!)]
     }
 
     func testABigImportIsPastOneRecordAndSplitsIntoPartsThatEachFit() throws {
