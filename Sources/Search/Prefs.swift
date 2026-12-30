@@ -1013,9 +1013,7 @@ final class Preferences: ObservableObject {
     /// ⌃Tab shows a link opened behind the page right after the page, so a
     /// quick ⌃Tab goes to it; off, the tab left last keeps that place and
     /// the link comes next (see TabSwitcher.ordered). Off unless asked for.
-    @Published var switcherBehindFirst: Bool {
-        didSet { store.set(switcherBehindFirst, forKey: "tabs.switcherBehindFirst") }
-    }
+    var switcherBehindFirst: Bool { get { false } set {} }
     /// The ⌃Tab switcher leaves out pinned tabs, showing only regular open
     /// tabs (see Browser.switcherRow). Off unless asked for (#1110).
     @Published var switcherLeavesOutPins: Bool {
@@ -2344,7 +2342,6 @@ final class Preferences: ObservableObject {
         undoReopensTab = Retired.on("tabs.undoReopens", store)
         // Built in, with no switch since 27 Nov 2026; a choice made before stands (see Retired).
         homeGrid = Retired.on("home.grid", store)
-        switcherBehindFirst = store.bool(forKey: "tabs.switcherBehindFirst")
         switcherLeavesOutPins = store.bool(forKey: "tabs.switcherLeavesOutPins")
         tabKeyPins = TabKeyPins(saved: store.string(forKey: TabKeyPins.key),
                                leavesOutPins: store.bool(forKey: TabKeyPins.legacyKey))
