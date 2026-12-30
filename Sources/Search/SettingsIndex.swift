@@ -254,10 +254,6 @@ enum SettingsIndex {
               keys: ["address.place"],
               words: ["address bar", "url", "toolbar", "top", "above", "chrome", "position", "extensions", "back", "reload"],
               parent: "address.shown", advanced: true),
-        .init(id: "extensions.atTop", group: "window", icon: "puzzlepiece.extension",
-              title: "Extensions button at the top", detail: "Beside back, forward and reload, leaving the sidebar's bottom row to the spaces",
-              keys: ["extensions.atTop"], words: ["extensions", "puzzle", "button", "top", "toolbar", "footer", "bottom", "spaces", "address bar", "sidebar"],
-              parent: "address.shown", advanced: true),
         .init(id: "scrollbars.fade", group: "window", icon: "scroll",
               title: "Fade scroll bars when scrolling stops", detail: "Thin bars over the page that come up only as it scrolls, even with a mouse",
               more: "As macOS draws them with a trackpad, whatever System Settings › Appearance › Show scroll bars says. Off, Search follows that setting.",
@@ -1281,7 +1277,6 @@ enum SettingsIndex {
         case "downloads.twice": return !prefs.asksWhereToSave
         case "sidebar.hides", "sidebar.slides", "sidebar.liveReflow", "layout.cards", "pins.list", "pins.meetings": return prefs.sidebar
         case "extensions.atAddress": return prefs.sidebar && !prefs.iconColumn && prefs.addressLine && !prefs.toolbar
-        case "extensions.atTop": return prefs.extensionsAtTopOffered
         case "layout.cardsFullScreen": return prefs.sidebar && prefs.cards
         case "sidebar.floating": return prefs.sidebar && !prefs.cards
         case "window.squareFolded": return prefs.sidebar
@@ -1378,7 +1373,6 @@ enum SettingsIndex {
         case "sidebar.roomy.squares": return "Only with Roomier tabs on and titles in the column"
         case "pins.corner", "pins.size": return "Only with titles in the column"
         case "extensions.atAddress": return "Only with the address in the column"
-        case "extensions.atTop": return "Only with titles in the column, Buttons at the top off and the extensions button shown"
         case "address.floatingOnCommand", "address.floatingOnClick": return "Only with Always show the address bar on"
         case "tabs.livePages": return "Only with Same tabs in every window on"
         case "address.paneToolbars": return "Only with Split View on and the address bar above the page"

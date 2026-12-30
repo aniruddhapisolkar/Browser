@@ -524,9 +524,7 @@ final class Preferences: ObservableObject {
     var extensionsAtAddress: Bool { get { false } set {} }
     /// The extensions' puzzle at the far end of the column's top row, beside back, forward and reload,
     /// leaving the foot to the spaces. Off unless chosen.
-    @Published var extensionsAtTop: Bool {
-        didSet { store.set(extensionsAtTop, forKey: "extensions.atTop") }
-    }
+    var extensionsAtTop: Bool { get { true } set {} }
     /// A door right of the window's buttons that folds the column away, as
     /// ⌘S does (see FoldDoor). Only with titles in the column; off unless
     /// asked for.
@@ -2338,7 +2336,6 @@ final class Preferences: ObservableObject {
         pinCorner = store.string(forKey: Preferences.pinCornerKey).flatMap(PinCorner.init) ?? .rounded
         pinSize = store.string(forKey: Preferences.pinSizeKey).flatMap(PinSize.init) ?? .compact
         wheelZoom = store.bool(forKey: "wheel.zoom")
-        extensionsAtTop = store.bool(forKey: "extensions.atTop")
         sideIcons = store.bool(forKey: "sidebar.icons")
         iconsTurnedByFold = store.bool(forKey: "sidebar.foldTurned")
         narrowed = store.bool(forKey: "sidebar.narrowed")
@@ -2771,7 +2768,6 @@ final class Preferences: ObservableObject {
         take(\.pinCorner, Preferences.pinCornerKey, store.string(forKey: Preferences.pinCornerKey).flatMap(PinCorner.init), or: .rounded)
         take(\.pinSize, Preferences.pinSizeKey, store.string(forKey: Preferences.pinSizeKey).flatMap(PinSize.init), or: .compact)
         take(\.wheelZoom, store.bool(forKey: "wheel.zoom"))
-        take(\.extensionsAtTop, store.bool(forKey: "extensions.atTop"))
         // Read before sideIcons is taken: a layout taken as chosen clears it.
         let foldTurned = store.bool(forKey: "sidebar.foldTurned")
         take(\.sideIcons, store.bool(forKey: "sidebar.icons"))

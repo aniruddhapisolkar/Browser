@@ -913,11 +913,6 @@ struct SettingsPanel: View {
             Segmented(options: PinSize.allCases.map { ($0, $0.title) },
                       selection: Binding(get: { prefs.pinSize },
                                          set: { size in withAnimation(Motion.quick) { prefs.pinSize = size } }))
-        case "extensions.atTop":
-            Switch(on: Binding(
-                get: { prefs.extensionsAtTop },
-                set: { on in withAnimation(Motion.glide) { prefs.extensionsAtTop = on } }
-            ))
         case "helm.shown":
             Ticks(items: [("Back", Binding(get: { !prefs.hidesBack }, set: { on in withAnimation(Motion.glide) { prefs.hidesBack = !on } })),
                           ("Forward", Binding(get: { !prefs.hidesForward }, set: { on in withAnimation(Motion.glide) { prefs.hidesForward = !on } })),
