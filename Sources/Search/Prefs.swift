@@ -1616,9 +1616,7 @@ final class Preferences: ObservableObject {
     nonisolated static let spaceDotsKey = "spaces.dots"
     /// With a button per space, the + after the last that makes a new
     /// space (#2305). On unless turned off (#2318, #2319).
-    @Published var spacePlus: Bool {
-        didSet { store.set(spacePlus, forKey: Preferences.spacePlusKey) }
-    }
+    var spacePlus: Bool { get { false } set {} }
     nonisolated static let spacePlusKey = "spaces.plus"
     /// With a button per space and profiles in one window, every profile's
     /// spaces in the row, profile by profile, as Arc's foot lists them all,
@@ -2433,7 +2431,6 @@ final class Preferences: ObservableObject {
         littleLinks = store.bool(forKey: Preferences.littleKey)
         webmail = store.string(forKey: "mail.webmail").flatMap(Webmail.init(rawValue:)) ?? .none
         sendsLinksToSpaces = store.bool(forKey: SpaceRoutes.key)
-        spacePlus = store.object(forKey: Preferences.spacePlusKey) as? Bool ?? true
         spaceButtonsEveryProfile = store.bool(forKey: Preferences.spaceButtonsEveryProfileKey)
         spaceHeading = store.bool(forKey: Preferences.spaceHeadingKey)
         wrapSpaces = store.bool(forKey: Preferences.wrapSpacesKey)
