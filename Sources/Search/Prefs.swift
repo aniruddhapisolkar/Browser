@@ -1050,9 +1050,7 @@ final class Preferences: ObservableObject {
     var privateTabsInSeparateWindow: Bool { get { true } set {} }
     /// ⌘T, the + button and ⌘N open private tabs, as Safari's New windows
     /// open with a private window (#1889). Off unless asked for.
-    @Published var newTabsArePrivate: Bool {
-        didSet { store.set(newTabsArePrivate, forKey: "tabs.newPrivate") }
-    }
+    var newTabsArePrivate: Bool { get { false } set {} }
     /// ⌘T opens another new tab even with an empty one open, as Safari's
     /// does, instead of going to that one (#1945; idea 1638). Off unless
     /// asked for.
@@ -2391,7 +2389,6 @@ final class Preferences: ObservableObject {
         swipeBackCloses = Retired.on("tabs.swipeBackCloses", store)
         mirrorsTabs = store.bool(forKey: "tabs.mirror")
         movesLivePages = store.bool(forKey: "tabs.livePages")
-        newTabsArePrivate = store.bool(forKey: "tabs.newPrivate")
         newTabEveryTime = store.bool(forKey: "tabs.newEveryTime")
         newTabAfterCurrent = store.bool(forKey: "tabs.newAfterCurrent")
         groupsCommandLinks = store.bool(forKey: "tabs.groupCommandLinks")

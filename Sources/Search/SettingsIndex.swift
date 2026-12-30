@@ -324,10 +324,6 @@ enum SettingsIndex {
               title: "New tab position", detail: "Where a link or ⌘T's new tab goes in the row",
               more: "After current puts a link you ⌘-click right after its page; ⌘T's new tab goes at the end unless ⌘T opens after current too is on. Pins stay first; a link from a group stays in it. With the tabs down the side, Top also puts the New tab row above the tabs, under any groups; New tab row on top puts the row there without moving new tabs.",
               keys: ["tabs.newPlace"], words: ["new tab", "order"]),
-        .init(id: "tabs.newPrivate", group: "newtabs", icon: "eye.slash.circle",
-              title: "New tabs are private", detail: "⌘T, the + button and ⌘N open a private tab",
-              more: "With private tabs in a separate window, they open there. Pinned tabs, the tabs brought back at launch, links from a regular tab and New Tab in Group stay as they are.",
-              keys: ["tabs.newPrivate"], words: ["private browsing", "incognito", "always private", "private mode"], within: "tabs.newPlace"),
         .init(id: "tabs.newEveryTime", group: "newtabs", icon: "plus.square.on.square",
               title: "⌘T always opens another tab", detail: "Even with an empty new tab open, as in Safari",
               more: "Off, ⌘T goes to the empty new tab you already have, so no row of empty tabs builds up. Either way, a new tab you typed something in keeps it, and ⌘T opens another beside it.",
@@ -1626,7 +1622,6 @@ extension SettingsIndex {
             "arc": prefs.looksLikeArc,
             "profiles.extensions": prefs.profileExtensions,
             "profiles.oneWindow": prefs.profilesInOneWindow,
-            "tabs.newPrivate": prefs.newTabsArePrivate,
             "tabs.mirror": prefs.mirrorsTabs,
             "tabs.livePages": prefs.movesLivePages,
             "always": [
@@ -1663,7 +1658,6 @@ extension SettingsIndex {
             prefs.pinsKeepSite = on
             guard let on = value as? Bool else { return false }
             prefs.privateTabsInSeparateWindow = on
-        case "tabs.newPrivate":
             guard let on = value as? Bool else { return false }
             prefs.newTabsArePrivate = on
         case "tabs.mirror":
