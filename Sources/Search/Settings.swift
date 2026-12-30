@@ -1019,11 +1019,7 @@ struct SettingsPanel: View {
     private func keptControl(_ id: String) -> some View {
         switch id {
         case "passwords.open": Pill("Open…") { browser.lead(to: InternalPage(.passwords)) }
-        case "passwords.generate": Switch(on: $prefs.generatesPasswords)
         case "passwords.fill.prove": Switch(on: $prefs.asksBeforeFilling)
-        case "passwords.apple": Switch(on: $prefs.applePasswords)
-        case "passwords.apple.keep": Switch(on: $prefs.appleStaysConnected)
-        case "passwords.apple.save": Switch(on: $prefs.savesToApplePasswords)
         // Turned on, macOS is asked whether Search may read Contacts; a no,
         // or no card of yours, leaves it off and says why.
         case "contacts.fill":
@@ -1171,9 +1167,6 @@ struct SettingsPanel: View {
             if !searched, prefs.agents { RememberedAgents() }
         case "devtools":
             DevToolsPackageList().under()
-        case "passwords.apple":
-            ApplePasswordsCard(prefs: prefs, bare: true)
-                .under()
         case "contacts.fill":
             if !searched, prefs.fillsCards { SavedCardsSettings(browser: browser).under() }
         case "spaces":

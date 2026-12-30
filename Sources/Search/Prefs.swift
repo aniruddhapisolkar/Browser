@@ -1242,9 +1242,7 @@ final class Preferences: ObservableObject {
     /// Offer to keep a password the first time a site sees it.
     var savesPasswords: Bool { get { true } set {} }
     /// Offer a strong password on sign-up and password change forms.
-    @Published var generatesPasswords: Bool {
-        didSet { store.set(generatesPasswords, forKey: "passwords.generate") }
-    }
+    var generatesPasswords: Bool { get { false } set {} }
     /// Put a kept name and password into a sign-in as soon as one appears.
     var fillsPasswords: Bool { get { true } set {} }
     /// Mark the focused verification field so macOS can suggest a code from
@@ -1279,20 +1277,14 @@ final class Preferences: ObservableObject {
     /// Accounts from the Mac's Passwords app under the sign-in box too, by
     /// Apple's helper for its Chrome extension (ApplePasswords.swift). Off
     /// unless turned on: unofficial, and it pairs with a code.
-    @Published var applePasswords: Bool {
-        didSet { store.set(applePasswords, forKey: "passwords.apple") }
-    }
-    @Published var savesToApplePasswords: Bool {
-        didSet { store.set(savesToApplePasswords, forKey: "passwords.apple.save") }
-    }
+    var applePasswords: Bool { get { false } set {} }
+    var savesToApplePasswords: Bool { get { false } set {} }
     /// The pairing with Apple Passwords outlives Search's quits (#1515):
     /// a keeper of Search's own holds Apple's helper until you disconnect,
     /// turn Apple Passwords off, or the Mac restarts (AppleKeeper.swift), so
     /// a relaunch asks for no code. Off unless chosen: no keeper, no second
     /// process, the pairing ends with Search.
-    @Published var appleStaysConnected: Bool {
-        didSet { store.set(appleStaysConnected, forKey: "passwords.apple.keep") }
-    }
+    var appleStaysConnected: Bool { get { false } set {} }
     /// The first launch has been walked through. Until then the welcome
     /// stands over the window.
     @Published var welcomed: Bool {
@@ -2284,11 +2276,7 @@ final class Preferences: ObservableObject {
         // whoever is working beside it.
         asksWhereToSave = store.bool(forKey: "downloads.ask")
         warnsDownloadingTwice = store.object(forKey: "downloads.twice") as? Bool ?? true
-        generatesPasswords = store.bool(forKey: "passwords.generate")
         asksBeforeFilling = store.bool(forKey: "passwords.fill.prove")
-        applePasswords = store.bool(forKey: "passwords.apple")
-        savesToApplePasswords = store.bool(forKey: "passwords.apple.save")
-        appleStaysConnected = store.bool(forKey: "passwords.apple.keep")
         let contacts = store.bool(forKey: "contacts.fill")
         fillsContacts = contacts
         FormRelay.contacts = contacts

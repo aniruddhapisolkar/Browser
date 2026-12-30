@@ -96,7 +96,6 @@ enum SettingsIndex {
         .init(id: "opening", page: .spaces, title: "Opening and starting", icon: "command"),
 
         .init(id: "passwords", page: .passwords, title: "Your passwords", icon: "key"),
-        .init(id: "apple", page: .passwords, title: "Apple Passwords", icon: "lock.rectangle.stack"),
         .init(id: "forms", page: .passwords, title: "Filling in forms", icon: "character.cursor.ibeam"),
 
         .init(id: "blocking", page: .privacy, title: "Blocking", icon: "shield"),
@@ -558,27 +557,6 @@ enum SettingsIndex {
               more: "Once you've said yes, Search doesn't ask again for a minute, until your Mac sleeps or locks. Apple Passwords and extensions ask in their own way.",
               keys: ["passwords.fill.prove"], words: ["touch id", "authenticate", "autofill", "lock", "biometric", "fingerprint", "password", "secure"],
               parent: "passwords.fill"),
-        .init(id: "passwords.apple", group: "apple", icon: "applelogo",
-              title: "Passwords from Apple's Passwords app", detail: "Accounts and verification codes appear when Fill in sign-ins is on",
-              more: "Unofficial. Search talks to the helper Apple made for its Chrome extension, as that extension. Never in private tabs.",
-              keys: ["passwords.apple"], words: ["icloud keychain", "apple"]),
-        .init(id: "passwords.generate", group: "apple", icon: "key.fill",
-              title: "Suggest strong passwords",
-              detail: "Offer a password from macOS when signing up or changing a password on HTTPS sites",
-              more: "Connect Apple Passwords and enable filling, save offers and saving to Apple Passwords first.",
-              keys: ["passwords.generate"], words: ["generate password", "sign up", "icloud keychain"],
-              within: "passwords.apple"),
-        .init(id: "passwords.apple.keep", group: "apple", icon: "timer",
-              title: "Stay connected after Search quits", detail: "No new code when Search opens again or updates, until you disconnect",
-              more: "A small process of Search's own keeps Apple's helper running while Search is closed, and only Search can reach it. Disconnect or turning Apple Passwords off ends it. A restart of the Mac asks for the code again.",
-              keys: ["passwords.apple.keep"], words: ["apple passwords", "code", "pairing", "relaunch", "restart", "keep"],
-              within: "passwords.apple"),
-        .init(id: "passwords.apple.save", group: "apple", icon: "square.and.arrow.down",
-              title: "Save passwords to Apple Passwords",
-              detail: "Offer to save or update accounts on HTTPS sites when connected",
-              more: "With Offer to save passwords on, Search asks before saving a new account or updating a matching password.",
-              keys: ["passwords.apple.save"], words: ["save password", "icloud keychain", "destination"],
-              within: "passwords.apple"),
         .init(id: "contacts.fill", group: "forms", icon: "person.crop.rectangle",
               title: "Fill in your contact details", detail: "Your details from Contacts, offered under name, email, phone and address boxes",
               more: "A click fills the rest of the form's empty boxes too. Only your own card is read, and macOS asks first.",
@@ -938,10 +916,7 @@ enum SettingsIndex {
         case "sidebar.icons.pills": return prefs.sidebar && !prefs.sideHides && prefs.foldsToIcons
         // Icons only: on the bar above the page or in the column alike.
         case "bookmarks.iconsOnly": return prefs.bookmarksBar
-        case "passwords.generate": return strongPasswordHint(prefs) == nil
         case "passwords.fill.prove": return prefs.fillsPasswords
-        case "passwords.apple.keep": return prefs.applePasswords
-        case "passwords.apple.save":
             if #available(macOS 15.4, *) { return prefs.applePasswords }
             return false
         case "toolbar.left", "tabs.compact": return !prefs.sidebar
@@ -994,7 +969,6 @@ enum SettingsIndex {
     /// What a dimmed dependent row says instead of its own line.
     static func needs(_ item: SettingsItem) -> String {
         switch item.id {
-        case "passwords.generate": return item.more ?? item.detail
         case "toolbar.left", "tabs.compact", "address.width", "window.top": return "Only with the tabs across the top"
         case "tabs.click": return "Only with titles in the column or tabs across the top"
         case "sidebar.roomy", "sidebar.doorsUp", "sidebar.foldButton", "sidebar.narrowIcons", "sidebar.arc": return "Only with titles in the column"
