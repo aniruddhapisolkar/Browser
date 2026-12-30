@@ -584,9 +584,7 @@ final class Preferences: ObservableObject {
     /// tile the moment the pointer is over it, and a click there closes it,
     /// as before idea 1312 moved a small one to the corner after a dwell.
     /// Easier to hit with poor eyesight (#1972). Off unless asked for.
-    @Published var iconCrossInMiddle: Bool {
-        didSet { store.set(iconCrossInMiddle, forKey: "sidebar.icons.crossMiddle") }
-    }
+    var iconCrossInMiddle: Bool { get { true } set {} }
     /// Icons only: every tab's tile but a pin's shows the × in its corner
     /// after the dwell, not only the tab you're on, so a tab behind closes
     /// without being picked first (#2364). Off unless asked for.
@@ -2432,7 +2430,6 @@ final class Preferences: ObservableObject {
         arcSidebar = store.bool(forKey: Preferences.arcSidebarKey)
         sideIcons = store.bool(forKey: "sidebar.icons")
         foldsToIcons = store.bool(forKey: "sidebar.foldIcons")
-        iconCrossInMiddle = store.bool(forKey: "sidebar.icons.crossMiddle")
         iconCrossOnEvery = store.bool(forKey: "sidebar.icons.crossEvery")
         openedIconPills = store.bool(forKey: "sidebar.icons.pills")
         iconsTurnedByFold = store.bool(forKey: "sidebar.foldTurned")
@@ -2899,7 +2896,6 @@ final class Preferences: ObservableObject {
         take(\.sideIcons, store.bool(forKey: "sidebar.icons"))
         take(\.iconsTurnedByFold, foldTurned)
         take(\.foldsToIcons, store.bool(forKey: "sidebar.foldIcons"))
-        take(\.iconCrossInMiddle, store.bool(forKey: "sidebar.icons.crossMiddle"))
         take(\.iconCrossOnEvery, store.bool(forKey: "sidebar.icons.crossEvery"))
         take(\.openedIconPills, store.bool(forKey: "sidebar.icons.pills"))
         take(\.foldStaysPut, store.bool(forKey: "sidebar.foldStays"))
