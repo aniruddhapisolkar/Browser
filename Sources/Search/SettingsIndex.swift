@@ -379,10 +379,6 @@ enum SettingsIndex {
               title: "Close tabs you leave alone", detail: "Pinned, named and grouped tabs stay. ⇧⌘T brings one back",
               more: "Counted from when you last left the tab, while Search is quit too. Private tabs, sound, calls and anything typed stay.",
               keys: ["tabs.close.after"], words: ["auto close", "archive", "clean up"]),
-        .init(id: "tabs.pullRequestStatus", group: "tabbar", icon: "arrow.triangle.branch",
-              title: "Show GitHub pull request status on tabs", detail: "An icon beside the title for open, draft, merged or closed pull requests",
-              more: "Read from the PR header on github.com. If the page doesn't identify the pull request and its state, no icon appears.",
-              keys: ["tabs.pullRequestStatus"], words: ["github", "PR", "merged", "draft", "closed"], advanced: true, within: "tabs.marks"),
         .init(id: "tabs.click", group: "tabbar", icon: "cursorarrow.click",
               title: "Clicks on and beside the tabs", detail: "Rename tabs, copy selected addresses, or zoom from beside the tabs",
               kind: .wide, advanced: true),
@@ -1515,7 +1511,6 @@ extension SettingsIndex {
             "pages.120": prefs.fastPages.rawValue,
             "swipe.history": prefs.holdsHistory,
             "tabs.address": prefs.showsAddress,
-            "tabs.pullRequestStatus": prefs.showsPullRequestStatus,
             "links.show": prefs.showsLinks,
             "float.flicks": prefs.floatFlicks,
             "arc": prefs.looksLikeArc,
@@ -1540,7 +1535,6 @@ extension SettingsIndex {
         case "tabs.layout":
             guard let layout = (value as? String).flatMap(TabsLayout.init) else { return false }
             prefs.tabsLayout = layout
-        case "tabs.pullRequestStatus":
             guard let on = value as? Bool else { return false }
             prefs.showsPullRequestStatus = on
         case "tabs.sleep":

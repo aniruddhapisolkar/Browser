@@ -1100,9 +1100,7 @@ final class Preferences: ObservableObject {
     @Published var copiesSelectedTabAddresses: Bool {
         didSet { store.set(copiesSelectedTabAddresses, forKey: "tabs.copySelectedAddresses") }
     }
-    @Published var showsPullRequestStatus: Bool {
-        didSet { store.set(showsPullRequestStatus, forKey: "tabs.pullRequestStatus") }
-    }
+    var showsPullRequestStatus: Bool { get { false } set {} }
     /// A tab's page process shown in place of its title once the pointer has
     /// rested on the tab (Settings › Tabs › Memory). Off unless turned on.
     var showsTabMemory: Bool { get { true } set {} }
@@ -2332,7 +2330,6 @@ final class Preferences: ObservableObject {
         siteNotifications = store.object(forKey: "notifications.ask") as? Bool ?? true
         webMIDI = store.bool(forKey: WebMIDI.key)
         copiesSelectedTabAddresses = store.bool(forKey: "tabs.copySelectedAddresses")
-        showsPullRequestStatus = store.bool(forKey: "tabs.pullRequestStatus")
         showsReading = Retired.off("tabs.reading", store)
         // Built in, with no switch since 27 Nov 2026; a choice made before stands (see Retired).
         showsPinCounts = Retired.on("tabs.pinCounts", store)
@@ -2697,7 +2694,6 @@ final class Preferences: ObservableObject {
         take(\.tabRowDoubleClickLikeTitleBar, store.bool(forKey: "tabs.doubleClickTitleBar"))
         take(\.clearKeepsFront, store.bool(forKey: "tabs.clearKeepsFront"))
         take(\.copiesSelectedTabAddresses, store.bool(forKey: "tabs.copySelectedAddresses"))
-        take(\.showsPullRequestStatus, store.bool(forKey: "tabs.pullRequestStatus"))
         take(\.spacesOnCommand, store.bool(forKey: Preferences.spacesOnCommandKey))
         take(\.bookmarksIconsOnly, store.bool(forKey: "bookmarks.iconsOnly"))
         take(\.folderKeepsOpen, store.bool(forKey: "pins.folderKeepsOpen"))
