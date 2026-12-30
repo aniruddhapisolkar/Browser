@@ -1527,9 +1527,7 @@ final class Preferences: ObservableObject {
     /// A new download's file arcs from the click into the downloads button,
     /// and a check shows in the button once it is in (DownloadFlight.swift).
     /// Off unless turned on; Reduce Motion skips both.
-    @Published var animatesDownloads: Bool {
-        didSet { store.set(animatesDownloads, forKey: "motion.downloads") }
-    }
+    var animatesDownloads: Bool { get { true } set {} }
     /// A snappier spring when changing space by click or shortcut (SwipeGlide,
     /// #2216). Off unless turned on; trackpad swipes keep the default spring.
     @Published var snappySpaces: Bool {
@@ -2669,7 +2667,6 @@ final class Preferences: ObservableObject {
         FrameRate.mode = fast
         // Built in, with no switch since 27 Nov 2026; a choice made before stands (see Retired).
         lightMotion = Retired.on(Motion.lightKey, store)
-        animatesDownloads = store.bool(forKey: "motion.downloads")
         let snappy = store.bool(forKey: SwipeGlide.snappyKey)
         snappySpaces = snappy
         SwipeGlide.snappy = snappy

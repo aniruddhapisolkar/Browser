@@ -916,7 +916,6 @@ struct SettingsPanel: View {
         case "tabs.highContrast": Switch(on: $prefs.highContrastText)
         case "bookmarks.iconsOnly": Switch(on: $prefs.bookmarksIconsOnly)
         case "motion.instant": Switch(on: $prefs.instantMotion)
-        case "motion.downloads": Switch(on: $prefs.animatesDownloads)
         case "motion.snappySpaces": Switch(on: $prefs.snappySpaces)
         case "note.split": Always()
         default: EmptyView()
