@@ -96,7 +96,6 @@ struct SettingsTransfer: Codable, Equatable {
             "showsTabMemory": ("Tab memory on hover", \.showsTabMemory),
             "showsReading": ("Reading progress", \.showsReading),
             "showsPinCounts": ("Unread counts on pins", \.showsPinCounts),
-            "showsLoadingLine": ("Loading line above the page", \.showsLoadingLine),
             "tabPreviews": ("Tab previews", \.tabPreviews),
             "pinColours": ("Pin colours", \.pinColours),
             "listsPins": ("Pins as a list", \.listsPins),

@@ -900,7 +900,6 @@ struct SettingsPanel: View {
         case "address.panelToolbar": Switch(on: $prefs.panelToolbar)
         case "address.floatingOnCommand": Switch(on: $prefs.floatingAddressOnCommand)
         case "address.floatingOnClick": Switch(on: $prefs.floatingAddressOnClick)
-        case "fold.loadingLine": Switch(on: $prefs.showsLoadingLine)
         case "scrollbars.fade": Switch(on: $prefs.scrollbarsFade)
         case "address.width": Segmented(options: AddressWidth.allCases.map { ($0, $0.title) }, selection: $prefs.addressWidth)
         case "address.place": Segmented(options: AddressPlace.allCases.map { ($0, $0.title) },

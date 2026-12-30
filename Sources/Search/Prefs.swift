@@ -2253,9 +2253,7 @@ final class Preferences: ObservableObject {
     /// 27 Nov 2026): always on in 1.0.22 it appeared by itself and could not
     /// be turned off. Read with `bool`, so only a stored true, the switch
     /// turned on by hand, counts; nothing else can turn it on.
-    @Published var showsLoadingLine: Bool {
-        didSet { store.set(showsLoadingLine, forKey: "fold.loadingLine") }
-    }
+    var showsLoadingLine: Bool { get { false } set {} }
     /// Two pages share one place in the tab row.
     /// Always on since the Settings rework (Drice, 24 Oct 2026): it only
     /// adds a command, so there is no switch. Still a property, for the
@@ -2500,7 +2498,6 @@ final class Preferences: ObservableObject {
         hidesProfileDoor = store.bool(forKey: "foot.profile.hidden")
         tabLife = TabLife(rawValue: store.integer(forKey: "tabs.close.after")) ?? .never
         sleepPace = SleepPace.chosen
-        showsLoadingLine = store.bool(forKey: "fold.loadingLine")
         lazyTabs = store.bool(forKey: "tabs.lazy")
         // Built in, with no switch since 27 Nov 2026; a choice made before stands (see Retired).
         newTabAfterLast = Retired.on("tabs.newAfterLast", store)
