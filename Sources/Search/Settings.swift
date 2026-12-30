@@ -1012,7 +1012,6 @@ struct SettingsPanel: View {
         case "spaces": Switch(on: $prefs.usesSpaces)
         case "signins.manage": Pill("Choose…") { query = ""; page = .signIns }
         case "spaces.links": Switch(on: $prefs.sendsLinksToSpaces)
-        case "spaces.wrap": Switch(on: $prefs.wrapSpaces)
         case "spaces.spread": Switch(on: $prefs.spreadDoor)
         case "spaces.spreadPages": Switch(on: $prefs.spreadPages)
         case "links.ask": Switch(on: $prefs.asksSpaceForLinks)

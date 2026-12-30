@@ -1633,9 +1633,7 @@ final class Preferences: ObservableObject {
     /// Past the last space, go to the first instead of the New Space card
     /// (and before the first, to the last). Off unless asked for: today a
     /// swipe past the end still opens that card (idea 449, #2271).
-    @Published var wrapSpaces: Bool {
-        didSet { store.set(wrapSpaces, forKey: Preferences.wrapSpacesKey) }
-    }
+    var wrapSpaces: Bool { get { false } set {} }
     nonisolated static let wrapSpacesKey = "spaces.wrap"
     /// Whether the space buttons stand in for the dot: asked for, with spaces on.
     var showsSpaceButtons: Bool { spaceButtons && usesSpaces }
@@ -2427,7 +2425,6 @@ final class Preferences: ObservableObject {
         littleLinks = store.bool(forKey: Preferences.littleKey)
         webmail = store.string(forKey: "mail.webmail").flatMap(Webmail.init(rawValue:)) ?? .none
         sendsLinksToSpaces = store.bool(forKey: SpaceRoutes.key)
-        wrapSpaces = store.bool(forKey: Preferences.wrapSpacesKey)
         spreadDoor = store.bool(forKey: Preferences.spreadDoorKey)
         spreadPages = store.bool(forKey: Preferences.spreadPagesKey)
         spaceRoutes = (store.array(forKey: SpaceRoutes.rulesKey) ?? []).compactMap(SpaceRoute.init(plist:))
