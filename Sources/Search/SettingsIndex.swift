@@ -324,10 +324,6 @@ enum SettingsIndex {
               title: "New tab position", detail: "Where a link or ⌘T's new tab goes in the row",
               more: "After current puts a link you ⌘-click right after its page; ⌘T's new tab goes at the end unless ⌘T opens after current too is on. Pins stay first; a link from a group stays in it. With the tabs down the side, Top also puts the New tab row above the tabs, under any groups; New tab row on top puts the row there without moving new tabs.",
               keys: ["tabs.newPlace"], words: ["new tab", "order"]),
-        .init(id: "tabs.newEveryTime", group: "newtabs", icon: "plus.square.on.square",
-              title: "⌘T always opens another tab", detail: "Even with an empty new tab open, as in Safari",
-              more: "Off, ⌘T goes to the empty new tab you already have, so no row of empty tabs builds up. Either way, a new tab you typed something in keeps it, and ⌘T opens another beside it.",
-              keys: ["tabs.newEveryTime"], words: ["cmd t", "new tab", "empty tab", "blank tab", "another tab", "safari", "reuse"], within: "tabs.newPlace"),
         .init(id: "tabs.newAfterCurrent", group: "newtabs", icon: "arrow.right.to.line.compact",
               title: "⌘T opens after current too", detail: "⌘T's new tab goes right after the tab you're on, as a ⌘-clicked link does",
               more: "From a pin, it goes first after the pins; from a split, after the split. From a tab in a group it goes at the end, as before, since ⌘T's tab is in no group.",
@@ -1608,7 +1604,6 @@ extension SettingsIndex {
             "media.keepKeys": prefs.keepsMediaKeys,
             "swipe.taps": prefs.swipeTaps,
             "sites.scripts": prefs.userScripts,
-            "tabs.newEveryTime": prefs.newTabEveryTime,
             "tabs.newAfterCurrent": prefs.newTabAfterCurrent,
             "tabs.groupCommandLinks": prefs.groupsCommandLinks,
             "links.peek": prefs.peekChoice.rawValue,
@@ -1696,7 +1691,6 @@ extension SettingsIndex {
         case "sites.scripts":
             guard let on = value as? Bool else { return false }
             prefs.userScripts = on
-        case "tabs.newEveryTime":
             guard let on = value as? Bool else { return false }
             prefs.newTabEveryTime = on
         case "tabs.newAfterCurrent":

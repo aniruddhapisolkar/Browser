@@ -932,7 +932,6 @@ struct SettingsPanel: View {
             .labelsHidden()
             .pickerStyle(.menu)
             .fixedSize()
-        case "tabs.newEveryTime": Switch(on: $prefs.newTabEveryTime)
         case "tabs.newAfterCurrent": Switch(on: $prefs.newTabAfterCurrent)
         case "tabs.groupCommandLinks": Switch(on: $prefs.groupsCommandLinks)
         case "tabs.keepWindow": Switch(on: $prefs.keepWindowAfterLast)

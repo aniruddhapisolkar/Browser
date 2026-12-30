@@ -1054,9 +1054,7 @@ final class Preferences: ObservableObject {
     /// ⌘T opens another new tab even with an empty one open, as Safari's
     /// does, instead of going to that one (#1945; idea 1638). Off unless
     /// asked for.
-    @Published var newTabEveryTime: Bool {
-        didSet { store.set(newTabEveryTime, forKey: "tabs.newEveryTime") }
-    }
+    var newTabEveryTime: Bool { get { false } set {} }
     /// With After current, ⌘T's new tab goes right after the tab you're
     /// on too, as a ⌘-clicked link does (see Browser.placeForNewTab). Off
     /// unless asked for: ⌘T's tab goes at the end.
@@ -2389,7 +2387,6 @@ final class Preferences: ObservableObject {
         swipeBackCloses = Retired.on("tabs.swipeBackCloses", store)
         mirrorsTabs = store.bool(forKey: "tabs.mirror")
         movesLivePages = store.bool(forKey: "tabs.livePages")
-        newTabEveryTime = store.bool(forKey: "tabs.newEveryTime")
         newTabAfterCurrent = store.bool(forKey: "tabs.newAfterCurrent")
         groupsCommandLinks = store.bool(forKey: "tabs.groupCommandLinks")
         newTabPlace = store.string(forKey: "tabs.newPlace").flatMap(NewTabPlace.init(rawValue:)) ?? .next
