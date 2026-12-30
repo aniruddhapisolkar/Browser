@@ -59,7 +59,6 @@ struct SettingsTransfer: Codable, Equatable {
             "cards": ("Page cards", \.cards),
             "lightsInFullScreen": ("Window buttons beside full-screen tabs", \.lightsInFullScreen),
             "menuBarOverPage": ("Menu bar over the full-screen page", \.menuBarOverPage),
-            "squareFolded": ("Square corners with the column folded", \.squareFolded),
             "scrollbarsFade": ("Fade scroll bars after scrolling", \.scrollbarsFade),
             "glass": ("Glass", \.glass),
             "glassPages": ("Pages on the glass", \.glassPages),

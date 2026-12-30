@@ -719,9 +719,7 @@ final class Preferences: ObservableObject {
     /// The window's own corners square while ⌘S has the column folded away,
     /// the page then reaching every edge of it; round again as the column
     /// comes back (see WindowCorners). Off unless turned on.
-    @Published var squareFolded: Bool {
-        didSet { store.set(squareFolded, forKey: "window.squareFolded") }
-    }
+    var squareFolded: Bool { get { false } set {} }
     /// The page's address always in sight (see AddressLine.swift).
     @Published var addressLine: Bool {
         didSet { store.set(addressLine, forKey: "address.shown") }
@@ -2380,7 +2378,6 @@ final class Preferences: ObservableObject {
         cards = store.object(forKey: "layout.cards") as? Bool ?? true
         lightsInFullScreen = store.bool(forKey: "window.lightsFullScreen")
         menuBarOverPage = store.bool(forKey: "window.menuBarOver")
-        squareFolded = store.bool(forKey: "window.squareFolded")
         addressLine = store.bool(forKey: "address.shown")
         siteOnlyAddress = store.bool(forKey: "address.siteOnly")
         paneToolbars = store.bool(forKey: "address.paneToolbars")
@@ -2825,7 +2822,6 @@ final class Preferences: ObservableObject {
         take(\.cards, "layout.cards", store.object(forKey: "layout.cards") as? Bool, or: true)
         take(\.lightsInFullScreen, store.bool(forKey: "window.lightsFullScreen"))
         take(\.menuBarOverPage, store.bool(forKey: "window.menuBarOver"))
-        take(\.squareFolded, store.bool(forKey: "window.squareFolded"))
         take(\.addressLine, store.bool(forKey: "address.shown"))
         take(\.siteOnlyAddress, store.bool(forKey: "address.siteOnly"))
         take(\.paneToolbars, store.bool(forKey: "address.paneToolbars"))
