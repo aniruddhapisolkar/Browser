@@ -621,10 +621,6 @@ enum SettingsIndex {
         .init(id: "peek.split", group: "mouse", icon: "rectangle.split.2x1",
               title: "Peek and Split View", detail: "Peek stays with its tab, ⌥-click splits, split controls, a tab dropped on a tab",
               kind: .wide, advanced: true),
-        .init(id: "tabs.dropOnto", group: "mouse", icon: "rectangle.split.2x1",
-              title: "Drop a tab onto another to split them", detail: "Held over the middle of a tab in the column, letting go puts the two in Split View",
-              more: "The half the pointer is on is the half the carried tab takes. Off, a tab carried down the column only moves to a new place.",
-              keys: ["tabs.dropOnto"], words: ["drag", "drop", "split", "side by side", "merge", "combine", "column", "sidebar"], advanced: true, within: "peek.split"),
         .init(id: "tabs.splitRow", group: "mouse", icon: "rectangle.split.2x1.fill",
               title: "Splits side by side in the column", detail: "A split is one line, its pages each half of it, rather than a line for each",
               keys: ["tabs.splitRow"], words: ["split", "side by side", "half", "50/50", "one line", "column", "sidebar"],
@@ -910,7 +906,6 @@ enum SettingsIndex {
         case "tabs.frontBeside", "tabs.newAfterCurrent": return prefs.newTabPlace == .next
         case "newtab.recent", "newtab.arc": return prefs.floatingNewTab
         case "links.peek.stays", "links.peek.mission": return prefs.peeksLinks || prefs.pinsPeek
-        case "tabs.dropOnto": return prefs.sidebar
         case "tabs.splitRow": return prefs.sidebar && prefs.splitsOnDrop
         case "launcher.key", "launcher.inSearch": return prefs.launcher
         case "pages.capture.copyOnly": return prefs.capturesPages

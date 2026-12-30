@@ -2001,9 +2001,7 @@ final class Preferences: ObservableObject {
     /// do. It changes how a carried tab passes the others
     /// (Carried.slot(pointer:)); on unless turned off (it was off unless
     /// asked for, PR 1497 review, and a tab dropped on a tab did nothing).
-    @Published var splitsOnDrop: Bool {
-        didSet { store.set(splitsOnDrop, forKey: "tabs.dropOnto") }
-    }
+    var splitsOnDrop: Bool { get { true } set {} }
     /// A split in the column as one line, its pages side by side, rather
     /// than a line for each page. Only with splitsOnDrop on, and off unless
     /// asked for as well: it changes how every split in the column looks.
@@ -2331,7 +2329,6 @@ final class Preferences: ObservableObject {
         peekClick = store.string(forKey: "links.peekClick").flatMap(PeekClick.init(rawValue:)) ?? .shift
         // On unless turned off: a tab let go on another makes a split, as
         // in Arc.
-        splitsOnDrop = store.object(forKey: "tabs.dropOnto") as? Bool ?? true
         splitsSideBySide = store.bool(forKey: "tabs.splitRow")
         singleKeyNavigation = store.bool(forKey: "keys.singleNavigation")
         backspaceGoesBack = store.bool(forKey: Preferences.backspaceKey)
