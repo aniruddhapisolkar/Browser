@@ -69,7 +69,6 @@ struct SettingsTransfer: Codable, Equatable {
             "tabPreviews": ("Tab previews", \.tabPreviews),
             "listsPins": ("Pins as a list", \.listsPins),
             "listedPinsTiles": ("Tiles for listed pins", \.listedPinsTiles),
-            "spaceButtons": ("Space buttons", \.spaceButtons),
             "spaceDots": ("Space dots", \.spaceDots),
             "spacePlus": ("Add space button", \.spacePlus),
             "spaceHeading": ("Space heading", \.spaceHeading),

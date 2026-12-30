@@ -1608,9 +1608,7 @@ final class Preferences: ObservableObject {
     /// Every space as a button of its own beside the bookmarks, centred at
     /// the column's foot, in place of the one dot and its menu (see
     /// SpaceButtons). Off unless asked for, and only with spaces on.
-    @Published var spaceButtons: Bool {
-        didSet { store.set(spaceButtons, forKey: Preferences.spaceButtonsKey) }
-    }
+    var spaceButtons: Bool { get { false } set {} }
     nonisolated static let spaceButtonsKey = "spaces.buttons"
     /// With a button per space, the spaces you aren't in as small dots
     /// in their colour; the one on screen keeps its icon (#1756). Off unless asked for.
@@ -2437,7 +2435,6 @@ final class Preferences: ObservableObject {
         littleLinks = store.bool(forKey: Preferences.littleKey)
         webmail = store.string(forKey: "mail.webmail").flatMap(Webmail.init(rawValue:)) ?? .none
         sendsLinksToSpaces = store.bool(forKey: SpaceRoutes.key)
-        spaceButtons = store.bool(forKey: Preferences.spaceButtonsKey)
         spaceDots = store.bool(forKey: Preferences.spaceDotsKey)
         spacePlus = store.object(forKey: Preferences.spacePlusKey) as? Bool ?? true
         spaceButtonsEveryProfile = store.bool(forKey: Preferences.spaceButtonsEveryProfileKey)
