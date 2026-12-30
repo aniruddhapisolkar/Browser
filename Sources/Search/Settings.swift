@@ -1012,7 +1012,6 @@ struct SettingsPanel: View {
         case "spaces": Switch(on: $prefs.usesSpaces)
         case "signins.manage": Pill("Choose…") { query = ""; page = .signIns }
         case "spaces.links": Switch(on: $prefs.sendsLinksToSpaces)
-        case "pins.sameTab": Switch(on: $prefs.pinsSameTab)
         case "pins.list": Switch(on: $prefs.listsPins)
         // Turned on, macOS is asked whether Search may read Calendars; a no
         // leaves it off and says why.

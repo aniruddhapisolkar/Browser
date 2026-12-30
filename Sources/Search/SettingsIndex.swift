@@ -507,11 +507,6 @@ enum SettingsIndex {
               keys: [SpaceRoutes.key, SpaceRoutes.rulesKey, SpaceRoutes.otherKey],
               words: ["arc", "air traffic control", "route", "routing", "rules", "domain", "site", "open in space", "default space", "default profile", "everything else", "links from other apps"],
               parent: "spaces"),
-        .init(id: "pins.sameTab", group: "spaces", icon: "pin",
-              title: "Use the same tab across spaces",
-              detail: "A pin kept in every space keeps its page in spaces that share sign-ins",
-              more: "Open a shared pin in another space in the same window and pick up where you left off without reloading the page.",
-              keys: ["pins.sameTab"], words: ["shared pins", "video", "playback", "scroll"], advanced: true, within: "spaces.extras"),
         .init(id: "pins.keep", group: "pins", icon: "pin.circle",
               title: "Pins keep their site", detail: "Links elsewhere open over the pin, and ⌘W takes it back home",
               more: "As in Arc and Safari: a link from a pin to another site opens in a peek over it, and a pin closed with ⌘W, or left open when Search quits, comes back at the page it was pinned at. With Links from pinned tabs open in a new tab on, those links open as tabs instead of peeks.",
@@ -1355,7 +1350,6 @@ extension SettingsIndex {
             "tabs.sleep": prefs.sleepChoice.rawValue,
             "float.own": prefs.floatOwn.rawValue,
             "pins.keep": prefs.pinsKeepSite,
-            "pins.sameTab": prefs.pinsSameTab,
             "pins.home": prefs.pinsGoHome,
             "pins.peek": prefs.pinsPeek,
             "pins.linksNewTab": prefs.pinLinksOpenTabs,
@@ -1418,7 +1412,6 @@ extension SettingsIndex {
         case "tabs.livePages":
             guard let on = value as? Bool else { return false }
             prefs.movesLivePages = on
-        case "pins.sameTab":
             guard let on = value as? Bool else { return false }
             prefs.pinsSameTab = on
         case "pins.folders":

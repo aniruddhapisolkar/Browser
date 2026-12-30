@@ -1947,9 +1947,7 @@ final class Preferences: ObservableObject {
     /// pin every space shows keeps one page as you move between the spaces of a
     /// window that share sign-ins (see Browser.exchangePins). Off unless turned
     /// on.
-    @Published var pinsSameTab: Bool {
-        didSet { store.set(pinsSameTab, forKey: "pins.sameTab") }
-    }
+    var pinsSameTab: Bool { get { false } set {} }
     /// A pinned row wears a cross rather than a minus, and the cross deletes
     /// the pin, as the tab menu's Delete does (idea 1453); a pin put down
     /// keeps its cross too. Off, the minus puts the pin down, as in Arc.
@@ -2347,7 +2345,6 @@ final class Preferences: ObservableObject {
         tabPreviews = store.bool(forKey: "tabs.preview")
         pinCommandOpensTab = store.bool(forKey: "pins.commandNewTab")
         pinLinksOpenTabs = store.bool(forKey: "pins.linksNewTab")
-        pinsSameTab = store.bool(forKey: "pins.sameTab")
         pinCrossDeletes = store.bool(forKey: "pins.crossDeletes")
         pinSlash = store.bool(forKey: "pins.slash")
         // "Pins keep their site": built in, with no switch since 27 Nov 2026
