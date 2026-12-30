@@ -1881,19 +1881,12 @@ final class Preferences: ObservableObject {
         didSet { store.set(spacesOnCommand, forKey: Preferences.spacesOnCommandKey) }
     }
     static let spacesOnCommandKey = "spaces.commandNumbers"
-    @Published var profileExtensions: Bool {
-        didSet { store.set(profileExtensions, forKey: "profiles.extensions") }
-    }
+    var profileExtensions: Bool { get { false } set {} }
 
     /// Profiles in one window (see OneWindow.swift): a space of another
     /// profile, chosen, brings that profile's window into this one's place.
     /// Off unless asked for; turned off, the windows tucked away come out.
-    @Published var profilesInOneWindow: Bool {
-        didSet {
-            store.set(profilesInOneWindow, forKey: "profiles.oneWindow")
-            if oldValue, !profilesInOneWindow { Browsers.unmerge() }
-        }
-    }
+    var profilesInOneWindow: Bool { get { false } set {} }
     /// Named, collapsible sections in the sidebar.
     /// Always on since the Settings rework (Drice, 24 Oct 2026): it only
     /// adds a command, so there is no switch. Still a property, for the
@@ -2371,8 +2364,6 @@ final class Preferences: ObservableObject {
         welcomed = store.bool(forKey: "welcomed") || store.object(forKey: "glyph") != nil
         usesSpaces = store.bool(forKey: "spaces")
         spacesOnCommand = store.bool(forKey: Preferences.spacesOnCommandKey)
-        profileExtensions = store.bool(forKey: "profiles.extensions")
-        profilesInOneWindow = store.bool(forKey: "profiles.oneWindow")
         listsPins = store.bool(forKey: "pins.list")
         let meetings = store.bool(forKey: "pins.meetings")
         showsMeetingCountdown = meetings

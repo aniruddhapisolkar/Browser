@@ -95,7 +95,6 @@ struct SettingsPanel: View {
         static func named(_ name: String) -> Page? {
             switch name.lowercased() {
             case "downloads": return .general
-            case "profiles": return .spaces
             case "shortcuts", "mouse": return .keyboard
             case "signins", "sign-ins", "sign ins": return .signIns
             default: return Page(rawValue: name.lowercased())
@@ -1015,9 +1014,6 @@ struct SettingsPanel: View {
         case "spaces": Switch(on: $prefs.usesSpaces)
         case "signins.manage": Pill("Choose…") { query = ""; page = .signIns }
         case "spaces.commandNumbers": Switch(on: $prefs.spacesOnCommand)
-        case "profiles": Pill("New Profile…") { ProfileMenu.askNew() }
-        case "profiles.extensions": Switch(on: $prefs.profileExtensions)
-        case "profiles.oneWindow": Switch(on: $prefs.profilesInOneWindow)
         case "spaces.links": Switch(on: $prefs.sendsLinksToSpaces)
         case "spaces.buttons": Switch(on: $prefs.spaceButtons)
         case "spaces.dots": Switch(on: $prefs.spaceDots)
@@ -1268,11 +1264,6 @@ struct SettingsPanel: View {
                 .under()
         case "contacts.fill":
             if !searched, prefs.fillsCards { SavedCardsSettings(browser: browser).under() }
-        case "profiles":
-            if !searched || searching {
-                ProfileList(browser: browser)
-                    .under()
-            }
         case "spaces":
             if !searched, prefs.usesSpaces {
                 SpaceList(browser: browser)

@@ -91,7 +91,7 @@ enum SettingsIndex {
         .init(id: "video", page: .browsing, title: "Video", icon: "play.rectangle"),
         .init(id: "pages", page: .browsing, title: "Pages", icon: "doc.richtext"),
 
-        .init(id: "spaces", page: .spaces, title: "Spaces and profiles", icon: "rectangle.3.group"),
+        .init(id: "spaces", page: .spaces, title: "Spaces", icon: "rectangle.3.group"),
         .init(id: "pins", page: .spaces, title: "Pins", icon: "pin"),
         .init(id: "opening", page: .spaces, title: "Opening and starting", icon: "command"),
 
@@ -546,18 +546,6 @@ enum SettingsIndex {
               more: "⌘, ⇧⌘J, History, Archived Tabs and the bookmarks list come up there too while the spaces are out, rather than in a tab behind them. Spaces brings the panels back.",
               keys: [Preferences.spreadPagesKey],
               words: ["spaces", "side by side", "tray", "bookmarks", "downloads", "settings", "history", "archive", "panel", "spread"], advanced: true, within: "spaces.extras"),
-        .init(id: "profiles", group: "spaces", icon: "person.2",
-              title: "Profiles", detail: "Spaces with their own sign-ins, history and bookmarks",
-              more: "In windows of their own, unless Profiles in one window is on. Passwords and settings are shared. Separating extensions takes effect after you restart Search. Existing extensions stay in the first profile. The arrows beside each profile change their order, which the numbered shortcuts follow.",
-              words: ["profile", "accounts", "work", "personal", "reorder", "order", "shortcuts", "rename", "delete", "remove", "manage"], kind: .action),
-        .init(id: "profiles.extensions", group: "spaces", icon: "puzzlepiece.extension",
-              title: "Separate extensions by profile", detail: "Each profile has its own extensions and their data after you restart Search",
-              more: "Your current extensions stay in your first profile. Add the ones you want in each other profile in Settings › Extensions. Turn this off and restart to share the first profile’s extensions again. The other profiles keep their data.",
-              keys: ["profiles.extensions"], words: ["profiles", "extensions", "password manager", "work", "personal"], parent: "profiles", within: "profiles"),
-        .init(id: "profiles.oneWindow", group: "spaces", icon: "macwindow",
-              title: "Profiles in one window", detail: "Every profile's spaces in one window, switched in place",
-              more: "Choosing a space of another profile brings that profile's window into this one's place, so each keeps its own sign-ins. Closing it closes them all.",
-              keys: ["profiles.oneWindow"], words: ["arc", "profiles", "single window", "merge"], parent: "profiles", advanced: true),
         .init(id: "spaces.links", group: "spaces", icon: "arrow.triangle.branch",
               title: "Send links to a space", detail: "Links to sites you choose open in their space, with its sign-ins",
               more: "Links from other apps, and links a page in another space opens in a new tab. A site includes its subdomains. Typed addresses, links followed in their own tab and private tabs stay where they are. Right-click a tab to send its site to the space it is in. Everything else sends links from other apps that no site matches to one space.",
@@ -1108,10 +1096,8 @@ enum SettingsIndex {
         case "address.paneToolbars": return prefs.toolbar && prefs.splitView
         case "address.panelBeside": return prefs.toolbar
         case "address.panelToolbar": return prefs.toolbar && prefs.panelToolbarBeside
-        case "profiles.extensions":
             if #available(macOS 15.4, *) { return Profiles.shared.several }
             return false
-        case "profiles.oneWindow": return Profiles.shared.several
         case "spaces.links", "links.ask", "spaces.buttons", "spaces.spread", "spaces.wrap", "spaces.heading", "pins.sameTab", "signins.manage": return prefs.usesSpaces
         case "spaces.dots", "spaces.plus": return prefs.showsSpaceButtons
         case "spaces.buttons.everyProfile": return prefs.showsSpaceButtons && prefs.profilesInOneWindow && Profiles.shared.several
@@ -1181,8 +1167,6 @@ enum SettingsIndex {
         case "sidebar.floating": return "Only with the tabs down a side and Edge to edge"
         case "tabs.clickKeepsName": return "Only with the address bar always shown, and titles in the column or tabs across the top"
         case "tabs.clickRenames": return "Only with titles in the column or tabs across the top"
-        case "profiles.extensions": return "Needs macOS 15.4 or later and more than one profile"
-        case "profiles.oneWindow": return "Only with more than one profile"
         case "spaces.links", "links.ask", "spaces.buttons", "spaces.spread", "spaces.wrap", "spaces.heading", "pins.sameTab", "signins.manage": return "Only with Spaces on"
         case "spaces.dots", "spaces.plus": return "Only with One button per space on"
         case "spaces.buttons.everyProfile": return "Only with One button per space and Profiles in one window on"
@@ -1539,10 +1523,8 @@ extension SettingsIndex {
         case "scripting.setURL":
             guard let on = value as? Bool else { return false }
             prefs.scriptsSetAddress = on
-        case "profiles.extensions":
             guard #available(macOS 15.4, *), let on = value as? Bool else { return false }
             prefs.profileExtensions = on
-        case "profiles.oneWindow":
             guard let on = value as? Bool else { return false }
             prefs.profilesInOneWindow = on
         case "links.peek":
