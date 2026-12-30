@@ -701,9 +701,7 @@ final class Preferences: ObservableObject {
     /// corner when the window fills the screen, where macOS would otherwise
     /// keep them in the bar that comes down with the menu bar (idea 1679,
     /// see FullScreenLights). Off unless turned on.
-    @Published var lightsInFullScreen: Bool {
-        didSet { store.set(lightsInFullScreen, forKey: "window.lightsFullScreen") }
-    }
+    var lightsInFullScreen: Bool { get { false } set {} }
     /// In full screen, the menu bar macOS brings down at the top of the
     /// screen lies over the bars and the page, as until 1.0.17, rather than
     /// pushing them down by what came down (FullScreenReveal, #2112). Off
@@ -2376,7 +2374,6 @@ final class Preferences: ObservableObject {
         let width = store.object(forKey: "sidebar.width") as? Double ?? Double(Metrics.side)
         sideWidth = min(Metrics.sideMax, max(Metrics.sideMin, CGFloat(width)))
         cards = store.object(forKey: "layout.cards") as? Bool ?? true
-        lightsInFullScreen = store.bool(forKey: "window.lightsFullScreen")
         menuBarOverPage = store.bool(forKey: "window.menuBarOver")
         addressLine = store.bool(forKey: "address.shown")
         siteOnlyAddress = store.bool(forKey: "address.siteOnly")
@@ -2820,7 +2817,6 @@ final class Preferences: ObservableObject {
         take(\.sidePanelWidth, "sidepanel.width", (store.object(forKey: "sidepanel.width") as? Double).map { CGFloat($0) }
             .flatMap { Preferences.sidePanelWidths.contains($0) ? $0 : nil }, or: 380)
         take(\.cards, "layout.cards", store.object(forKey: "layout.cards") as? Bool, or: true)
-        take(\.lightsInFullScreen, store.bool(forKey: "window.lightsFullScreen"))
         take(\.menuBarOverPage, store.bool(forKey: "window.menuBarOver"))
         take(\.addressLine, store.bool(forKey: "address.shown"))
         take(\.siteOnlyAddress, store.bool(forKey: "address.siteOnly"))

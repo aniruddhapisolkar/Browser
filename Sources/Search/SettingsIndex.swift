@@ -208,10 +208,6 @@ enum SettingsIndex {
               title: "The page as a card", detail: "A little room around the page, with rounded corners",
               more: "Off, the page reaches the window's edges and the column is white with its hairline.",
               keys: ["layout.cards"], words: ["edge to edge", "rounded", "margin"], kind: .wide, parent: "tabs.layout"),
-        .init(id: "window.lightsFullScreen", group: "window", icon: "circle.grid.3x3.circle",
-              title: "Window buttons beside the tabs in full screen", detail: "Close and leave full screen without the pointer going to the top",
-              more: "When the window fills the screen, its three buttons stay where they are in a window, in the column's corner or before the tabs across the top. The menu bar still comes down at the top of the screen.",
-              keys: ["window.lightsFullScreen"], words: ["traffic lights", "window buttons", "close", "full screen", "fullscreen", "exit full screen", "red yellow green"], advanced: true, within: "window.column"),
         .init(id: "window.menuBarOver", group: "window", icon: "menubar.rectangle",
               title: "Menu bar over the page in full screen", detail: "The page stays still as the menu bar comes down, rather than moving down with it",
               more: "Off, the tabs, the bars and the page move down by what the menu bar brings down at the top of the screen, as in Safari and Chrome. On, it lies over them, as before 1.0.17.",
@@ -1821,9 +1817,6 @@ extension SettingsIndex {
         case "field.bookmarksAfter":
             guard let on = value as? Bool else { return false }
             prefs.bookmarksAfterHistory = on
-        case "window.lightsFullScreen":
-            guard let on = value as? Bool else { return false }
-            prefs.lightsInFullScreen = on
         case "scripting.setURL":
             guard let on = value as? Bool else { return false }
             prefs.scriptsSetAddress = on
