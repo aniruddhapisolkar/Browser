@@ -879,7 +879,6 @@ struct SettingsPanel: View {
                         get: { prefs.cards },
                         set: { on in withAnimation(Motion.glide) { prefs.cards = on } }
                      ))
-        case "window.menuBarOver": Switch(on: $prefs.menuBarOverPage)
         case "address.shown": Switch(on: $prefs.addressLine)
         case "address.siteOnly": Switch(on: $prefs.siteOnlyAddress)
         case "address.paneToolbars": Switch(on: $prefs.paneToolbars)

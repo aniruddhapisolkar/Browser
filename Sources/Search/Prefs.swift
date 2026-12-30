@@ -707,9 +707,7 @@ final class Preferences: ObservableObject {
     /// pushing them down by what came down (FullScreenReveal, #2112). Off
     /// unless turned on: the page then never moves as the menu bar comes
     /// and goes, and the top of the tabs is under it while it is down.
-    @Published var menuBarOverPage: Bool {
-        didSet { store.set(menuBarOverPage, forKey: "window.menuBarOver") }
-    }
+    var menuBarOverPage: Bool { get { false } set {} }
     /// In edge-to-edge mode (`cards == false`), keeps the hidden or folded
     /// vertical sidebar floating as a rounded card over the page (#1952).
     /// Off unless turned on.
@@ -2374,7 +2372,6 @@ final class Preferences: ObservableObject {
         let width = store.object(forKey: "sidebar.width") as? Double ?? Double(Metrics.side)
         sideWidth = min(Metrics.sideMax, max(Metrics.sideMin, CGFloat(width)))
         cards = store.object(forKey: "layout.cards") as? Bool ?? true
-        menuBarOverPage = store.bool(forKey: "window.menuBarOver")
         addressLine = store.bool(forKey: "address.shown")
         siteOnlyAddress = store.bool(forKey: "address.siteOnly")
         paneToolbars = store.bool(forKey: "address.paneToolbars")
@@ -2817,7 +2814,6 @@ final class Preferences: ObservableObject {
         take(\.sidePanelWidth, "sidepanel.width", (store.object(forKey: "sidepanel.width") as? Double).map { CGFloat($0) }
             .flatMap { Preferences.sidePanelWidths.contains($0) ? $0 : nil }, or: 380)
         take(\.cards, "layout.cards", store.object(forKey: "layout.cards") as? Bool, or: true)
-        take(\.menuBarOverPage, store.bool(forKey: "window.menuBarOver"))
         take(\.addressLine, store.bool(forKey: "address.shown"))
         take(\.siteOnlyAddress, store.bool(forKey: "address.siteOnly"))
         take(\.paneToolbars, store.bool(forKey: "address.paneToolbars"))
