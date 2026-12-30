@@ -1018,7 +1018,6 @@ struct SettingsPanel: View {
         case "pins.listedTiles": Switch(on: $prefs.listedPinsTiles)
         case "newtab.floating": Switch(on: $prefs.floatingNewTab)
         case "newtab.arc": Switch(on: $prefs.arcTabPopup)
-        case "field.bookmarksAfter": Switch(on: $prefs.bookmarksAfterHistory)
         case "note.sharedpins", "note.pinback": Always()
         default: EmptyView()
         }

@@ -2109,9 +2109,7 @@ final class Preferences: ObservableObject {
     /// The address field's list puts places from History first and your
     /// bookmarks after them (see Browser.placeOffers). Off unless asked for:
     /// bookmarks first is how the list has always been.
-    @Published var bookmarksAfterHistory: Bool {
-        didSet { store.set(bookmarksAfterHistory, forKey: "field.bookmarksAfter") }
-    }
+    var bookmarksAfterHistory: Bool { get { false } set {} }
     /// The floating field finds your open tabs and pins as you type, above
     /// the places a new tab would go, and Return goes to the open one, as
     /// Arc's ⌘T does (Browser.tabOffers). Off unless asked for.
@@ -2397,7 +2395,6 @@ final class Preferences: ObservableObject {
         bookmarksFromMenu = store.bool(forKey: "bookmarks.fromMenu")
         goToSelection = store.object(forKey: "menu.goToSelection") as? Bool ?? true
         offersOtherBrowsers = store.bool(forKey: "menu.otherBrowsers")
-        bookmarksAfterHistory = store.bool(forKey: "field.bookmarksAfter")
         downloadsOpening = store.string(forKey: "downloads.open").flatMap(DownloadsOpening.init(rawValue:)) ?? .tab
         let links = store.object(forKey: "links.show") as? Bool ?? true
         showsLinks = links
