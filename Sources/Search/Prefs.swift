@@ -1846,26 +1846,18 @@ final class Preferences: ObservableObject {
     }
     /// The bookmarks bar above the page (see BookmarksBar.swift). Off
     /// unless asked for.
-    @Published var bookmarksBar: Bool {
-        didSet { store.set(bookmarksBar, forKey: "bookmarks.bar") }
-    }
+    var bookmarksBar: Bool { get { true } set {} }
     /// The bookmarks bar at the top of the column instead of above the page:
     /// a row for each of its bookmarks and folders, in every space, before
     /// the pinned rows. Off unless asked for; Settings › Appearance › Tabs.
-    @Published var bookmarksInSidebar: Bool {
-        didSet { store.set(bookmarksInSidebar, forKey: "bookmarks.side") }
-    }
+    var bookmarksInSidebar: Bool { get { true } set {} }
     /// A click on a bookmark in the sidebar goes to the tab already on it.
     /// Off unless asked for.
-    @Published var sideBookmarksReuse: Bool {
-        didSet { store.set(sideBookmarksReuse, forKey: "bookmarks.side.reuse") }
-    }
+    var sideBookmarksReuse: Bool { get { true } set {} }
     /// The bookmarks bar above the page only while the tab on screen is a
     /// new one, as Chrome's and Edge's "Only on new tab" (idea 1082). Off
     /// unless asked for.
-    @Published var bookmarksNewTabOnly: Bool {
-        didSet { store.set(bookmarksNewTabOnly, forKey: "bookmarks.newTabOnly") }
-    }
+    var bookmarksNewTabOnly: Bool { get { false } set {} }
     /// Bookmark This Tab in a tab's right-click menu, and Bookmark This Page
     /// in the page's, beside ⇧⌘B. Off unless asked for.
     @Published var bookmarksFromMenu: Bool {
@@ -2725,11 +2717,7 @@ final class Preferences: ObservableObject {
         spaceForOtherLinks = store.string(forKey: SpaceRoutes.otherKey).flatMap(UUID.init)
         asksSpaceForLinks = store.bool(forKey: "links.ask")
         linkChoices = (store.array(forKey: "links.ask.last") ?? []).compactMap(LinkChooser.Choice.init(plist:))
-        bookmarksBar = store.bool(forKey: "bookmarks.bar")
-        bookmarksInSidebar = store.bool(forKey: "bookmarks.side")
-        sideBookmarksReuse = store.bool(forKey: "bookmarks.side.reuse")
         bookmarksIconsOnly = store.bool(forKey: "bookmarks.iconsOnly")
-        bookmarksNewTabOnly = store.bool(forKey: "bookmarks.newTabOnly")
         bookmarksFromMenu = store.bool(forKey: "bookmarks.fromMenu")
         goToSelection = store.object(forKey: "menu.goToSelection") as? Bool ?? true
         offersOtherBrowsers = store.bool(forKey: "menu.otherBrowsers")
@@ -2936,11 +2924,7 @@ final class Preferences: ObservableObject {
         take(\.showsPullRequestStatus, store.bool(forKey: "tabs.pullRequestStatus"))
         take(\.ringsKeptAwakeTabs, store.bool(forKey: "tabs.keepAwakeRing"))
         take(\.spacesOnCommand, store.bool(forKey: Preferences.spacesOnCommandKey))
-        take(\.bookmarksBar, store.bool(forKey: "bookmarks.bar"))
-        take(\.bookmarksInSidebar, store.bool(forKey: "bookmarks.side"))
-        take(\.sideBookmarksReuse, store.bool(forKey: "bookmarks.side.reuse"))
         take(\.bookmarksIconsOnly, store.bool(forKey: "bookmarks.iconsOnly"))
-        take(\.bookmarksNewTabOnly, store.bool(forKey: "bookmarks.newTabOnly"))
         take(\.folderKeepsOpen, store.bool(forKey: "pins.folderKeepsOpen"))
     }
 

@@ -436,30 +436,10 @@ enum SettingsIndex {
         .init(id: "tabs.pinCounts", group: "tablook", icon: "app.badge",
               title: "Show counts on pins", detail: "A pinned page's unread count, as a badge on its icon",
               keys: ["tabs.pinCounts"], words: ["badge", "unread", "count", "messages", "notifications", "pinned", "whatsapp"], kind: .note, findOnly: true),
-        .init(id: "bookmarks.bar", group: "tablook", icon: "bookmark",
-              title: "Show the bookmarks bar", detail: "Your bookmarks in a row above the page",
-              keys: ["bookmarks.bar"], words: ["favorites bar"]),
-        .init(id: "bookmarks.side", group: "tablook", icon: "list.bullet.rectangle",
-              title: "Show the bookmarks bar in the sidebar", detail: "At the top of the sidebar in every space, its folders opening inline",
-              more: "A row for each bookmark and folder on the bar, before your pinned rows, instead of above the page. A click on a folder opens it inline, its bookmarks and folders indented under it, and another click folds it away; folders stay open as you left them. With the sidebar icons only, a folder opens as a menu, as on the bar.",
-              keys: ["bookmarks.side"], words: ["favorites bar", "bookmarks toolbar", "sidebar", "column", "folders",
-                                                 "inline", "tree", "expand", "nested", "fold", "outline"],
-              parent: "bookmarks.bar"),
-        .init(id: "bookmarks.side.reuse", group: "tablook", icon: "arrow.right.square",
-              title: "Bookmarks go to their open tab", detail: "A click in the sidebar goes to the tab already on that page, if there is one",
-              keys: ["bookmarks.side.reuse"], words: ["switch to tab", "already open", "duplicate", "existing tab", "reuse"],
-              within: "bookmarks.side"),
-        .init(id: "bookmarks.extras", group: "tablook", icon: "bookmark",
-              title: "Bookmarks bar", detail: "Icons only, or only on new tabs",
-              kind: .wide, advanced: true),
         .init(id: "bookmarks.iconsOnly", group: "tablook", icon: "square.grid.2x2",
               title: "Show icons only on the bookmarks bar", detail: "Each bookmark as its site's icon, its name on hover",
               more: "Folders keep their names. With the bookmarks in the sidebar, they sit side by side there as tiles. A bookmark you renamed to nothing already shows its icon alone.",
-              keys: ["bookmarks.iconsOnly"], words: ["favorites bar", "bookmarks toolbar", "favicons", "compact", "icon only", "names", "titles"], advanced: true, within: "bookmarks.extras"),
-        .init(id: "bookmarks.newTabOnly", group: "tablook", icon: "plus.square",
-              title: "Show the bookmarks bar only on new tabs", detail: "Hidden while a page is open, as Chrome and Edge can",
-              more: "The bar comes back as soon as the tab on screen is a new one, also with the column folded away.",
-              keys: ["bookmarks.newTabOnly"], words: ["favorites bar", "bookmarks toolbar", "new tab", "only", "hide", "chrome", "edge"], advanced: true, within: "bookmarks.extras"),
+              keys: ["bookmarks.iconsOnly"], words: ["favorites bar", "bookmarks toolbar", "favicons", "compact", "icon only", "names", "titles"], advanced: true),
         .init(id: "motion.light", group: "motion", icon: "leaf",
               title: "Save power in Low Power Mode", detail: "Less animation when the Mac saves power or runs hot; idle tabs sleep sooner",
               more: "In Low Power Mode, or while the Mac runs hot. Pages are left as they are.",
@@ -1431,11 +1411,8 @@ enum SettingsIndex {
         case "tabs.preview": return prefs.sidebar
         case "sidebar.foldIcons", "sidebar.foldStays": return prefs.sidebar && !prefs.sideHides
         case "sidebar.icons.pills": return prefs.sidebar && !prefs.sideHides && prefs.foldsToIcons
-        case "bookmarks.side": return prefs.sidebar && prefs.bookmarksBar
-        case "bookmarks.side.reuse": return prefs.sideBookmarks
         // Icons only: on the bar above the page or in the column alike.
         case "bookmarks.iconsOnly": return prefs.bookmarksBar
-        case "bookmarks.newTabOnly": return prefs.bookmarksBar && !prefs.sideBookmarks
         case "passwords.generate": return strongPasswordHint(prefs) == nil
         case "passwords.fill.prove": return prefs.fillsPasswords
         case "passwords.apple.keep": return prefs.applePasswords
@@ -1505,7 +1482,6 @@ enum SettingsIndex {
         case "inspector.dark": return "Only while Search isn't set to Dark"
         case YouTubePiPSkip.key: return "Choose Search’s window under Browsing › The floating video"
         case "toolbar.left", "tabs.compact", "address.width", "window.top": return "Only with the tabs across the top"
-        case "bookmarks.extras": return "Only with the bookmarks bar shown"
         case "tabs.click": return "Only with titles in the column or tabs across the top"
         case "sidebar.roomy", "sidebar.doorsUp", "sidebar.foldButton", "sidebar.narrowIcons", "sidebar.arc": return "Only with titles in the column"
         case "sidebar.narrowIcons.helm": return "Only with Narrow to icons on and back, forward or reload beside the tabs"
@@ -1540,8 +1516,6 @@ enum SettingsIndex {
         case "links.peek.stays", "links.peek.mission": return "Only when links or pins open peeks"
         case "tabs.splitRow": return "Only with Drop a tab onto another to split them on"
         case "launcher.key", "launcher.inSearch": return "Only with the address field from any app on"
-        case "bookmarks.side": return "Only with the bookmarks bar shown and the tabs down a side"
-        case "bookmarks.side.reuse": return "Only with the bookmarks bar in the sidebar"
         case "pins.folderPeek": return "Only with the tabs down a side or tab groups on"
         case "pins.slash", "pins.listedTiles", "pins.folderKeepsOpen": return "Only with Pinned rows on"
         case "fullscreen.keepsWindow": return "Only when Full screen in this window is off"

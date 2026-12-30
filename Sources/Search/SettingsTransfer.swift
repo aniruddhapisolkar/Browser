@@ -104,9 +104,6 @@ struct SettingsTransfer: Codable, Equatable {
             "spacePlus": ("Add space button", \.spacePlus),
             "spaceHeading": ("Space heading", \.spaceHeading),
             "spreadDoor": ("Spaces overview button", \.spreadDoor),
-            "bookmarksInSidebar": ("Bookmarks in the sidebar", \.bookmarksInSidebar),
-            "sideBookmarksReuse": ("Sidebar bookmarks go to their open tab", \.sideBookmarksReuse),
-            "bookmarksNewTabOnly": ("Bookmarks on new tabs only", \.bookmarksNewTabOnly),
             "bookmarksIconsOnly": ("Bookmarks as icons", \.bookmarksIconsOnly),
 
             "floatingNewTab": ("Floating new tab", \.floatingNewTab),
@@ -194,7 +191,7 @@ struct SettingsTransfer: Codable, Equatable {
         Self(look: prefs.look.rawValue, sidebar: prefs.sidebar, sidebarPosition: prefs.sidePosition.rawValue,
              sidebarHides: prefs.sideHides, roomyTabs: prefs.roomyTabs,
              showsGroupColourBelowTabs: prefs.showsGroupColourBelowTabs, compactTabStrip: prefs.compactStrip,
-             navigationOnLeft: prefs.navigationLeft, showsBookmarksBar: prefs.bookmarksBar,
+             navigationOnLeft: prefs.navigationLeft, showsBookmarksBar: true,
              newTabPosition: prefs.newTabPlace.rawValue,
              newTabAfterCurrent: prefs.newTabAfterCurrent, groupsCommandLinks: prefs.groupsCommandLinks,
              sleepsTabs: prefs.sleepsTabs,
@@ -276,7 +273,6 @@ struct SettingsTransfer: Codable, Equatable {
         plan.set("Group colour below tabs", \.showsGroupColourBelowTabs, showsGroupColourBelowTabs)
         plan.set("Compact tab strip", \.compactStrip, compactTabStrip)
         plan.set("Navigation on the left", \.navigationLeft, navigationOnLeft)
-        plan.set("Bookmarks bar", \.bookmarksBar, showsBookmarksBar)
         plan.set("New tabs", \.newTabPlace, newTabPosition.flatMap(NewTabPlace.init(rawValue:))) { $0.rawValue.capitalized }
         plan.set("New tab after the current one", \.newTabAfterCurrent, newTabAfterCurrent)
         plan.set("Group links opened with ⌘", \.groupsCommandLinks, groupsCommandLinks)
