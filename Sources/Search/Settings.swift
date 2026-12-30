@@ -932,7 +932,6 @@ struct SettingsPanel: View {
             .labelsHidden()
             .pickerStyle(.menu)
             .fixedSize()
-        case "tabs.closeWindowWithPage": Switch(on: $prefs.closesWindowWithLastPage)
         case "tabs.closeUnderField": Switch(on: $prefs.closeUnderField)
         case "tabs.switcherBehindFirst": Switch(on: $prefs.switcherBehindFirst)
         case "tabs.switcherLeavesOutPins": Switch(on: $prefs.switcherLeavesOutPins)

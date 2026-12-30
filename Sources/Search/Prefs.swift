@@ -982,12 +982,7 @@ final class Preferences: ObservableObject {
     /// Chrome, rather than leaving an empty tab (#1839): the other end of
     /// keepWindowAfterLast, so turning one on turns the other off. Off
     /// unless asked for.
-    @Published var closesWindowWithLastPage: Bool {
-        didSet {
-            store.set(closesWindowWithLastPage, forKey: "tabs.closeWindowWithPage")
-            if closesWindowWithLastPage, keepWindowAfterLast { keepWindowAfterLast = false }
-        }
-    }
+    var closesWindowWithLastPage: Bool { get { false } set {} }
     /// ⌘W with the field ⌘L or ⌘K raised over a page closes that page, as
     /// in Safari and Chrome, rather than putting the field away first
     /// (#1840). ⌘T's floating new tab is still only dismissed. Off unless
@@ -2347,7 +2342,6 @@ final class Preferences: ObservableObject {
         lazyTabs = store.bool(forKey: "tabs.lazy")
         // Built in, with no switch since 27 Nov 2026; a choice made before stands (see Retired).
         newTabAfterLast = Retired.on("tabs.newAfterLast", store)
-        closesWindowWithLastPage = store.bool(forKey: "tabs.closeWindowWithPage") && !store.bool(forKey: "tabs.keepWindow")
         closeUnderField = store.bool(forKey: "tabs.closeUnderField")
         // Built in, with no switch since 27 Nov 2026; a choice made before stands (see Retired).
         undoReopensTab = Retired.on("tabs.undoReopens", store)
