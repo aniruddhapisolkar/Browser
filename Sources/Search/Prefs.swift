@@ -1022,9 +1022,7 @@ final class Preferences: ObservableObject {
     }
     /// A blank tab's site tiles, with icons, editable there (HomeTiles.swift).
     /// Off unless asked for.
-    @Published var homeTiles: Bool {
-        didSet { store.set(homeTiles, forKey: "home.tiles") }
-    }
+    var homeTiles: Bool { get { false } set {} }
     /// ⌘Z reopens the tab just closed, as in Safari, while closing it is
     /// still the last thing done (Browser.lastClose). On unless turned off.
     @Published var undoReopensTab: Bool {
@@ -2372,7 +2370,6 @@ final class Preferences: ObservableObject {
         undoReopensTab = Retired.on("tabs.undoReopens", store)
         // Built in, with no switch since 27 Nov 2026; a choice made before stands (see Retired).
         homeGrid = Retired.on("home.grid", store)
-        homeTiles = store.bool(forKey: "home.tiles")
         switcherBehindFirst = store.bool(forKey: "tabs.switcherBehindFirst")
         switcherLeavesOutPins = store.bool(forKey: "tabs.switcherLeavesOutPins")
         tabKeyPins = TabKeyPins(saved: store.string(forKey: TabKeyPins.key),

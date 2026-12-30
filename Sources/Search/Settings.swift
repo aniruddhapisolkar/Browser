@@ -938,7 +938,6 @@ struct SettingsPanel: View {
         case "tabs.closeGroupedTabs": Switch(on: $prefs.closesGroupedTabs)
         case "tabs.closeGoesBack": Switch(on: $prefs.closeGoesBack)
         case "tabs.closeAfterApp": Switch(on: $prefs.closesLeftoverTabs)
-        case "home.tiles": Switch(on: $prefs.homeTiles)
         case "tabs.switcherBehindFirst": Switch(on: $prefs.switcherBehindFirst)
         case "tabs.switcherLeavesOutPins": Switch(on: $prefs.switcherLeavesOutPins)
         case "tabs.numberStays": Switch(on: $prefs.tabNumberStays)
