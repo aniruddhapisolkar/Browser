@@ -1905,9 +1905,7 @@ final class Preferences: ObservableObject {
     }
     /// A folded pin folder's own pages in a small list beside it, when the
     /// pointer rests on its heading (FolderPeek.swift). Off unless turned on.
-    @Published var pinFolderPeek: Bool {
-        didSet { store.set(pinFolderPeek, forKey: "pins.folderPeek") }
-    }
+    var pinFolderPeek: Bool { get { true } set {} }
     /// A folded pin folder keeps its own pins that are open listed under
     /// its heading, and those of the folders inside it, as Arc does, until ⌘W
     /// puts one away (Tab.keptInView,
@@ -2328,7 +2326,6 @@ final class Preferences: ObservableObject {
         listedPinsTiles = store.bool(forKey: Preferences.listedPinsTilesKey)
         // Built in, with no switch since 27 Nov 2026; a choice made before stands (see Retired).
         pinFolders = Retired.on("pins.folders", store)
-        pinFolderPeek = store.bool(forKey: "pins.folderPeek")
         // "Pins keep their site": built in, with no switch since 27 Nov 2026
         // (see Retired). Its two keys are read as the switch read them (see
         // Retired.chosen). Nothing is written here.

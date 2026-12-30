@@ -1016,7 +1016,6 @@ struct SettingsPanel: View {
         // Turned on, macOS is asked whether Search may read Calendars; a no
         // leaves it off and says why.
         case "pins.listedTiles": Switch(on: $prefs.listedPinsTiles)
-        case "pins.folderPeek": Switch(on: $prefs.pinFolderPeek)
         case "newtab.floating": Switch(on: $prefs.floatingNewTab)
         case "field.window": Switch(on: $prefs.fieldOnWindow)
         case "newtab.high": Switch(on: $prefs.newTabFieldHigh)
