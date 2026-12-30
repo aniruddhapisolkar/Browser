@@ -16,7 +16,6 @@ struct ShieldSettings: View {
     }
 
     var body: some View {
-        Rule()
         Line("Sites it's off for", "Includes subdomains. Open pages change when reloaded.") {
             HStack(spacing: 8) {
                 TextField("Site", text: $site, prompt: Text(verbatim: "example.com"))

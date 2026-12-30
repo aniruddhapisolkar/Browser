@@ -1166,9 +1166,7 @@ final class Preferences: ObservableObject {
         didSet { store.set(clearKeepsFront, forKey: "tabs.clearKeepsFront") }
     }
     /// The ad blocker. On unless turned off; there is nothing else to it.
-    @Published var shielded: Bool {
-        didSet { store.set(shielded, forKey: "shield") }
-    }
+    var shielded: Bool { get { true } set {} }
     /// Settings › Privacy › Prevent cross-site tracking, turned off: WebKit's
     /// tracking prevention off, as Safari's same switch does (see
     /// Store.keepsSignIns). Off by default since 29 Nov 2026 (Drice): with it
@@ -2218,7 +2216,6 @@ final class Preferences: ObservableObject {
         tabsOutPinless = store.bool(forKey: "tabs.outPinless")
         tabRowDoubleClickLikeTitleBar = store.bool(forKey: "tabs.doubleClickTitleBar")
         clearKeepsFront = store.bool(forKey: "tabs.clearKeepsFront")
-        shielded = store.object(forKey: "shield") as? Bool ?? true
         let keeps = store.object(forKey: "sites.keep") as? Bool ?? true
         keepsSignIns = keeps
         // Before the first page is loaded into the store.

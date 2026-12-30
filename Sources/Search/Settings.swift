@@ -474,6 +474,17 @@ struct SettingsPanel: View {
                 ShortcutsPage(browser: browser, store: .shared, prefs: prefs)
             }
         case .privacy:
+            GroupBlock(title: "Blocking", icon: "shield.lefthalf.filled") {
+                Card {
+                    if let trouble = shield.trouble {
+                        Line(trouble, "Nothing is being blocked until this clears. Try again, or restart Search") {
+                            Pill("Try again") { shield.compile() }
+                        }
+                        Rule()
+                    }
+                    ShieldSettings()
+                }
+            }
             groups(of: page)
             GroupBlock(title: "Proxy", icon: "network") {
                 ProxySettings()
@@ -714,7 +725,6 @@ struct SettingsPanel: View {
             return isDefault ? "Search is the default browser on this Mac" : item.detail
         case "search.engine": return searchDetail
         case "search.keywords": return keywordDetail
-        case "shield": return shield.trouble ?? item.detail
         case "updates.version": return versionDetail
         default: return item.detail
         }
@@ -1048,7 +1058,6 @@ struct SettingsPanel: View {
                 }
                 prefs.fillsCards = true
             }))
-        case "shield": Switch(on: $prefs.shielded)
         case "sites.keep": Switch(on: Binding(get: { !prefs.keepsSignIns }, set: { prefs.keepsSignIns = !$0 }))
         case "privacy.clickIDs": Switch(on: $prefs.removesClickIDs)
         case "privacy.gpc": Switch(on: $prefs.sendsPrivacySignal)
@@ -1131,15 +1140,6 @@ struct SettingsPanel: View {
             // What ⌘T opens to, and the way back after an extension took
             // it. Only there while an extension offers a page.
             if !searched { HomePageLine(profile: browser.profileID) }
-        case "shield":
-            if let trouble = shield.trouble {
-                Rule()
-                Line(trouble, "Nothing is being blocked until this clears. Try again, or restart Search") {
-                    Pill("Try again") { shield.compile() }
-                }
-                .under()
-            }
-            if !searched { ShieldSettings().under() }
         case "privacy.forget":
             if !searched {
                 Group {
