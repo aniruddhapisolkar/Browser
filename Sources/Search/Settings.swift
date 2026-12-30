@@ -1011,7 +1011,6 @@ struct SettingsPanel: View {
         switch id {
         case "spaces": Switch(on: $prefs.usesSpaces)
         case "signins.manage": Pill("Choose…") { query = ""; page = .signIns }
-        case "spaces.commandNumbers": Switch(on: $prefs.spacesOnCommand)
         case "spaces.links": Switch(on: $prefs.sendsLinksToSpaces)
         case "spaces.buttons": Switch(on: $prefs.spaceButtons)
         case "spaces.dots": Switch(on: $prefs.spaceDots)

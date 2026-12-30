@@ -1875,9 +1875,7 @@ final class Preferences: ObservableObject {
     }
     /// ⌘1–⌘9 switch spaces and ⌃1–⌃9 pick tabs, as in Arc: the two swapped,
     /// while spaces are on (KeyCombo.spacesOnCommand). Off unless asked for.
-    @Published var spacesOnCommand: Bool {
-        didSet { store.set(spacesOnCommand, forKey: Preferences.spacesOnCommandKey) }
-    }
+    var spacesOnCommand: Bool { get { false } set {} }
     static let spacesOnCommandKey = "spaces.commandNumbers"
     var profileExtensions: Bool { get { false } set {} }
 
@@ -2355,7 +2353,6 @@ final class Preferences: ObservableObject {
         // existed; they are not asked to sit through it.
         welcomed = store.bool(forKey: "welcomed") || store.object(forKey: "glyph") != nil
         usesSpaces = store.bool(forKey: "spaces")
-        spacesOnCommand = store.bool(forKey: Preferences.spacesOnCommandKey)
         listsPins = store.bool(forKey: "pins.list")
         let meetings = store.bool(forKey: "pins.meetings")
         let skipped = store.stringArray(forKey: "pins.meetings.skip") ?? []
@@ -2624,7 +2621,6 @@ final class Preferences: ObservableObject {
         take(\.tabRowDoubleClickLikeTitleBar, store.bool(forKey: "tabs.doubleClickTitleBar"))
         take(\.clearKeepsFront, store.bool(forKey: "tabs.clearKeepsFront"))
         take(\.copiesSelectedTabAddresses, store.bool(forKey: "tabs.copySelectedAddresses"))
-        take(\.spacesOnCommand, store.bool(forKey: Preferences.spacesOnCommandKey))
         take(\.bookmarksIconsOnly, store.bool(forKey: "bookmarks.iconsOnly"))
         take(\.folderKeepsOpen, store.bool(forKey: "pins.folderKeepsOpen"))
     }
