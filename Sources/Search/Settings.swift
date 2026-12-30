@@ -929,11 +929,6 @@ struct SettingsPanel: View {
                 set: { on in withAnimation(Motion.glide) { prefs.arcSidebar = on } }
             ))
         case "sidebar.still": Switch(on: $prefs.columnStill)
-        case "sidebar.evenHelm":
-            Switch(on: Binding(
-                get: { prefs.evenHelm },
-                set: { on in withAnimation(Motion.glide) { prefs.evenHelm = on } }
-            ))
         case "extensions.atAddress":
             Switch(on: Binding(
                 get: { prefs.extensionsAtAddress },

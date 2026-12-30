@@ -510,9 +510,7 @@ final class Preferences: ObservableObject {
     /// each in an equal share of that row, 4 points apart as the pinned
     /// squares are, rather than together from its first edge (#2335). Off
     /// unless asked for.
-    @Published var evenHelm: Bool {
-        didSet { store.set(evenHelm, forKey: "sidebar.evenHelm") }
-    }
+    var evenHelm: Bool { get { false } set {} }
     /// The empty column under the tabs no longer moves the window: a press
     /// there that slips a little is still a click, the window stays put, and
     /// the window moves by its top band only (#2475). Off unless asked for.
@@ -2352,7 +2350,6 @@ final class Preferences: ObservableObject {
         roomySquares = store.object(forKey: "sidebar.roomy.squares") as? Bool ?? true
         pinCorner = store.string(forKey: Preferences.pinCornerKey).flatMap(PinCorner.init) ?? .rounded
         pinSize = store.string(forKey: Preferences.pinSizeKey).flatMap(PinSize.init) ?? .compact
-        evenHelm = store.bool(forKey: "sidebar.evenHelm")
         columnStill = store.bool(forKey: "sidebar.still")
         wheelZoom = store.bool(forKey: "wheel.zoom")
         extensionsAtAddress = store.bool(forKey: "extensions.atAddress")
@@ -2791,7 +2788,6 @@ final class Preferences: ObservableObject {
         take(\.roomySquares, "sidebar.roomy.squares", store.object(forKey: "sidebar.roomy.squares") as? Bool, or: true)
         take(\.pinCorner, Preferences.pinCornerKey, store.string(forKey: Preferences.pinCornerKey).flatMap(PinCorner.init), or: .rounded)
         take(\.pinSize, Preferences.pinSizeKey, store.string(forKey: Preferences.pinSizeKey).flatMap(PinSize.init), or: .compact)
-        take(\.evenHelm, store.bool(forKey: "sidebar.evenHelm"))
         take(\.columnStill, store.bool(forKey: "sidebar.still"))
         take(\.wheelZoom, store.bool(forKey: "wheel.zoom"))
         take(\.extensionsAtAddress, store.bool(forKey: "extensions.atAddress"))
