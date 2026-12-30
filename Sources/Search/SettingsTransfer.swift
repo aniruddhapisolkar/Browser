@@ -63,7 +63,6 @@ struct SettingsTransfer: Codable, Equatable {
             "panelToolbar": ("Side Panel toolbar", \.panelToolbar),
             "floatingAddressOnCommand": ("Floating address field on ⌘L", \.floatingAddressOnCommand),
             "floatingAddressOnClick": ("Floating field on address click", \.floatingAddressOnClick),
-            "newTabRowOnTop": ("New tab row at the top", \.newTabRowOnTop),
 
             "showsTabShortcuts": ("Tab numbers while ⌘ is held", \.showsTabShortcuts),
             "showsTabMemory": ("Tab memory on hover", \.showsTabMemory),

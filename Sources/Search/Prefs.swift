@@ -934,7 +934,7 @@ final class Preferences: ObservableObject {
     /// The New tab row above the column's tabs instead of under the last
     /// tab, wherever new tabs open. Off unless chosen; New tab position on
     /// Top still puts it there too (#2080).
-    @Published var newTabRowOnTop: Bool { didSet { store.set(newTabRowOnTop, forKey: "column.newTab.top") } }
+    var newTabRowOnTop: Bool { get { false } set {} }
     /// The profile's badge is drawn: several profiles, and not hidden.
     var showsProfileDoor: Bool { Profiles.shared.several && !hidesProfileDoor }
     /// Tabs you haven't pinned, named or grouped close once left alone this
@@ -2367,7 +2367,6 @@ final class Preferences: ObservableObject {
         dimsWaitingPins = store.bool(forKey: "tabs.sleep.dimWaitingPins")
         pageLimit = PageLimit.chosen
         sleepsSelfSaving = store.bool(forKey: "tabs.sleep.selfSaving")
-        newTabRowOnTop = store.bool(forKey: "column.newTab.top")
         tabLife = TabLife(rawValue: store.integer(forKey: "tabs.close.after")) ?? .never
         sleepPace = SleepPace.chosen
         lazyTabs = store.bool(forKey: "tabs.lazy")
