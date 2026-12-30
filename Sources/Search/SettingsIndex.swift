@@ -192,10 +192,6 @@ enum SettingsIndex {
         .init(id: "look", group: "theme", icon: "circle.lefthalf.filled",
               title: "Appearance", detail: "Light or dark. Pages follow it too",
               keys: ["look"], words: ["dark mode", "light mode", "theme"], kind: .wide),
-        .init(id: "pages.dusk", group: "theme", icon: "moon",
-              title: "Darken pages that stay light", detail: "Pages with no dark look of their own are darkened too",
-              more: "Sites with a dark look of their own already follow it. ⇧⌘D for the site you're on, ⌥⇧⌘D to pause everywhere.",
-              keys: ["pages.dusk"], words: ["dark", "dusk", "night"], parent: "look"),
         .init(id: "inspector.colors", group: "theme", icon: "hammer",
               title: "Web Inspector", detail: "Colours like Chrome's, and dark even when Search is light",
               kind: .wide, advanced: true),
@@ -1415,7 +1411,6 @@ enum SettingsIndex {
         }
         switch item.id {
         // Shown while on whatever the look, so it can always be turned off.
-        case "pages.dusk": return prefs.look != .light || prefs.darkensPages
         case "inspector.dark": return prefs.look != .dark
         case YouTubePiPSkip.key: return prefs.floatStyle == .search
         case SpotifyRowStyle.key: return prefs.showsSpotifyPlayer && prefs.sidebar && !prefs.sideIcons
@@ -1524,7 +1519,6 @@ enum SettingsIndex {
     static func needs(_ item: SettingsItem) -> String {
         switch item.id {
         case "passwords.generate": return item.more ?? item.detail
-        case "pages.dusk": return "Only while Search isn't set to Light"
         case "inspector.dark": return "Only while Search isn't set to Dark"
         case YouTubePiPSkip.key: return "Choose Search’s window under Browsing › The floating video"
         case "toolbar.left", "tabs.compact", "address.width", "window.top": return "Only with the tabs across the top"

@@ -1481,12 +1481,7 @@ final class Preferences: ObservableObject {
 
     /// Pages with no dark look of their own darkened while the frame is
     /// dark (see Dusk.swift). Off unless asked for.
-    @Published var darkensPages: Bool {
-        didSet {
-            store.set(darkensPages, forKey: "pages.dusk")
-            Dusk.shared.on = darkensPages
-        }
-    }
+    var darkensPages: Bool { get { true } set {} }
 
     /// Capture… in the View menu (see Snap.swift). On unless turned off.
     @Published var capturesPages: Bool {
@@ -2760,9 +2755,7 @@ final class Preferences: ObservableObject {
         let links = store.object(forKey: "links.show") as? Bool ?? true
         showsLinks = links
         HoveredLink.on = links
-        let dusk = store.bool(forKey: "pages.dusk")
-        darkensPages = dusk
-        Dusk.shared.on = dusk
+        Dusk.shared.on = true
         // Built in, with no switch since 27 Nov 2026; a choice made before stands (see Retired).
         capturesPages = Retired.on("pages.capture", store)
         copiesCapturesOnly = store.bool(forKey: "pages.capture.copyOnly")
