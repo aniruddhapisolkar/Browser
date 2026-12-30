@@ -71,7 +71,6 @@ struct SettingsTransfer: Codable, Equatable {
             "bookmarksIconsOnly": ("Bookmarks as icons", \.bookmarksIconsOnly),
 
             "floatingNewTab": ("Floating new tab", \.floatingNewTab),
-            "fieldOnWindow": ("Address field on the window", \.fieldOnWindow),
             "newTabFieldHigh": ("New tab field higher up", \.newTabFieldHigh),
             "fieldHidesPage": ("Hide the page behind the field", \.fieldHidesPage),
         ]

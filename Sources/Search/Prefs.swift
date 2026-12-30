@@ -2061,9 +2061,7 @@ final class Preferences: ObservableObject {
     /// The field raised over a page (⌘T floating, ⌘L) centred on the whole
     /// window and nearer the top, as Arc and Zen have it, rather than on
     /// the page beside the column (idea 753). Off unless asked for.
-    @Published var fieldOnWindow: Bool {
-        didSet { store.set(fieldOnWindow, forKey: "field.window") }
-    }
+    var fieldOnWindow: Bool { get { false } set {} }
     /// An empty tab's field higher up the window, where The field in the
     /// middle of the window puts ⌘L's, rather than a little above the
     /// middle: a picture behind new tabs (Settings › Themes) keeps its
@@ -2337,7 +2335,6 @@ final class Preferences: ObservableObject {
         // Built in, with no switch since 27 Nov 2026; a choice made before stands (see Retired).
         commandBar = Retired.on("commandbar", store)
         floatingNewTab = store.bool(forKey: "newtab.floating")
-        fieldOnWindow = store.bool(forKey: "field.window")
         newTabFieldHigh = store.bool(forKey: "newtab.high")
         fieldHidesPage = Retired.off("field.hidesPage", store)
         launcher = store.bool(forKey: "launcher.on")
