@@ -716,7 +716,6 @@ struct SettingsPanel: View {
             return isDefault ? "Search is the default browser on this Mac" : item.detail
         case "search.engine": return searchDetail
         case "search.shift": return shiftDetail
-        case "search.suggest": return suggestDetail
         case "search.keywords": return keywordDetail
         case "passwords.save": return savingDetail
         case "passkeys":
@@ -988,7 +987,6 @@ struct SettingsPanel: View {
             .labelsHidden()
             .pickerStyle(.menu)
             .fixedSize()
-        case "search.suggest": Switch(on: $prefs.engineSuggests)
         case "field.top": Switch(on: $prefs.returnTakesTop)
         case "search.keywords":
             if draft == nil {

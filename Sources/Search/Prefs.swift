@@ -1090,9 +1090,7 @@ final class Preferences: ObservableObject {
     /// Suggestions from the search engine under the address field, as you
     /// type (see EngineSuggest.swift). Off unless asked for: what is typed
     /// is sent to the engine while it is typed.
-    @Published var engineSuggests: Bool {
-        didSet { store.set(engineSuggests, forKey: "search.suggest") }
-    }
+    var engineSuggests: Bool { get { false } set {} }
     /// Numbers beside tabs while Command is held. Off unless asked for.
     var showsTabShortcuts: Bool { get { false } set {} }
     /// Copy Address uses the tab selection when it contains several addresses.
@@ -2321,7 +2319,6 @@ final class Preferences: ObservableObject {
         newTabPlace = store.string(forKey: "tabs.newPlace").flatMap(NewTabPlace.init(rawValue:)) ?? .next
         startsFresh = store.bool(forKey: Preferences.freshKey)
         findCenters = store.bool(forKey: Preferences.findCenterKey)
-        engineSuggests = store.bool(forKey: "search.suggest")
         siteNotifications = store.object(forKey: "notifications.ask") as? Bool ?? true
         webMIDI = store.bool(forKey: WebMIDI.key)
         copiesSelectedTabAddresses = store.bool(forKey: "tabs.copySelectedAddresses")
