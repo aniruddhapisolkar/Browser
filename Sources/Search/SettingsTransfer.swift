@@ -66,7 +66,6 @@ struct SettingsTransfer: Codable, Equatable {
 
             "showsReading": ("Reading progress", \.showsReading),
             "showsPinCounts": ("Unread counts on pins", \.showsPinCounts),
-            "tabPreviews": ("Tab previews", \.tabPreviews),
             "listsPins": ("Pins as a list", \.listsPins),
             "listedPinsTiles": ("Tiles for listed pins", \.listedPinsTiles),
             "bookmarksIconsOnly": ("Bookmarks as icons", \.bookmarksIconsOnly),

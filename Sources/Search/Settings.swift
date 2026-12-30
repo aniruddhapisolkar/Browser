@@ -1017,7 +1017,6 @@ struct SettingsPanel: View {
         // leaves it off and says why.
         case "pins.listedTiles": Switch(on: $prefs.listedPinsTiles)
         case "pins.folderPeek": Switch(on: $prefs.pinFolderPeek)
-        case "tabs.preview": Switch(on: $prefs.tabPreviews)
         case "pins.folderKeepsOpen": Switch(on: $prefs.folderKeepsOpen)
         case "newtab.floating": Switch(on: $prefs.floatingNewTab)
         case "field.window": Switch(on: $prefs.fieldOnWindow)

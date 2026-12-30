@@ -1919,9 +1919,7 @@ final class Preferences: ObservableObject {
     /// the column, a tile in the column of icons, a page in a peek list.
     /// Off unless turned on: a card under the pointer on every tab is a
     /// change of look (#2057).
-    @Published var tabPreviews: Bool {
-        didSet { store.set(tabPreviews, forKey: "tabs.preview") }
-    }
+    var tabPreviews: Bool { get { false } set {} }
     /// A pin goes back to the page it was pinned at when it is closed with
     /// ⌘W and when Search opens again, as Arc's pins do, rather than keeping
     /// wherever it was taken since. The other half of "Pins keep their
@@ -2334,7 +2332,6 @@ final class Preferences: ObservableObject {
         pinFolders = Retired.on("pins.folders", store)
         pinFolderPeek = store.bool(forKey: "pins.folderPeek")
         folderKeepsOpen = store.bool(forKey: "pins.folderKeepsOpen")
-        tabPreviews = store.bool(forKey: "tabs.preview")
         // "Pins keep their site": built in, with no switch since 27 Nov 2026
         // (see Retired). Its two keys are read as the switch read them (see
         // Retired.chosen). Nothing is written here.
