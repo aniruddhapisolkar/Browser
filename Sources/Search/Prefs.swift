@@ -1932,9 +1932,7 @@ final class Preferences: ObservableObject {
     /// ⌘-click on a pin opens a new tab at its address (or moves a wandered
     /// pin into the loose tabs), as in Arc. Off, ⌘-click adds the pin to the
     /// tab selection.
-    @Published var pinCommandOpensTab: Bool {
-        didSet { store.set(pinCommandOpensTab, forKey: "pins.commandNewTab") }
-    }
+    var pinCommandOpensTab: Bool { get { false } set {} }
     /// A plain click on a link in a pinned tab, loose or in a pin folder,
     /// opens the page in a new tab among the loose ones rather than in the
     /// pin (idea 1039). Only a click taking the pin to another page: a
@@ -2341,7 +2339,6 @@ final class Preferences: ObservableObject {
         pinFolderPeek = store.bool(forKey: "pins.folderPeek")
         folderKeepsOpen = store.bool(forKey: "pins.folderKeepsOpen")
         tabPreviews = store.bool(forKey: "tabs.preview")
-        pinCommandOpensTab = store.bool(forKey: "pins.commandNewTab")
         pinLinksOpenTabs = store.bool(forKey: "pins.linksNewTab")
         pinCrossDeletes = store.bool(forKey: "pins.crossDeletes")
         // "Pins keep their site": built in, with no switch since 27 Nov 2026
