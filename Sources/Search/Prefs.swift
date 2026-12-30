@@ -1947,9 +1947,7 @@ final class Preferences: ObservableObject {
     /// A pinned row wears a cross rather than a minus, and the cross deletes
     /// the pin, as the tab menu's Delete does (idea 1453); a pin put down
     /// keeps its cross too. Off, the minus puts the pin down, as in Arc.
-    @Published var pinCrossDeletes: Bool {
-        didSet { store.set(pinCrossDeletes, forKey: "pins.crossDeletes") }
-    }
+    var pinCrossDeletes: Bool { get { false } set {} }
     /// A pinned row away from the page it was pinned at wears a slash
     /// between its icon and its title, as Arc's pinned tabs do (SideRow).
     /// Off unless asked for: the row is as it was, its icon the way back.
@@ -2337,7 +2335,6 @@ final class Preferences: ObservableObject {
         pinFolderPeek = store.bool(forKey: "pins.folderPeek")
         folderKeepsOpen = store.bool(forKey: "pins.folderKeepsOpen")
         tabPreviews = store.bool(forKey: "tabs.preview")
-        pinCrossDeletes = store.bool(forKey: "pins.crossDeletes")
         // "Pins keep their site": built in, with no switch since 27 Nov 2026
         // (see Retired). Its two keys are read as the switch read them (see
         // Retired.chosen). Nothing is written here.
