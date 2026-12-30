@@ -55,7 +55,6 @@ struct SettingsTransfer: Codable, Equatable {
             "extensionsAtAddress": ("Extensions by the address", \.extensionsAtAddress),
             "extensionsAtTop": ("Extensions at the top", \.extensionsAtTop),
             "arcSidebar": ("Arc-style sidebar", \.arcSidebar),
-            "foldStaysPut": ("Only ⌘S brings the folded column back", \.foldStaysPut),
 
             "cards": ("Page cards", \.cards),
             "cardsInFullScreen": ("Keep the card in full screen", \.cardsInFullScreen),

@@ -617,9 +617,7 @@ final class Preferences: ObservableObject {
     /// window's edge, or flung past it, leaves it folded. Off unless asked
     /// for; Settings › Appearance › Tabs › The column. A column hidden until
     /// the edge still comes from the edge, which is what that one is for.
-    @Published var foldStaysPut: Bool {
-        didSet { store.set(foldStaysPut, forKey: "sidebar.foldStays") }
-    }
+    var foldStaysPut: Bool { get { false } set {} }
     /// "Opened in a new tab" on the window's line when a link opens behind
     /// the folded column (#1773); on unless turned off (#1897).
     var saysOpenedBehind: Bool { get { true } set {} }
@@ -2375,7 +2373,6 @@ final class Preferences: ObservableObject {
         arcSidebar = store.bool(forKey: Preferences.arcSidebarKey)
         sideIcons = store.bool(forKey: "sidebar.icons")
         iconsTurnedByFold = store.bool(forKey: "sidebar.foldTurned")
-        foldStaysPut = store.bool(forKey: "sidebar.foldStays")
         narrowed = store.bool(forKey: "sidebar.narrowed")
         // Built in, with no switch since 27 Nov 2026; a choice made before stands (see Retired).
         showsPlayer = Retired.on("sidebar.player", store)
@@ -2823,7 +2820,6 @@ final class Preferences: ObservableObject {
         let foldTurned = store.bool(forKey: "sidebar.foldTurned")
         take(\.sideIcons, store.bool(forKey: "sidebar.icons"))
         take(\.iconsTurnedByFold, foldTurned)
-        take(\.foldStaysPut, store.bool(forKey: "sidebar.foldStays"))
         take(\.narrowed, store.bool(forKey: "sidebar.narrowed"))
         take(\.expandPlayers, store.bool(forKey: "sidebar.expandPlayers"))
         take(\.showsSpotifyPlayer, store.bool(forKey: SpotifyPlayer.settingKey))
