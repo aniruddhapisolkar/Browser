@@ -1172,12 +1172,7 @@ final class Preferences: ObservableObject {
     /// Store.keepsSignIns). Off by default since 29 Nov 2026 (Drice): with it
     /// on, YouTube asked for consent on every visit and sites reached from a
     /// Google link lost their sign-in; a choice made before stands.
-    @Published var keepsSignIns: Bool {
-        didSet {
-            store.set(keepsSignIns, forKey: "sites.keep")
-            Store.keepsSignIns = keepsSignIns
-        }
-    }
+    var keepsSignIns: Bool { get { false } set {} }
     /// Global Privacy Control sent with every request (see Privacy.swift).
     /// On unless turned off.
     @Published var sendsPrivacySignal: Bool {
@@ -2217,7 +2212,6 @@ final class Preferences: ObservableObject {
         tabRowDoubleClickLikeTitleBar = store.bool(forKey: "tabs.doubleClickTitleBar")
         clearKeepsFront = store.bool(forKey: "tabs.clearKeepsFront")
         let keeps = store.object(forKey: "sites.keep") as? Bool ?? true
-        keepsSignIns = keeps
         // Before the first page is loaded into the store.
         Store.keepsSignIns = keeps
         Spaces.everyStore.forEach(Store.followCookies)

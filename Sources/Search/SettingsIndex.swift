@@ -568,10 +568,6 @@ enum SettingsIndex {
               within: "contacts.fill"),
 
         // Privacy
-        .init(id: "sites.keep", group: "blocking", icon: "eye.slash",
-              title: "Stop trackers following you between sites", detail: "Off unless turned on, as in Chrome. Private tabs keep it on",
-              more: "On, as in Safari, a site you mostly reach from a tracker's link (YouTube from Google, GitHub from a sign-in button) can lose its saved preferences, and in time its sign-in, after a week of browsing without a click or typing on it. Off, sites you rarely open keep their sign-ins, and trackers inside other sites can follow you across them again, as in Chrome.",
-              keys: ["sites.keep"], words: ["itp", "cookies", "tracking", "cross-site", "intelligent tracking prevention"]),
         .init(id: "privacy.clickIDs", group: "blocking", icon: "scissors",
               title: "Remove click trackers from links", detail: "Takes tracking codes (gclid, fbclid) out of links. Private tabs always",
               more: "The IDs an ad network adds to a link so the site can tell whose click it was. Campaign tags (utm_) stay, as in Safari.",
