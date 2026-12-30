@@ -2187,9 +2187,7 @@ final class Preferences: ObservableObject {
     /// Return in the address field goes to the row on top of its list, as
     /// Arc's command bar does, instead of searching for the words typed
     /// (Browser.pickTop, #1556). Off unless asked for.
-    @Published var returnTakesTop: Bool {
-        didSet { store.set(returnTakesTop, forKey: "field.top") }
-    }
+    var returnTakesTop: Bool { get { false } set {} }
 
     init() {
         Preferences.settleLittleLinks(in: store)
@@ -2423,7 +2421,6 @@ final class Preferences: ObservableObject {
         launcherKey = store.data(forKey: "launcher.key").flatMap { try? JSONDecoder().decode(LauncherKey.self, from: $0) }
         recentInNewTab = Retired.on("newtab.recent", store)
         arcTabPopup = store.bool(forKey: "newtab.arc")
-        returnTakesTop = store.bool(forKey: "field.top")
         // Built in, with no switch since 27 Nov 2026; a choice made before stands (see Retired).
         let history = Retired.on("swipe.history", store)
         holdsHistory = history
