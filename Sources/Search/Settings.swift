@@ -23,7 +23,6 @@ struct SettingsPanel: View {
     @Environment(\.asTab) private var asTab
 
     @ObservedObject private var updater = Updater.shared
-    @ObservedObject private var spotify = SpotifyPlayer.shared
     @ObservedObject private var shield = Shield.shared
     /// The keys rows name, as Settings › Shortcuts has them now.
     @ObservedObject private var shortcuts = ShortcutStore.shared
@@ -731,11 +730,6 @@ struct SettingsPanel: View {
         case "shield": return shield.trouble ?? item.detail
         case "updates.version": return versionDetail
         case "arc.import": return arcHere ? item.detail : "Arc isn't on this Mac. Bring Things Over can read an export"
-        case SpotifyPlayer.settingKey:
-            // Denied once in macOS's question: say where to allow it again.
-            return prefs.showsSpotifyPlayer && spotify.permission == .denied
-                ? "macOS didn't allow it: System Settings › Privacy & Security › Automation"
-                : item.detail
         default: return item.detail
         }
     }
@@ -868,9 +862,6 @@ struct SettingsPanel: View {
                         }
                      ))
         case "sidebar.hides": Switch(on: $prefs.sideHides)
-        case SpotifyPlayer.settingKey: Switch(on: $prefs.showsSpotifyPlayer)
-        case SpotifyRowStyle.key:
-            Segmented(options: SpotifyRowStyle.allCases.map { ($0, $0.title) }, selection: $prefs.spotifyRowStyle)
         case "layout.cards":
             Pictures(options: [(true, "As a card", AnyView(CardPicture(card: true))),
                                (false, "Edge to edge", AnyView(CardPicture(card: false)))],

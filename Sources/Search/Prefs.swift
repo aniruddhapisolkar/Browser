@@ -655,12 +655,7 @@ final class Preferences: ObservableObject {
     /// The Spotify app's song shows at the foot of the sidebar too, with its
     /// pause (see Spotify.swift). Off until turned on: it asks macOS to let
     /// Search control Spotify.
-    @Published var showsSpotifyPlayer: Bool {
-        didSet {
-            store.set(showsSpotifyPlayer, forKey: SpotifyPlayer.settingKey)
-            SpotifyPlayer.shared.setEnabled(showsSpotifyPlayer)
-        }
-    }
+    var showsSpotifyPlayer: Bool { get { false } set {} }
     /// Thin, or taller with the album cover and two lines (Spotify.swift).
     /// Thin unless chosen.
     @Published var spotifyRowStyle: SpotifyRowStyle {
@@ -2349,7 +2344,6 @@ final class Preferences: ObservableObject {
         narrowed = store.bool(forKey: "sidebar.narrowed")
         // Built in, with no switch since 27 Nov 2026; a choice made before stands (see Retired).
         showsPlayer = Retired.on("sidebar.player", store)
-        showsSpotifyPlayer = store.bool(forKey: SpotifyPlayer.settingKey)
         spotifyRowStyle = store.string(forKey: SpotifyRowStyle.key).flatMap(SpotifyRowStyle.init) ?? .thin
         let width = store.object(forKey: "sidebar.width") as? Double ?? Double(Metrics.side)
         sideWidth = min(Metrics.sideMax, max(Metrics.sideMin, CGFloat(width)))
@@ -2783,7 +2777,6 @@ final class Preferences: ObservableObject {
         take(\.sideIcons, store.bool(forKey: "sidebar.icons"))
         take(\.iconsTurnedByFold, foldTurned)
         take(\.narrowed, store.bool(forKey: "sidebar.narrowed"))
-        take(\.showsSpotifyPlayer, store.bool(forKey: SpotifyPlayer.settingKey))
         take(\.spotifyRowStyle, SpotifyRowStyle.key, store.string(forKey: SpotifyRowStyle.key).flatMap(SpotifyRowStyle.init), or: .thin)
         take(\.sideWidth, "sidebar.width", (store.object(forKey: "sidebar.width") as? Double).map { CGFloat($0) }
             .flatMap { (Metrics.sideMin...Metrics.sideMax).contains($0) ? $0 : nil }, or: Metrics.side)

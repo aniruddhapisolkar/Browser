@@ -201,9 +201,6 @@ enum SettingsIndex {
         .init(id: "sidebar.hides", group: "window", icon: "sidebar.squares.left",
               title: "Hide the column until the pointer reaches the edge", detail: "The page takes the whole window; ⌘S keeps the tabs out",
               keys: ["sidebar.hides"], words: ["auto hide", "sidebar"], parent: "tabs.layout"),
-        .init(id: "window.column", group: "window", icon: "sidebar.left",
-              title: "The column", detail: "How it folds and slides, its buttons, and the card in full screen",
-              kind: .wide, advanced: true),
         .init(id: "layout.cards", group: "window", icon: "rectangle.inset.filled",
               title: "The page as a card", detail: "A little room around the page, with rounded corners",
               more: "Off, the page reaches the window's edges and the column is white with its hairline.",
@@ -324,18 +321,6 @@ enum SettingsIndex {
               title: "What's playing in other tabs", detail: "At the foot of the sidebar, to pause it, play it again or go to it",
               more: "A tab playing sound while you're on another one shows above the sidebar's foot.",
               keys: ["sidebar.player"], words: ["media", "music", "now playing", "pause", "player", "sound", "audio"], kind: .note, findOnly: true),
-        .init(id: SpotifyPlayer.settingKey, group: "window", icon: "music.note",
-              title: "Spotify in the sidebar", detail: "The song playing in your Spotify app shows at the foot of the sidebar",
-              more: "Pause, play, skip or go back, or bring Spotify to the front from its row. macOS asks once whether Search may control Spotify; no Spotify account is connected. The Album art row loads the song's cover from Spotify's image server.",
-              keys: [SpotifyPlayer.settingKey],
-              words: ["spotify", "music", "now playing", "song", "track", "player", "pause", "play", "audio"], advanced: true, within: "window.column"),
-        .init(id: SpotifyRowStyle.key, group: "window", icon: "rectangle.portrait",
-              title: "Spotify row", detail: "Thin, or taller with the song’s album cover and two lines",
-              more: "Album art shows the track’s cover beside the song and artist on two lines, with the same previous, pause or play and next buttons. Thin keeps the single line and small Spotify icon.",
-              keys: [SpotifyRowStyle.key],
-              words: ["spotify", "row", "thin", "compact", "small", "thick", "tall", "large", "album", "album art",
-                      "artwork", "cover", "image", "picture", "gif", "two lines", "artist", "song"],
-              kind: .wide, advanced: true, within: "window.column"),
         .init(id: "glyph", group: "tablook", icon: "app",
               title: "Tabs show", detail: "A letter or the site's icon",
               more: "Beside the title, and on a pinned square.",
@@ -1285,7 +1270,6 @@ enum SettingsIndex {
         switch item.id {
         // Shown while on whatever the look, so it can always be turned off.
         case YouTubePiPSkip.key: return prefs.floatStyle == .search
-        case SpotifyRowStyle.key: return prefs.showsSpotifyPlayer && prefs.sidebar && !prefs.sideIcons
         case "sidebar.roomy", "sidebar.player", "sidebar.expandPlayers", "sidebar.spotify", "sidebar.doorsUp", "sidebar.foldButton", "sidebar.narrowIcons", "sidebar.arc": return prefs.sidebar && !prefs.sideIcons
         case "sidebar.narrowIcons.helm": return prefs.sidebar && !prefs.sideIcons && prefs.narrowsToIcons && !prefs.toolbar && prefs.helmDoors > 0
         // Above the page with the address, the doors aren't in the column;
@@ -1377,9 +1361,6 @@ enum SettingsIndex {
         }
         if item.id == "extensions.atTop", !(prefs.addressLine && prefs.sidebar && !prefs.toolbar) {
             return "Only with Always show the address bar on and Address bar position set to Sidebar"
-        }
-        if item.id == SpotifyRowStyle.key, prefs.sidebar, !prefs.sideIcons, !prefs.showsSpotifyPlayer {
-            return "Turn on Spotify in the sidebar"
         }
         return needs(item)
     }
