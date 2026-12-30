@@ -1461,9 +1461,7 @@ final class Preferences: ObservableObject {
     /// The button beside a peek's other buttons that lays every peek in the
     /// window out as cards, like Mission Control (PeekMission.swift). Off
     /// unless turned on; Settings › Keyboard & Mouse › Peek and Split View.
-    @Published var peekMissionControl: Bool {
-        didSet { store.set(peekMissionControl, forKey: "links.peek.mission") }
-    }
+    var peekMissionControl: Bool { get { false } set {} }
     /// ⌥-click on a link opens it in Split View, as its menu's Open Link in
     /// Split View does (see Browser.openLinkBeside). Safari's ⌥-click
     /// downloads the link instead, so off unless asked for; off, a ⌥-click
@@ -2335,7 +2333,6 @@ final class Preferences: ObservableObject {
         updateHiddenBuild = store.integer(forKey: UpdateNotice.hiddenKey)
         peeksLinks = store.object(forKey: "links.peek") as? Bool ?? true
         peekClick = store.string(forKey: "links.peekClick").flatMap(PeekClick.init(rawValue:)) ?? .shift
-        peekMissionControl = store.bool(forKey: "links.peek.mission")
         optionClickSplits = store.bool(forKey: "links.optionSplit")
         // On unless turned off: a tab let go on another makes a split, as
         // in Arc.
@@ -2486,7 +2483,6 @@ final class Preferences: ObservableObject {
              or: .left)
         take(\.sideHides, store.bool(forKey: "sidebar.hides"))
         take(\.roomyTabs, store.bool(forKey: "sidebar.roomy"))
-        take(\.peekMissionControl, store.bool(forKey: "links.peek.mission"))
         take(\.roomySquares, "sidebar.roomy.squares", store.object(forKey: "sidebar.roomy.squares") as? Bool, or: true)
         take(\.pinCorner, Preferences.pinCornerKey, store.string(forKey: Preferences.pinCornerKey).flatMap(PinCorner.init), or: .rounded)
         take(\.pinSize, Preferences.pinSizeKey, store.string(forKey: Preferences.pinSizeKey).flatMap(PinSize.init), or: .compact)
