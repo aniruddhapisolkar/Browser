@@ -1457,9 +1457,7 @@ final class Preferences: ObservableObject {
     /// loaded while hidden, its video and sound paused (Browser.followPeek).
     /// A change to how a peek goes away, so off unless asked for. On, each
     /// tab keeps its own peek stack (Peek.swift, parkedPeeks).
-    @Published var peekStays: Bool {
-        didSet { store.set(peekStays, forKey: "links.peek.stays") }
-    }
+    var peekStays: Bool { get { true } set {} }
     /// The button beside a peek's other buttons that lays every peek in the
     /// window out as cards, like Mission Control (PeekMission.swift). Off
     /// unless turned on; Settings › Keyboard & Mouse › Peek and Split View.
@@ -2337,7 +2335,6 @@ final class Preferences: ObservableObject {
         updateHiddenBuild = store.integer(forKey: UpdateNotice.hiddenKey)
         peeksLinks = store.object(forKey: "links.peek") as? Bool ?? true
         peekClick = store.string(forKey: "links.peekClick").flatMap(PeekClick.init(rawValue:)) ?? .shift
-        peekStays = store.bool(forKey: "links.peek.stays")
         peekMissionControl = store.bool(forKey: "links.peek.mission")
         optionClickSplits = store.bool(forKey: "links.optionSplit")
         // On unless turned off: a tab let go on another makes a split, as
