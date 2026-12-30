@@ -783,13 +783,11 @@ final class Browser: NSObject, ObservableObject {
     /// gone back to: only the tab on screen is drawn, and it came back at
     /// the top of its section (reported by email). Not published either.
     var settingsScrolls: [String: CGFloat] = [:]
-    var settingsAdvanced: [UUID: Set<SettingsPanel.Page>] = [:]
 
     /// Switching away keeps the panel's place (#1655). A closed tab's
     /// ID is never used again, even by Reopen Closed Tab.
     func forgetSettings(for id: Tab.ID) {
         settingsQueries[id] = nil
-        settingsAdvanced[id] = nil
         guard !settingsScrolls.isEmpty else { return }
         for page in SettingsPanel.Page.allCases {
             settingsScrolls[SettingsPanel.scrollKey(tab: id, page: page)] = nil

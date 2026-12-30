@@ -45,14 +45,9 @@ struct SettingsPanel: View {
     @FocusState private var finding: Bool
     /// A row gone to from a result, lit for a moment.
     @State private var lit: String?
-    /// The pages whose Advanced is open. Folded each time Settings opens.
-    @State private var advancedOpen: Set<Page> = []
-    /// The retired switches whose line says otherwise than what is built in
-    /// (Retired.earlier), as they were when Settings opened: a row stays
-    /// while its switch is flipped, and goes the next time.
-    @State private var earlier = Retired.earlier()
     /// What Set Up Like Arc changed, for Undo.
     @ObservedObject private var likeArc = LikeArc.shared
+    @State private var earlier = Retired.earlier()
 
     enum Page: String, CaseIterable, Identifiable {
         case general, appearance, tabs, browsing, spaces, signIns, passwords, privacy, ai, extensions, keyboard, about
@@ -139,12 +134,6 @@ struct SettingsPanel: View {
         }
         .onChange(of: query) { _, words in
             if let tabID { browser.settingsQueries[tabID] = words.isEmpty ? nil : words }
-        }
-        // Advanced open in a tab stays open when the tab is gone back to,
-        // so the place kept in it is still there.
-        .onAppear { if let tabID, let kept = browser.settingsAdvanced[tabID] { advancedOpen.formUnion(kept) } }
-        .onChange(of: advancedOpen) { _, open in
-            if let tabID { browser.settingsAdvanced[tabID] = open.isEmpty ? nil : open }
         }
     }
 
@@ -510,46 +499,23 @@ struct SettingsPanel: View {
         }
     }
 
-    /// The page's rare switches, folded under one line at its foot (idea
-    /// 1259). Open, they are rows like any other; dependent ones show only
-    /// while they count, as elsewhere.
+    /// The page's advanced switches, always shown with no collapse toggle.
     @ViewBuilder
     private func advanced(of page: Page) -> some View {
         let all = SettingsIndex.advanced(of: page)
-        let earlier = page == .general ? earlier : []
-        if !all.isEmpty || !earlier.isEmpty {
-            let open = advancedOpen.contains(page)
+        if !all.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
-                Button {
-                    withAnimation(Motion.quick) {
-                        if open { advancedOpen.remove(page) } else { advancedOpen.insert(page) }
-                    }
-                } label: {
-                    HStack(spacing: 6) {
-                        Image(systemName: "chevron.right")
-                            .font(.system(size: 9, weight: .semibold))
-                            .rotationEffect(.degrees(open ? 90 : 0))
-                        Text("ADVANCED")
-                            .font(.system(size: 10.5, weight: .semibold))
-                            .tracking(0.5)
-                        Text("\(all.filter(shown).count + earlier.count)")
-                            .font(.system(size: 10, weight: .medium))
-                            .foregroundStyle(Palette.muted)
-                    }
-                    .foregroundStyle(Palette.ink.opacity(0.62))
-                    .padding(.leading, 2)
-                    .contentShape(Rectangle())
+                HStack(spacing: 6) {
+                    Text("ADVANCED")
+                        .font(.system(size: 10.5, weight: .semibold))
+                        .tracking(0.5)
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel(open ? "Hide advanced settings" : "Show advanced settings")
-                if open {
-                    Card { rows(all.filter(shown), searched: false) }
-                        .transition(.opacity)
-                    if !earlier.isEmpty {
-                        earlierChoices(earlier)
-                            .padding(.top, 10)
-                            .transition(.opacity)
-                    }
+                .foregroundStyle(Palette.ink.opacity(0.62))
+                .padding(.leading, 2)
+                Card { rows(all.filter(shown), searched: false) }
+                if page == .general, !earlier.isEmpty {
+                    earlierChoices(earlier)
+                        .padding(.top, 10)
                 }
             }
         }
@@ -575,7 +541,6 @@ struct SettingsPanel: View {
     private func go(to item: SettingsItem?) {
         guard let item else { return }
         page = item.page
-        if item.advanced { advancedOpen.insert(item.page) }
         lit = item.findOnly ? nil : (item.within ?? item.id)
     }
 
@@ -637,7 +602,6 @@ struct SettingsPanel: View {
                 Button {
                     query = ""
                     page = .general
-                    advancedOpen.insert(.general)
                     lit = "earlier." + (mine.first?.key ?? "")
                     DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { withAnimation(Motion.quick) { lit = nil } }
                 } label: {
