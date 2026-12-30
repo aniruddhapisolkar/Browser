@@ -568,10 +568,6 @@ enum SettingsIndex {
               within: "contacts.fill"),
 
         // Privacy
-        .init(id: "privacy.clickIDs", group: "blocking", icon: "scissors",
-              title: "Remove click trackers from links", detail: "Takes tracking codes (gclid, fbclid) out of links. Private tabs always",
-              more: "The IDs an ad network adds to a link so the site can tell whose click it was. Campaign tags (utm_) stay, as in Safari.",
-              keys: ["privacy.clickIDs"], words: ["gclid", "fbclid", "click id", "link tracking", "tracking parameters"]),
         .init(id: "privacy.gpc", group: "blocking", icon: "hand.raised",
               title: "Tell sites not to sell or share your data", detail: "Sends a signal asking sites not to sell your data. Private tabs always",
               more: "Sends Sec-GPC: 1, which some laws make a site honour.",

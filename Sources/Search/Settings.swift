@@ -1058,7 +1058,6 @@ struct SettingsPanel: View {
                 }
                 prefs.fillsCards = true
             }))
-        case "privacy.clickIDs": Switch(on: $prefs.removesClickIDs)
         case "privacy.gpc": Switch(on: $prefs.sendsPrivacySignal)
         case "privacy.httpsFirst":
             HStack(spacing: 16) {
