@@ -102,7 +102,6 @@ struct ExtensionsPage: View {
                     }
                 }
 
-                FromSafariApps(extensions: extensions, profiles: profiles)
             }
         }
 
