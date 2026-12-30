@@ -4397,8 +4397,6 @@ final class Browser: NSObject, ObservableObject {
                 announce("“Let coding agents use Search” was turned on outside Settings, and stays off")
             }
             welcoming = !prefs.welcomed
-            // Once a day, quietly: is there a newer one?
-            Updater.shared.checkIfDue { [weak self] line in self?.announce(line) }
             // An icon that arrives is looked for again by every tab showing
             // that site, in every window, not only the one that asked for it:
             // each puts on its own page's, or its nearest neighbour's.

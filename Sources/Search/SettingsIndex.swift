@@ -106,7 +106,6 @@ enum SettingsIndex {
         .init(id: "mouse", page: .keyboard, title: "Mouse and trackpad", icon: "computermouse"),
         .init(id: "anywhere", page: .keyboard, title: "From any app", icon: "macwindow.on.rectangle"),
 
-        .init(id: "updates", page: .about, title: "Updates", icon: "arrow.triangle.2.circlepath"),
         .init(id: "developer", page: .about, title: "Developer", icon: "hammer"),
 
         // Drawn by ExtensionsPage itself; here so the find field reaches it.
@@ -664,15 +663,6 @@ enum SettingsIndex {
               keys: ["launcher.little"], words: ["little arc", "little window", "small window", "quick look", "option command n"], parent: "launcher.on", within: "launcher.on"),
 
         // About
-        .init(id: "updates.version", group: "updates", icon: "arrow.down.app",
-              title: "Updates", detail: "Checked every hour on its own", words: ["version", "update"]),
-        .init(id: "updates.auto", group: "updates", icon: "arrow.triangle.2.circlepath",
-              title: "Install updates on its own", detail: "Off, Search tells you and waits for Install",
-              keys: [Updater.installKey], words: ["automatic updates"]),
-        .init(id: "updates.notice", group: "updates", icon: "arrow.down.circle",
-              title: "Show when an update is ready", detail: "\"Update ready\" and Restart at the foot of the column, or a pill by the tabs",
-              more: "Only while a new version is waiting. Its × or right-click › Hide puts it away until the next version; Restart is also in the Search menu.",
-              keys: [UpdateNotice.key], words: ["update ready", "restart to update", "update notice", "new version"], kind: .note, findOnly: true),
         .init(id: "devtools", group: "developer", icon: "hammer",
               title: "Developer Tools", detail: "Optional extra tools for web developers: Lite, or Full like Chrome's",
               more: "Web Inspector stays in View › Web Inspector; Developer Tools Full takes ⌥⌘I, ⌥⌘J and ⌥⌘C while it is the one View › Developer uses, or Settings can give those keys and Inspect Element to Web Inspector instead, switching at once with no restart. The same choice is in View › Inspect with, for switching on the go without opening Settings. Each package is downloaded only when you ask, checked against the release signature before every use, and loaded only when you first open one of its tools. Their scripts run in a world of their own, only on a tab you open them on. Remove deletes every file of it.",

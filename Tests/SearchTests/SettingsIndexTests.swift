@@ -92,10 +92,13 @@ final class SettingsIndexTests: XCTestCase {
             // Keyboard & Mouse
             "peek.split", "links.peek.stays", "links.peek.mission", "links.optionSplit",
             "split.controls", "tabs.dropOnto", "tabs.splitRow",
+            // Updates
+            "updates.version", "updates.auto", "updates.notice",
         ]
         for id in absent {
             XCTAssertNil(SettingsIndex.item(id), "\(id) should be absent")
         }
+        XCTAssertNil(SettingsIndex.group("updates"))
     }
 
     func testLockedDefaultsMatchUserChoices() {

@@ -292,7 +292,7 @@ final class DevToolsPackages: ObservableObject {
         guard SecStaticCodeCreateWithPath(bundle as CFURL, [], &code) == errSecSuccess, let code else { throw Refused.signature }
         let requirement: SecRequirement?
         if release {
-            requirement = Updater.developerID(team: Updater.team, identifier: offer.identifier)
+            requirement = AppInfo.developerID(team: AppInfo.team, identifier: offer.identifier)
         } else {
             var made: SecRequirement?
             SecRequirementCreateWithString("identifier \"\(offer.identifier)\"" as CFString, [], &made)
@@ -560,7 +560,7 @@ final class DevToolsPackages: ObservableObject {
             // Plain http only for a test run pointed at a feed of its own
             // (Updater.overridden), as the feed itself; the package is still
             // checked by hash and by the release signature rules.
-            guard scheme == "https" || (scheme == "http" && Updater.overridden) else {
+            guard scheme == "https" || (scheme == "http" && AppInfo.overridden) else {
                 throw AIDownload.Failure("Not a secure address.")
             }
             let configuration = URLSessionConfiguration.ephemeral
@@ -1006,9 +1006,9 @@ struct DevToolsPackageList: View {
                 }
             }
         case .removedLoaded:
-            Line(offer.name, "Removed. Restart Search to unload it.") { Pill("Restart") { Updater.shared.relaunch() } }
+            Line(offer.name, "Removed. Restart Search to unload it.") { Pill("Restart") { AppInfo.shared.relaunch() } }
         case .updatedLoaded:
-            Line(offer.name, "Updated. Restart Search to use the new version.") { Pill("Restart") { Updater.shared.relaunch() } }
+            Line(offer.name, "Updated. Restart Search to use the new version.") { Pill("Restart") { AppInfo.shared.relaunch() } }
         case .idle:
             Line(offer.name + (installed.map { " \($0.offer.display)" } ?? ""), "\(offer.summary)\(adds)\n\(version)") {
                 HStack(spacing: 6) {

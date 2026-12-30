@@ -545,13 +545,8 @@ $(cat "$ENTRY")"
 # text), never from the repo. Asked for and not possible → stop. Once
 # Updater.postQuantumKey is set, ship insists on it.
 sign_postquantum() {
-  local PUBLIC
-  PUBLIC="$(sed -n 's/.*static let postQuantumKey = "\([A-Za-z0-9+/=]*\)".*/\1/p' Sources/Search/Updater.swift)"
-  # SEARCH_MLDSA_WITH_BACKUP=1: sign with the backup key (its private half
-  # kept apart), should the first one be lost.
-  if [ "${SEARCH_MLDSA_WITH_BACKUP:-}" = 1 ]; then
-    PUBLIC="$(sed -n 's/.*static let postQuantumBackupKey = "\([A-Za-z0-9+/=]*\)".*/\1/p' Sources/Search/Updater.swift)"
-  fi
+  local PUBLIC=""
+  # Built-in Updater was removed; skip ML-DSA feed signing unless configured.
   # SEARCH_MLDSA_UNSIGNED=1: no ML-DSA signature at all, for the one release
   # that carries new keys after the old one was lost.
   if [ "${SEARCH_MLDSA_UNSIGNED:-}" = 1 ]; then
