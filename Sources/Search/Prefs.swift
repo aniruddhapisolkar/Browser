@@ -1058,9 +1058,7 @@ final class Preferences: ObservableObject {
     /// With After current, ⌘T's new tab goes right after the tab you're
     /// on too, as a ⌘-clicked link does (see Browser.placeForNewTab). Off
     /// unless asked for: ⌘T's tab goes at the end.
-    @Published var newTabAfterCurrent: Bool {
-        didSet { store.set(newTabAfterCurrent, forKey: "tabs.newAfterCurrent") }
-    }
+    var newTabAfterCurrent: Bool { get { false } set {} }
     @Published var groupsCommandLinks: Bool {
         didSet { store.set(groupsCommandLinks, forKey: "tabs.groupCommandLinks") }
     }
@@ -2387,7 +2385,6 @@ final class Preferences: ObservableObject {
         swipeBackCloses = Retired.on("tabs.swipeBackCloses", store)
         mirrorsTabs = store.bool(forKey: "tabs.mirror")
         movesLivePages = store.bool(forKey: "tabs.livePages")
-        newTabAfterCurrent = store.bool(forKey: "tabs.newAfterCurrent")
         groupsCommandLinks = store.bool(forKey: "tabs.groupCommandLinks")
         newTabPlace = store.string(forKey: "tabs.newPlace").flatMap(NewTabPlace.init(rawValue:)) ?? .next
         startsFresh = store.bool(forKey: Preferences.freshKey)
