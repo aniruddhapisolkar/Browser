@@ -900,9 +900,7 @@ final class Preferences: ObservableObject {
         didSet { store.set(sleepsSelfSaving, forKey: "tabs.sleep.selfSaving") }
     }
     /// A resting tab's title and icon fade until you go to it. Off unless chosen.
-    @Published var dimsSleepingTabs: Bool {
-        didSet { store.set(dimsSleepingTabs, forKey: "tabs.sleep.dim") }
-    }
+    var dimsSleepingTabs: Bool { get { true } set {} }
     /// Pins not opened since launch look asleep too, as they did before
     /// 1.0.25, so the column shows which pins hold a page (#2140). Off
     /// unless chosen.
@@ -2323,7 +2321,6 @@ final class Preferences: ObservableObject {
         appSites = (store.dictionary(forKey: "privacy.appSites") as? [String: [String]])?
             .mapValues { Set($0) }.filter { !$0.value.isEmpty } ?? [:]
         sleepsTabs = store.object(forKey: "tabs.sleep") as? Bool ?? true
-        dimsSleepingTabs = store.bool(forKey: "tabs.sleep.dim")
         dimsWaitingPins = store.bool(forKey: "tabs.sleep.dimWaitingPins")
         pageLimit = PageLimit.chosen
         sleepsSelfSaving = store.bool(forKey: "tabs.sleep.selfSaving")
