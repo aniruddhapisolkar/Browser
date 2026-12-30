@@ -136,7 +136,7 @@ struct SideBar: View {
     static func square(roomy: Bool, squares: Bool = true) -> CGFloat { roomy && squares ? 44 : 34 }
     static let pinGap: CGFloat = 4
 
-    private var onRight: Bool { prefs.sidePosition == .right }
+    private var onRight: Bool { false }
     /// Icons only (SideIcons.swift): tiles for rows, a fixed width, the
     /// lights and the three doors stacked at the top. Opened over the page
     /// from icons (Preferences.iconsOpened) it is laid out the same way, the
@@ -412,7 +412,7 @@ struct SideBar: View {
                     HStack(spacing: 0) {
                         Color.clear.frame(width: lights)
                         if fold {
-                            FoldDoor(browser: browser, right: prefs.sidePosition == .right)
+                            FoldDoor(browser: browser, right: false)
                                 .padding(.trailing, SideBar.foldDoor(true) - 26)
                                 .transition(.opacity)
                         }
@@ -3011,7 +3011,7 @@ private struct SideFoot: View {
     var body: some View {
         if bare {
             if !prefs.toolbar {
-                ExtensionSlot(browser: browser, edge: prefs.sidePosition == .right ? .leading : .trailing,
+                ExtensionSlot(browser: browser, edge: false ? .leading : .trailing,
                               room: vertical ? nil : prefs.extensionsAtAddressShown ? 0 : extensionsAlone, puzzle: prefs.footPuzzle, live: live && !prefs.extensionsAtTopShown,
                               vertical: vertical, rows: vertical ? 1 : 2)
                     .frame(maxWidth: .infinity, alignment: vertical ? .center : .leading)
@@ -3023,9 +3023,9 @@ private struct SideFoot: View {
             VStack(spacing: 2) {
                 // An agent connected in this window: a click on it is Stop.
                 AgentStatus(browser: browser, style: .icon)
-                FetchDoor(browser: browser, gauge: gauge, arrowEdge: prefs.sidePosition == .right ? .leading : .trailing, live: live)
-                if !prefs.toolbar { ExtensionSlot(browser: browser, edge: prefs.sidePosition == .right ? .leading : .trailing, puzzle: prefs.footPuzzle, live: live && !prefs.extensionsAtTopShown, vertical: true) }
-                if !prefs.hidesBookmarksDoor { BookmarkDoor(browser: browser, arrowEdge: prefs.sidePosition == .right ? .leading : .trailing) }
+                FetchDoor(browser: browser, gauge: gauge, arrowEdge: false ? .leading : .trailing, live: live)
+                if !prefs.toolbar { ExtensionSlot(browser: browser, edge: false ? .leading : .trailing, puzzle: prefs.footPuzzle, live: live && !prefs.extensionsAtTopShown, vertical: true) }
+                if !prefs.hidesBookmarksDoor { BookmarkDoor(browser: browser, arrowEdge: false ? .leading : .trailing) }
                 SettingsDoor(browser: browser)
                 SpaceButtons(browser: browser, vertical: true)
                 if browser.showsSpaces && !prefs.showsSpaceButtons { SpaceDot(browser: browser) }
@@ -3056,12 +3056,12 @@ private struct SideFoot: View {
                 HStack(spacing: 2) {
                 if prefs.showsProfileDoor { ProfileBadge(browser: browser) }
                 if browser.showsSpaces && !buttonsShown { SpaceDot(browser: browser) }
-                if !prefs.toolbar { ExtensionSlot(browser: browser, edge: prefs.sidePosition == .right ? .leading : .trailing, room: prefs.extensionsAtAddressShown ? 0 : room, puzzle: prefs.footPuzzle, live: live && !prefs.extensionsAtTopShown, rows: 2) }
-                if !prefs.hidesBookmarksDoor { BookmarkDoor(browser: browser, arrowEdge: prefs.sidePosition == .right ? .leading : .trailing) }
+                if !prefs.toolbar { ExtensionSlot(browser: browser, edge: false ? .leading : .trailing, room: prefs.extensionsAtAddressShown ? 0 : room, puzzle: prefs.footPuzzle, live: live && !prefs.extensionsAtTopShown, rows: 2) }
+                if !prefs.hidesBookmarksDoor { BookmarkDoor(browser: browser, arrowEdge: false ? .leading : .trailing) }
                 SettingsDoor(browser: browser)
                 if buttonsShown { SpaceButtons(browser: browser, squeezes: true, plus: false, width: width) }
                 // Only while a download is running, and a moment after.
-                FetchDoor(browser: browser, gauge: gauge, arrowEdge: prefs.sidePosition == .right ? .leading : .trailing, live: live)
+                FetchDoor(browser: browser, gauge: gauge, arrowEdge: false ? .leading : .trailing, live: live)
                 // With a button per space the row is centred under the
                 // column: at one side, a row of spaces read as a toolbar
                 // that had slid off. Otherwise at the side, as it always was.

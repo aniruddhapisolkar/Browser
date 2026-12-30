@@ -114,7 +114,7 @@ enum FolderPeek {
         // never leaves the column: folded away, the column stays out over a
         // window of Search's own (Fold.follow). Kept on the screen.
         let rect = window.convertToScreen(view.convert(view.bounds, to: nil))
-        let onRight = browser.prefs.sidePosition == .right
+        let onRight = false
         var origin = NSPoint(x: onRight ? rect.minX - 6 - size.width : rect.maxX + 6, y: rect.maxY - size.height + 6)
         // Tabs along the top have no column: the list hangs below the heading.
         if !browser.prefs.sidebar { origin = NSPoint(x: rect.minX, y: rect.minY - 6 - size.height) }

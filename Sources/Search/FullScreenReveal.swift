@@ -80,10 +80,6 @@ final class FullScreenReveal: NSObject {
         watch = window.observe(\.contentLayoutRect, options: [.new]) { [weak self] _, _ in
             MainActor.assumeIsolated { self?.measure() }
         }
-        watchLights = browser.prefs.$lightsInFullScreen.dropFirst().sink { [weak self] _ in
-            // Published sends before storing the new preference.
-            DispatchQueue.main.async { self?.measure() }
-        }
     }
 
     /// Entering full screen: the accessory goes in, so there is something in

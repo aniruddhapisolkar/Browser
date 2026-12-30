@@ -49,7 +49,7 @@ struct Toolbar: View {
     /// column is folded away and so can't show its own.
     private var foldDoor: Bool { Toolbar.keepsFoldDoor(prefs, folded: browser.folded) }
     static func keepsFoldDoor(_ prefs: Preferences, folded: Bool) -> Bool { prefs.foldButton && folded }
-    private var right: Bool { prefs.sidePosition == .right }
+    private var right: Bool { false }
 
     var body: some View {
         HStack(spacing: 8) {

@@ -4585,7 +4585,7 @@ final class Bench {
                   browser.prefs.sidebar
             else { answer(["error": "columnscroll needs the tabs down the side"]); return }
             let width = Double(browser.prefs.columnWidth), whole = Double(window.frame.width)
-            let onRight = browser.prefs.sidePosition == .right
+            let onRight = false
             func scrolls(in view: NSView) -> [NSScrollView] {
                 (view as? NSScrollView).map { [$0] } ?? view.subviews.flatMap(scrolls)
             }
@@ -8610,7 +8610,7 @@ extension Bench {
     @MainActor static func columnOffset(_ browser: Browser) -> Double? {
         guard let window = browser.window, let frame = window.contentView?.superview, browser.prefs.sidebar else { return nil }
         let width = Double(browser.prefs.columnWidth), whole = Double(window.frame.width)
-        let onRight = browser.prefs.sidePosition == .right
+        let onRight = false
         func scrolls(in view: NSView) -> [NSScrollView] {
             (view as? NSScrollView).map { [$0] } ?? view.subviews.flatMap(scrolls)
         }

@@ -563,7 +563,7 @@ enum Reader {
         get {
             // On unless turned off (Drice, 25 Nov 2026), as Preferences reads it.
             guard Retired.on("reader.follows") else { return .light }
-            return Store.settings.string(forKey: "reader.look").flatMap(Look.init) ?? .system
+            return Store.settings.string(forKey: "reader.look").flatMap(Look.init) ?? .dark
         }
         set { Store.settings.set(newValue.rawValue, forKey: "reader.look") }
     }
@@ -571,9 +571,7 @@ enum Reader {
     /// Puts a look on the page. It is on <html>, which the reader keeps, so
     /// it holds for the article and goes when the page does.
     static func apply(_ look: Look) -> String {
-        look == .system
-            ? "document.documentElement.removeAttribute('data-office-look');"
-            : "document.documentElement.setAttribute('data-office-look','\(look.rawValue)');"
+        "document.documentElement.setAttribute('data-office-look','\(look.rawValue)');"
     }
 }
 
@@ -602,7 +600,7 @@ struct ReaderLook: View {
                         .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
-                .help(each == .system ? "As the window is" : each.title)
+                .help(each.title)
             }
         }
         .padding(3)

@@ -4443,13 +4443,6 @@ final class Browser: NSObject, ObservableObject {
             .sink { [weak self] in self?.recentMenu.objectWillChange.send() }
             .store(in: &bag)
 
-        prefs.$offersMessageCodes.removeDuplicates().dropFirst()
-            .filter { !$0 }
-            .sink { [weak self] _ in
-                self?.tabs.forEach { $0.built?.clearMessageCodeHint() }
-            }
-            .store(in: &bag)
-
         // A page's passkeys for under its field, arriving while the caret
         // is already there, or going with the page's request.
         NotificationCenter.default.publisher(for: Passkeys.offeredChanged)
@@ -4795,28 +4788,11 @@ final class Browser: NSObject, ObservableObject {
                 self?.claimSharedPins()
             }
             .store(in: &bag)
-        prefs.$pinsSameTab.dropFirst()
-            .receive(on: RunLoop.main)
-            .sink { [weak self] _ in self?.sharedPinReuseChanged() }
-            .store(in: &bag)
-        // Peek stays with its tab turned off: a peek hidden behind another
-        // tab goes at once, as that tab would have put it away, and so do
-        // the ones waiting on other tabs. Left, they would come back over
-        // whatever tab is in front.
-        prefs.$peekStays
-            .dropFirst()
-            .sink { [weak self] on in
-                guard let self, !on else { return }
-                if let from = peekFrom, !visibleTabIDs.contains(from) { closePeek() }
-                closeParkedPeeks()
-            }
-            .store(in: &bag)
-        // What is on screen, read once the setting has changed: a peek
+        // What is on screen, read once Split View changes: a peek
         // hidden or shown by it plays or waits (see followPeek).
-        prefs.$peekStays.dropFirst().map { _ in () }
-            .merge(with: prefs.$splitView.dropFirst().map { _ in () })
+        prefs.$splitView.dropFirst()
             .receive(on: RunLoop.main)
-            .sink { [weak self] in self?.followPeek() }
+            .sink { [weak self] _ in self?.followPeek() }
             .store(in: &bag)
         prefs.$usesTabGroups
             .dropFirst()
@@ -4844,15 +4820,6 @@ final class Browser: NSObject, ObservableObject {
                 writeSession(now: true)
             }
             .store(in: &bag)
-        prefs.$shielded
-            .dropFirst()
-            .sink { [weak self] on in
-                guard let self else { return }
-                Shield.shared.enabled = on
-                Shield.shared.apply()
-                announce(on ? "Ads and trackers blocked" : "Blocking off — reload to see the difference")
-            }
-            .store(in: &bag)
 
         // The look changes — from Settings, or from the Mac while set to
         // System — and the icons a site keeps for each scheme change with it.
@@ -4863,13 +4830,7 @@ final class Browser: NSObject, ObservableObject {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { self?.relook() }
             }
             .store(in: &bag)
-        DistributedNotificationCenter.default().publisher(for: Notification.Name("AppleInterfaceThemeChangedNotification"))
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in
-                guard self?.prefs.look == .system else { return }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { self?.relook() }
-            }
-            .store(in: &bag)
+        // Auto mode has been removed; ignore system appearance changes.
 
         prefs.$bench
             .dropFirst()
@@ -5035,34 +4996,10 @@ final class Browser: NSObject, ObservableObject {
             }
             .store(in: &bag)
 
-        prefs.$passkeys
-            .dropFirst()
-            .sink { [weak self] on in
-                guard let self else { return }
-                FormRelay.passkeysOffered = on
-                // Each tab keeps whatever is hidden on the site it is showing:
-                // re-arming with nothing would quietly restore every element
-                // this person had taken off, everywhere.
-                for tab in tabs {
-                    tab.arm(hiding: curtain.css(on: curtain.host(of: tab.address)))
-                }
-                announce(on ? "Passkeys offered again — reload the page" : "Sites will ask for a password instead")
-            }
-            .store(in: &bag)
-
         // The window and the menus are drawn from this object; a setting that
         // changes what they show has to be heard here.
         prefs.objectWillChange
             .sink { [weak self] in self?.objectWillChange.send() }
-            .store(in: &bag)
-
-        // Settings › Auto-play: every tab's next page view follows.
-        prefs.$waitsForPlay.dropFirst().map { _ in () }
-            .merge(with: prefs.$playsSound.dropFirst().map { _ in () })
-            .sink { [weak self] _ in
-                guard let self else { return }
-                DispatchQueue.main.async { for tab in self.tabs + self.parkedTabs { tab.playbackChanged() } }
-            }
             .store(in: &bag)
 
         // Autocorrect reaches WebKit from Preferences (switchWebKit), for

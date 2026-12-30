@@ -2163,7 +2163,6 @@ final class Preferences: ObservableObject {
         undoReopensTab = Retired.on("tabs.undoReopens", store)
         // Built in, with no switch since 27 Nov 2026; a choice made before stands (see Retired).
         homeGrid = Retired.on("home.grid", store)
-                               leavesOutPins: store.bool(forKey: TabKeyPins.legacyKey))
         // Built in, with no switch since 27 Nov 2026; a choice made before stands (see Retired).
         frontLinksBeside = Retired.on("tabs.frontBeside", store)
         // Built in, with no switch since 27 Nov 2026; a choice made before stands (see Retired).
@@ -2216,14 +2215,7 @@ final class Preferences: ObservableObject {
         passkeysPossible = entitled
         let settledFor = store.object(forKey: "passkeys.for") as? Bool
             ?? (entitled && store.bool(forKey: "passkeys.entitled") ? true : nil)
-        let offers: Bool
-        if settledFor != entitled {
-            offers = entitled
-            store.set(entitled, forKey: "passkeys")
-        } else {
-            offers = store.object(forKey: "passkeys") as? Bool ?? entitled
-        }
-        FormRelay.passkeysOffered = offers
+        FormRelay.passkeysOffered = false
         store.set(entitled, forKey: "passkeys.for")
         store.set(entitled, forKey: "passkeys.entitled")
         // A test run downloads into its own folder: ~/Downloads would have

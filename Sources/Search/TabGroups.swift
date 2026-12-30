@@ -171,7 +171,7 @@ struct GroupHeading: View {
         .accessibilityLabel(group.name)
         // Rename Group: no room for the name here, so it is typed beside.
         .popover(isPresented: Binding(get: { editing }, set: { if !$0 { browser.editingGroupID = nil } }),
-                 hangingFrom: browser.prefs.sidePosition == .right ? .leading : .trailing) {
+                 hangingFrom: false ? .leading : .trailing) {
             TextField("Group name", text: $draft)
                 .textFieldStyle(.plain)
                 .font(.system(size: 12.5, weight: .medium))
@@ -324,7 +324,7 @@ struct GroupHeadingShared: ViewModifier {
                 Button("Close Group") { browser.closeTabGroup(group.id) }
             }
             .popover(isPresented: $choosingColour,
-                     hangingFrom: horizontal ? .bottom : (browser.prefs.sidePosition == .right ? .leading : .trailing)) {
+                     hangingFrom: horizontal ? .bottom : (false ? .leading : .trailing)) {
                 let index = group.colour ?? 0
                 ColourSwatches(selected: Spaces.colours.indices.contains(index) ? index : 0) {
                     browser.setTabGroupColour(group.id, to: $0)

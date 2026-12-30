@@ -64,7 +64,7 @@ enum ColumnCarry {
         }
         // Less the hairline on the column's inner edge (Side): it stays put
         // under the picture, and taken along it slid across the column as a line.
-        let rect = NSRect(x: prefs.sidePosition == .right ? slot.bounds.maxX - width + 1 : 0, y: band.y,
+        let rect = NSRect(x: false ? slot.bounds.maxX - width + 1 : 0, y: band.y,
                           width: width - 1, height: band.height)
         let within = view.convert(rect, from: slot)
         guard let rep = view.bitmapImageRepForCachingDisplay(in: within) else { return false }

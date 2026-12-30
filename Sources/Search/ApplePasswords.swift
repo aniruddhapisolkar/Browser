@@ -285,15 +285,6 @@ final class ApplePasswords: ObservableObject {
             }
             return ApplePasswords.link(to: program, kept: keeps())
         }
-        // Turned off: the helper is told goodbye and stopped, and the key
-        // goes with it.
-        prefs?.$applePasswords.dropFirst()
-            .sink { [weak self] on in if !on { self?.disconnect(because: "turned off in Settings") } }
-            .store(in: &bag)
-        // Published before it's set: read once it is.
-        prefs?.$appleStaysConnected.dropFirst().receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in MainActor.assumeIsolated { self?.keepChanged() } }
-            .store(in: &bag)
         NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)
             .sink { [weak self] _ in MainActor.assumeIsolated { self?.quitting() } }
             .store(in: &bag)

@@ -140,7 +140,7 @@ enum SettingsIndex {
     /// Rows their page keeps in sight, dimmed with what they need, rather
     /// than hiding while they don't apply: a switch that only works with
     /// another setting is easier to find beside it.
-    static let staysDimmed: Set<String> = ["extensions.atTop"]
+    static let staysDimmed: Set<String> = []
     /// Every row a page draws, Advanced included: what the cut in half
     /// of 27 Nov 2026 counted.
     static var drawn: [SettingsItem] { items.filter { !$0.findOnly && $0.within == nil } }

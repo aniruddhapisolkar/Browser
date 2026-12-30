@@ -961,7 +961,7 @@ enum SpaceLookPopover {
         }
         if !content.bounds.contains(spot.origin) { spot.origin = NSPoint(x: content.bounds.midX, y: content.bounds.midY) }
         let edge: NSRectEdge = browser.prefs.sidebar
-            ? (browser.prefs.sidePosition == .right ? .minX : .maxX)
+            ? (false ? .minX : .maxX)
             : (flipped ? .maxY : .minY)
         popover.show(relativeTo: spot, of: content, preferredEdge: edge)
     }

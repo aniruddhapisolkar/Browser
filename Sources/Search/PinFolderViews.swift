@@ -57,7 +57,7 @@ struct PinFolderHeading: View {
         .onDisappear { if measured { FolderPeek.gone(folder.id, from: browser) } }
         .contextMenu { if interactive { menu } }
         .popover(isPresented: $choosingColor,
-                 hangingFrom: prefs.sidePosition == .right ? .leading : .trailing) {
+                 hangingFrom: false ? .leading : .trailing) {
             ColourSwatches(selected: folder.paletteIndex ?? 0) {
                 browser.setPinFolderColor(folder.id, to: $0)
             }
@@ -82,7 +82,7 @@ struct PinFolderHeading: View {
         // The peek says its name, and more.
         .help(peeks ? "" : folder.collapsed ? "\(folder.name) — folded" : (tip.isEmpty ? folder.name : "\(folder.name) — \(tip)"))
         .popover(isPresented: Binding(get: { editing }, set: { if !$0 { browser.editingPinFolder = nil } }),
-                 hangingFrom: browser.prefs.sidePosition == .right ? .leading : .trailing) {
+                 hangingFrom: false ? .leading : .trailing) {
             field
                 .frame(width: 160)
                 .padding(10)

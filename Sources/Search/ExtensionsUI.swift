@@ -26,13 +26,6 @@ struct ExtensionsPage: View {
 
         var body: some View {
             VStack(alignment: .leading, spacing: 18) {
-                if profiles.several {
-                    Card {
-                        Line("Separate extensions by profile", scope) {
-                            Switch(on: $prefs.profileExtensions)
-                        }
-                    }
-                }
                 Card {
                     VStack(alignment: .leading, spacing: 10) {
                         HStack(spacing: 8) {

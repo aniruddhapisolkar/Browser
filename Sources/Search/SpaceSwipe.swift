@@ -517,7 +517,7 @@ final class SpaceSwipe {
         guard let window = window(of: event), window === browser.window else { return false }
         let point = point(of: event)
         if browser.prefs.sidebar {
-            return browser.prefs.sidePosition == .right
+            return false
                 ? point.x >= window.frame.width - browser.prefs.columnWidth
                 : point.x < browser.prefs.columnWidth
         }

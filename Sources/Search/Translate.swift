@@ -1166,7 +1166,6 @@ struct AutomaticTranslationControl: View {
                 .disabled(languages.isEmpty)
                 .task { languages = await PageTranslator.supportedCodes() }
             }
-            Switch(on: $prefs.automaticTranslation)
         }
     }
 }
@@ -1191,18 +1190,7 @@ struct TranslateTargetPicker: View {
     @State private var languages: [String] = []
 
     var body: some View {
-        Picker("Translation language", selection: $prefs.translateTarget) {
-            Text("System Default").tag("")
-            if !prefs.translateTarget.isEmpty && !languages.contains(prefs.translateTarget) {
-                Text(PageTranslator.name(prefs.translateTarget)).tag(prefs.translateTarget)
-            }
-            ForEach(languages, id: \.self) { code in
-                Text(PageTranslator.name(code)).tag(code)
-            }
-        }
-        .labelsHidden()
-        .pickerStyle(.menu)
-        .fixedSize()
-        .task { languages = await PageTranslator.supportedCodes() }
+        Text("System Default")
+            .foregroundStyle(Palette.muted)
     }
 }

@@ -1869,13 +1869,6 @@ final class Tab: ObservableObject, Identifiable, HandsKeysBack {
         PopupGestureRelay.install(on: controller)
         Shield.shared.protect(controller)
         built = web
-        pullRequestPreference = Shared.prefs.$showsPullRequestStatus.dropFirst().sink { [weak self] on in
-            if on {
-                self?.readPullRequestStatus(enabled: true)
-            } else {
-                self?.clearPullRequestStatus()
-            }
-        }
         // Set before loadAndVerify gives this view a page: a tab restored or
         // woken muted must not make its first sound while that page boots.
         if muted { Muter.set(true, on: web) }

@@ -447,13 +447,13 @@ extension Browser {
         // ⌘S's icons opened over the page by its edge (idea 1604): the
         // column's width, titles and all, lies over the page.
         if prefs.iconsOpened, !folded, let size = window.contentView?.bounds.size {
-            let right = prefs.sidePosition == .right
+            let right = false
             return right ? point.x >= size.width - prefs.columnWidth : point.x <= prefs.columnWidth
         }
         guard folded, !frontFillsHere, let size = window.contentView?.bounds.size else { return false }
         let fromTop = size.height - point.y - revealPush
         if !prefs.sidebar, fromTop < 0 { return false }
-        let right = prefs.sidebar && prefs.sidePosition == .right
+        let right = prefs.sidebar && false
         // Out, or still sliding back in: where it lies.
         func lies() -> Bool {
             if !prefs.sidebar { return fromTop <= Metrics.strip + stripDrop }
@@ -1024,7 +1024,7 @@ struct Fold: View {
     }
 
     private var onRight: Bool {
-        prefs.sidebar && prefs.sidePosition == .right
+        prefs.sidebar && false
     }
 
     private func resetPending() {
