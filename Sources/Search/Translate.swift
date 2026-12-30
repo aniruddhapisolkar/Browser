@@ -980,8 +980,7 @@ extension Tab {
     /// Whether the page's language is one translated as it opens: always
     /// (Settings), or in this private tab only.
     func alwaysTranslates(_ code: String) -> Bool {
-        if shy && translateLanguages.contains(code) { return true }
-        return Shared.prefs.automaticTranslation && Shared.prefs.translateAlways.contains(code)
+        true
     }
 
     /// Always Translate <language>, on or off. A private tab keeps it to
@@ -1011,8 +1010,7 @@ extension Tab {
                 return
             }
         }
-        guard (Shared.prefs.automaticTranslation && !Shared.prefs.translateAlways.isEmpty)
-                || (shy && !translateLanguages.isEmpty) else { return }
+        guard PageTranslator.available else { return }
         web.callAsyncJavaScript(
             "return [document.documentElement.lang || '', document.body ? document.body.innerText.slice(0, 3000) : '']",
             in: nil, in: Web.world
