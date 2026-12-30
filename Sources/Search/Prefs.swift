@@ -193,7 +193,7 @@ enum DownloadsOpening: String, CaseIterable, Identifiable {
 
 /// Which edge the tab column sits on when tabs are arranged in a sidebar.
 enum SidebarPosition: String, CaseIterable, Identifiable {
-    case left, right
+    case left
 
     var id: String { rawValue }
 }

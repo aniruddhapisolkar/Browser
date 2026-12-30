@@ -1574,13 +1574,12 @@ enum SettingsIndex {
 /// two switches did, and `sidebar.icons`. Icons only keeps the side the
 /// column was on.
 enum TabsLayout: String, CaseIterable, Identifiable {
-    case top, left, right, icons
+    case top, left, icons
     var id: String { rawValue }
     var title: String {
         switch self {
         case .top: return "Top"
         case .left: return "Left"
-        case .right: return "Right"
         case .icons: return "Icons only"
         }
     }
@@ -1635,7 +1634,7 @@ enum PeekChoice: String, CaseIterable, Identifiable {
 
 extension Preferences {
     var tabsLayout: TabsLayout {
-        get { !sidebar ? .top : sideIcons ? .icons : (sidePosition == .right ? .right : .left) }
+        get { !sidebar ? .top : sideIcons ? .icons : .left }
         set {
             switch newValue {
             case .top:
@@ -1643,8 +1642,8 @@ extension Preferences {
             case .icons:
                 sideIcons = true
                 sidebar = true
-            case .left, .right:
-                sidePosition = newValue == .right ? .right : .left
+            case .left:
+                sidePosition = .left
                 sideIcons = false
                 sidebar = true
             }

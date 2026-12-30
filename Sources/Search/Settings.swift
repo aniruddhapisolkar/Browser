@@ -1977,18 +1977,17 @@ private struct LayoutPicture: View {
                     page
                 }
                 .padding(5)
-            case .left, .right:
+            case .left:
                 HStack(spacing: 4) {
-                    if layout == .right { page }
                     VStack(alignment: .leading, spacing: 3) {
-                        if layout == .left { lights } else { Color.clear.frame(height: 3) }
+                        lights
                         Capsule().fill(lit).frame(width: 16, height: 3.5)
                         Capsule().fill(tab).frame(width: 16, height: 3.5)
                         Capsule().fill(tab).frame(width: 12, height: 3.5)
                         Spacer(minLength: 0)
                     }
                     .frame(width: 18)
-                    if layout == .left { page }
+                    page
                 }
                 .padding(5)
             case .icons:
