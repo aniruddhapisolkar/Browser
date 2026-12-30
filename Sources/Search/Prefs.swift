@@ -2066,9 +2066,7 @@ final class Preferences: ObservableObject {
     /// middle of the window puts ⌘L's, rather than a little above the
     /// middle: a picture behind new tabs (Settings › Themes) keeps its
     /// middle in sight, faces and all (#1442, idea 1003). Off unless asked for.
-    @Published var newTabFieldHigh: Bool {
-        didSet { store.set(newTabFieldHigh, forKey: "newtab.high") }
-    }
+    var newTabFieldHigh: Bool { get { false } set {} }
     /// The page behind ⌘T's and ⌘L's field covered whole, rather than
     /// dimmed and still showing through: for whoever finds it busy. A plain
     /// cover, nothing worked out from the page. Off unless asked for.
@@ -2335,7 +2333,6 @@ final class Preferences: ObservableObject {
         // Built in, with no switch since 27 Nov 2026; a choice made before stands (see Retired).
         commandBar = Retired.on("commandbar", store)
         floatingNewTab = store.bool(forKey: "newtab.floating")
-        newTabFieldHigh = store.bool(forKey: "newtab.high")
         fieldHidesPage = Retired.off("field.hidesPage", store)
         launcher = store.bool(forKey: "launcher.on")
         launcherLittle = store.bool(forKey: "launcher.little")
