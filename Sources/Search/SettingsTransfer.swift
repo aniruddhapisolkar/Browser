@@ -54,7 +54,6 @@ struct SettingsTransfer: Codable, Equatable {
             "columnStill": ("Move the window by its top only", \.columnStill),
             "extensionsAtAddress": ("Extensions by the address", \.extensionsAtAddress),
             "extensionsAtTop": ("Extensions at the top", \.extensionsAtTop),
-            "foldButton": ("Sidebar button", \.foldButton),
             "arcSidebar": ("Arc-style sidebar", \.arcSidebar),
             "foldsToIcons": ("Fold the column to icons", \.foldsToIcons),
             "openedIconPills": ("Opened icons as one pill per tab", \.openedIconPills),

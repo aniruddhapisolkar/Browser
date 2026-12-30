@@ -538,9 +538,7 @@ final class Preferences: ObservableObject {
     /// A door right of the window's buttons that folds the column away, as
     /// ⌘S does (see FoldDoor). Only with titles in the column; off unless
     /// asked for.
-    @Published var foldButton: Bool {
-        didSet { store.set(foldButton, forKey: "sidebar.foldButton") }
-    }
+    var foldButton: Bool { get { true } set {} }
     /// Arc's look in the column with titles: airier pinned squares, the tab
     /// you're on as a raised card, pin folders with guides down their
     /// nesting, softer ink on the other rows (#2578). Off unless turned on.
@@ -2388,7 +2386,6 @@ final class Preferences: ObservableObject {
         wheelZoom = store.bool(forKey: "wheel.zoom")
         extensionsAtAddress = store.bool(forKey: "extensions.atAddress")
         extensionsAtTop = store.bool(forKey: "extensions.atTop")
-        foldButton = store.bool(forKey: "sidebar.foldButton")
         arcSidebar = store.bool(forKey: Preferences.arcSidebarKey)
         sideIcons = store.bool(forKey: "sidebar.icons")
         foldsToIcons = store.bool(forKey: "sidebar.foldIcons")
@@ -2839,7 +2836,6 @@ final class Preferences: ObservableObject {
         take(\.wheelZoom, store.bool(forKey: "wheel.zoom"))
         take(\.extensionsAtAddress, store.bool(forKey: "extensions.atAddress"))
         take(\.extensionsAtTop, store.bool(forKey: "extensions.atTop"))
-        take(\.foldButton, store.bool(forKey: "sidebar.foldButton"))
         take(\.arcSidebar, store.bool(forKey: Preferences.arcSidebarKey))
         // Read before sideIcons is taken: a layout taken as chosen clears it.
         let foldTurned = store.bool(forKey: "sidebar.foldTurned")
