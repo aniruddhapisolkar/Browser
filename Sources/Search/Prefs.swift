@@ -1640,9 +1640,7 @@ final class Preferences: ObservableObject {
     /// A button at the column's foot that lays every space's column out
     /// side by side beside it, and puts them away again (SpacesSpread.swift).
     /// Off unless asked for, and only with spaces on.
-    @Published var spreadDoor: Bool {
-        didSet { store.set(spreadDoor, forKey: Preferences.spreadDoorKey) }
-    }
+    var spreadDoor: Bool { get { false } set {} }
     nonisolated static let spreadDoorKey = "spaces.spread"
     var showsSpreadDoor: Bool { spreadDoor && usesSpaces }
     /// With the spaces out side by side, Bookmarks, Downloads, Settings,
@@ -2425,7 +2423,6 @@ final class Preferences: ObservableObject {
         littleLinks = store.bool(forKey: Preferences.littleKey)
         webmail = store.string(forKey: "mail.webmail").flatMap(Webmail.init(rawValue:)) ?? .none
         sendsLinksToSpaces = store.bool(forKey: SpaceRoutes.key)
-        spreadDoor = store.bool(forKey: Preferences.spreadDoorKey)
         spreadPages = store.bool(forKey: Preferences.spreadPagesKey)
         spaceRoutes = (store.array(forKey: SpaceRoutes.rulesKey) ?? []).compactMap(SpaceRoute.init(plist:))
         panelOwnSites = (store.array(forKey: PanelSites.ownKey) ?? []).compactMap(PanelSites.Own.init(plist:))

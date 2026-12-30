@@ -69,7 +69,6 @@ struct SettingsTransfer: Codable, Equatable {
             "tabPreviews": ("Tab previews", \.tabPreviews),
             "listsPins": ("Pins as a list", \.listsPins),
             "listedPinsTiles": ("Tiles for listed pins", \.listedPinsTiles),
-            "spreadDoor": ("Spaces overview button", \.spreadDoor),
             "bookmarksIconsOnly": ("Bookmarks as icons", \.bookmarksIconsOnly),
 
             "floatingNewTab": ("Floating new tab", \.floatingNewTab),
