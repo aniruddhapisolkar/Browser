@@ -1039,14 +1039,6 @@ struct SettingsPanel: View {
         case "newtab.high": Switch(on: $prefs.newTabFieldHigh)
         case "newtab.arc": Switch(on: $prefs.arcTabPopup)
         case "field.bookmarksAfter": Switch(on: $prefs.bookmarksAfterHistory)
-        case "start.fresh":
-            Picker("", selection: $prefs.startupMode) {
-                Text("Continue where you left off").tag(Preferences.StartupMode.continueLast)
-                Text("Open a New Tab page").tag(Preferences.StartupMode.newTab)
-            }
-            .labelsHidden()
-            .pickerStyle(.menu)
-            .fixedSize()
         case "note.sharedpins", "note.pinback": Always()
         default: EmptyView()
         }

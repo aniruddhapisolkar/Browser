@@ -1064,9 +1064,7 @@ final class Preferences: ObservableObject {
     /// Each launch starts with a fresh window: the pins stay, last time's
     /// other tabs don't come back (see Session.startFresh). Off unless
     /// asked for (#406).
-    @Published var startsFresh: Bool {
-        didSet { store.set(startsFresh, forKey: Preferences.freshKey) }
-    }
+    var startsFresh: Bool { get { false } set {} }
     nonisolated static let freshKey = "start.fresh"
     var startupMode: StartupMode {
         get { StartupMode(fresh: startsFresh) }
@@ -2272,7 +2270,6 @@ final class Preferences: ObservableObject {
         mirrorsTabs = store.bool(forKey: "tabs.mirror")
         movesLivePages = store.bool(forKey: "tabs.livePages")
         newTabPlace = store.string(forKey: "tabs.newPlace").flatMap(NewTabPlace.init(rawValue:)) ?? .next
-        startsFresh = store.bool(forKey: Preferences.freshKey)
         findCenters = store.bool(forKey: Preferences.findCenterKey)
         siteNotifications = store.object(forKey: "notifications.ask") as? Bool ?? true
         webMIDI = store.bool(forKey: WebMIDI.key)

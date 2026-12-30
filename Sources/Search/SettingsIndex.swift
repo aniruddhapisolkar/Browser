@@ -665,9 +665,6 @@ enum SettingsIndex {
               title: "Address bar commands", detail: "\"settings\" or \"new tab\" alone in the address field goes there",
               more: "Part of a name, like \"down\" or \"dwn\", shows the command lower in the list, with every menu command and Settings page whose name has the words typed, as Arc's Command Bar.",
               keys: ["commandbar"], words: ["commands", "command palette"], kind: .note, findOnly: true),
-        .init(id: "start.fresh", group: "opening", icon: "sunrise",
-              title: "When Search opens", detail: "On a New Tab page, pins, groups and named tabs still come back; last time's others don't",
-              keys: [Preferences.freshKey], words: ["restore", "session", "startup", "fresh window", "continue where you left off", "new tab page"]),
 
         // Spaces › Shared sign-ins: a line in the Spaces row, opening the
         // Sign-Ins page (SharedSignInsSettings), which has no rail row.
