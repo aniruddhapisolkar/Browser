@@ -12,7 +12,7 @@
 # real session, pins, history and logins are never in reach of this script.
 set -euo pipefail
 
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 
 # The world, named the way Store.world names it.
 WORLD=$(printf '%s' "${SEARCH_PROBE:-test}" | tr 'A-Z' 'a-z' | tr -cd 'a-z0-9-')
@@ -36,7 +36,7 @@ if [ "${1:-}" != "again" ]; then
   echo "world \"$WORLD\" wiped"
 fi
 
-[ -d "build/Search.app" ] || ./build.sh release
+[ -d "build/Search.app" ] || ./Tools/build.sh release
 
 # A world the bench is going to drive opens hidden. A test run that comes to
 # the front trips the probe's own guard, which hides the app and then refuses

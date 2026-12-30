@@ -143,7 +143,7 @@ def main():
     shutil.copytree(Path(sv.ROOT, "build", "Search.app"), sv.APP, symlinks=True)
     subprocess.run(["/usr/libexec/PlistBuddy", "-c", f"Set :CFBundleIdentifier {BUNDLE}", sv.APP + "/Contents/Info.plist"], check=True)
     Path(sv.APP, "Contents/embedded.provisionprofile").unlink(missing_ok=True)
-    subprocess.run(["codesign", "-f", "-s", "-", "--entitlements", str(Path(sv.ROOT, "Search.entitlements")), "--deep", sv.APP],
+    subprocess.run(["codesign", "-f", "-s", "-", "--entitlements", str(Path(sv.ROOT, "Config", "Search.entitlements")), "--deep", sv.APP],
                    check=True, capture_output=True)
     try:
         sv.setup()

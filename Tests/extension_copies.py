@@ -93,7 +93,7 @@ def pids():
 
 
 def bench(*args):
-    out = subprocess.run([str(ROOT / "bench"), "--world", W, *args], capture_output=True, text=True, timeout=120)
+    out = subprocess.run([str(ROOT / "Tools" / "bench"), "--world", W, *args], capture_output=True, text=True, timeout=120)
     return out.stdout.strip()
 
 

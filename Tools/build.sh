@@ -46,7 +46,7 @@
 # Settings.
 set -euo pipefail
 
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 CONFIG="${1:-release}"
 STEP="${2:-app}"
 ARCH="${SEARCH_ARCH:-$(uname -m)}"
@@ -89,7 +89,7 @@ if [ "$DEV" = 1 ]; then
     *) SHOWN="$NAME-$FEATURE" ;;
   esac
 fi
-VERSION="$(tr -d '[:space:]' < VERSION)"
+VERSION="$(tr -d '[:space:]' < Config/VERSION)"
 # A build number that only ever goes up, so the updater can tell newer from
 # older without parsing version strings.
 BUILD="$(date +%Y%m%d%H%M)"
@@ -133,7 +133,7 @@ build_devtools() {
     dsymutil "$LIB" -o "$DEST/$PRODUCT.bundle.dSYM" 2>/dev/null || true
     strip -x "$BUNDLE/Contents/MacOS/$PRODUCT"
   fi
-  cp THIRD_PARTY_NOTICES.md "$BUNDLE/Contents/Resources/"
+  cp Config/THIRD_PARTY_NOTICES.md "$BUNDLE/Contents/Resources/"
   cat > "$BUNDLE/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -209,7 +209,7 @@ vtool -set-build-version macos "$MINIMUM" "$SDK" -replace \
 mv "$APP/Contents/MacOS/$NAME.sdk" "$APP/Contents/MacOS/$NAME"
 # The AppleScript dictionary (Scripting.swift): read-only, tabs' addresses
 # and titles. The plist below points to it.
-cp Search.sdef "$APP/Contents/Resources/"
+cp Config/Search.sdef "$APP/Contents/Resources/"
 
 # Symbols stay out of the app. The linker leaves every function's name and a
 # map back to the source in the binary — 15,000 entries, more than half of
@@ -228,7 +228,7 @@ fi
 ICONSET="build/AppIcon.iconset"
 ICONDOC="build/AppIcon.icon"
 rm -rf "$ICONSET" "$ICONDOC"
-SEARCH_DEV="$DEV" swift Icon/icon.swift "$ICONSET" "$ICONDOC" > /dev/null
+SEARCH_DEV="$DEV" swift Config/Icon/icon.swift "$ICONSET" "$ICONDOC" > /dev/null
 iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/AppIcon.icns"
 rm -rf "$ICONSET"
 # macOS 26's Dark, Clear and Tinted Dock styles read the icon from an asset
@@ -413,7 +413,7 @@ IDENTITY="${SEARCH_SIGN_IDENTITY:-$(security find-identity -v -p codesigning 2>/
 # Developer ID provisioning profile that carries it. With the profile next to
 # this script, both go in; without it, the app is signed as before, because
 # a restricted entitlement with no profile behind it is an app that won't open.
-ENTITLEMENTS="Search.entitlements"
+ENTITLEMENTS="Config/Search.entitlements"
 # A release that ships without it loses passkeys and the keychain items the
 # entitled builds saved (1.0.6, build 202610241534, went out that way from a
 # worktree the git-ignored profile hadn't been copied into): ship refuses.
@@ -423,7 +423,7 @@ if [ "$STEP" = "ship" ] && [ ! -f "Search.provisionprofile" ] && [ -z "${SEARCH_
 fi
 if [ -f "Search.provisionprofile" ]; then
   cp "Search.provisionprofile" "$APP/Contents/embedded.provisionprofile"
-  ENTITLEMENTS="Search.passkeys.entitlements"
+  ENTITLEMENTS="Config/Search.passkeys.entitlements"
   echo "passkeys: profile embedded"
   # Sync with iCloud (ICloudSync.swift) needs the iCloud entitlements, and
   # those only open with a profile that carries the container: signed with
@@ -439,7 +439,7 @@ if [ -f "Search.provisionprofile" ]; then
       | grep -q "iCloud.com.aniruddhapisolkar.browser"; then
     ENTITLEMENTS="build/Search.icloud.entitlements"
     mkdir -p build
-    cp "Search.icloud.entitlements" "$ENTITLEMENTS"
+    cp "Config/Search.icloud.entitlements" "$ENTITLEMENTS"
     for key in com.apple.developer.icloud-container-environment com.apple.developer.aps-environment; do
       profile_has "$key" || /usr/libexec/PlistBuddy -c "Delete :$key" "$ENTITLEMENTS" >/dev/null
     done
@@ -479,10 +479,10 @@ if [ ! -x "$DMGBUILD" ]; then
   { python3 -m venv .build/dmgbuild && .build/dmgbuild/bin/pip install --quiet "dmgbuild==1.6.7"; } >/dev/null 2>&1 || true
 fi
 if [ -x "$DMGBUILD" ] \
-  && swift Installer/background.swift "$ART" >/dev/null \
+  && swift Config/Installer/background.swift "$ART" >/dev/null \
   && tiffutil -cathidpicheck "$ART/background.png" "$ART/background@2x.png" -out "$ART/background.tiff" >/dev/null 2>&1
 then
-  "$DMGBUILD" -s Installer/dmg.py \
+  "$DMGBUILD" -s Config/Installer/dmg.py \
     -D app="$APP" -D background="$ART/background.tiff" -D icon="$APP/Contents/Resources/AppIcon.icns" \
     "$NAME" "$DMG" >/dev/null
 else
@@ -529,7 +529,7 @@ write_engine() {
   local ENGINE="build/engine/search-ai-engine-arm64"
   [ "$ARCH" = "arm64" ] && [ -n "${SEARCH_AI_ENGINE_VERSION:-}" ] || return 0
   [[ "$SEARCH_AI_ENGINE_VERSION" =~ ^[0-9]+$ ]] || { echo "SEARCH_AI_ENGINE_VERSION is a whole number" >&2; exit 1; }
-  [ -f "$ENGINE" ] || { echo "$ENGINE is missing — ./engine.sh arm64 makes it" >&2; exit 1; }
+  [ -f "$ENGINE" ] || { echo "$ENGINE is missing — ./Tools/engine.sh arm64 makes it" >&2; exit 1; }
   codesign --verify --strict -R="anchor apple generic and identifier \"com.aniruddhapisolkar.browser.ai-engine\" and certificate leaf[subject.OU] = \"${SEARCH_TEAM_ID:-}\"" "$ENGINE" \
     || { echo "$ENGINE isn't signed with the Developer ID as com.aniruddhapisolkar.browser.ai-engine" >&2; exit 1; }
   local FILE="search-ai-engine-arm64-$SEARCH_AI_ENGINE_VERSION"
@@ -563,7 +563,7 @@ $(cat "$ENTRY")"
   echo "devtools: ${#DEVTOOLS_PACKAGES[@]} package(s) in the feed"
 }
 # ML-DSA-65, on top of the Developer ID signature (idea 1722): the private
-# key from SEARCH_MLDSA_KEY_FILE (a file scripts/mldsa-keygen wrote) or
+# key from SEARCH_MLDSA_KEY_FILE (a file Tools/mldsa-keygen wrote) or
 # SEARCH_MLDSA_KEYCHAIN (the service of a generic password holding the same
 # text), never from the repo. Asked for and not possible → stop. Once
 # Updater.postQuantumKey is set, ship insists on it.
@@ -585,13 +585,13 @@ sign_postquantum() {
     return 0
   fi
   if [ -n "${SEARCH_MLDSA_KEY_FILE:-}" ] || [ -n "${SEARCH_MLDSA_KEYCHAIN:-}" ]; then
-    [ -n "$PUBLIC" ] || { echo "asked to sign the feed with ML-DSA, but Updater.postQuantumKey is empty — paste the key scripts/mldsa-keygen printed" >&2; exit 1; }
+    [ -n "$PUBLIC" ] || { echo "asked to sign the feed with ML-DSA, but Updater.postQuantumKey is empty — paste the key Tools/mldsa-keygen printed" >&2; exit 1; }
     if [ -n "${SEARCH_MLDSA_KEY_FILE:-}" ]; then
       [ -r "$SEARCH_MLDSA_KEY_FILE" ] || { echo "SEARCH_MLDSA_KEY_FILE: can't read $SEARCH_MLDSA_KEY_FILE" >&2; exit 1; }
-      swift scripts/mldsa.swift sign "$1/appcast.json" "$1/appcast.json.mldsa65" "$PUBLIC" < "$SEARCH_MLDSA_KEY_FILE"
+      swift Tools/mldsa.swift sign "$1/appcast.json" "$1/appcast.json.mldsa65" "$PUBLIC" < "$SEARCH_MLDSA_KEY_FILE"
     else
       security find-generic-password -s "$SEARCH_MLDSA_KEYCHAIN" -w \
-        | swift scripts/mldsa.swift sign "$1/appcast.json" "$1/appcast.json.mldsa65" "$PUBLIC"
+        | swift Tools/mldsa.swift sign "$1/appcast.json" "$1/appcast.json.mldsa65" "$PUBLIC"
     fi
     [ -s "$1/appcast.json.mldsa65" ] || { echo "no ML-DSA signature came out — not packing the feed" >&2; exit 1; }
     echo "signed (ML-DSA-65): $1/appcast.json.mldsa65"

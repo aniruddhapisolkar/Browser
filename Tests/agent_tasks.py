@@ -39,7 +39,7 @@ import split_view as sv  # noqa: E402
 
 sv.use("agent-tasks")
 ROOT = Path(__file__).resolve().parents[1]
-MCP = os.environ.get("SEARCH_MCP") or str(ROOT / "search-mcp")
+MCP = os.environ.get("SEARCH_MCP") or str(ROOT / "Tools" / "search-mcp")
 AGENT_SOCK = f"{sv.SUPPORT}/Agent/agent.sock"
 BASE = agent_pages.serve()
 REPEAT = int(os.environ.get("REPEAT", "5"))

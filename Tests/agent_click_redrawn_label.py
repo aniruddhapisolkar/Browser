@@ -28,7 +28,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import split_view as sv  # noqa: E402
 
 sv.use("agent-click-label")
-MCP = str(Path(__file__).resolve().parent.parent / "search-mcp")
+MCP = str(Path(__file__).resolve().parent.parent / "Tools" / "search-mcp")
 
 FORM = """<!doctype html><html><head><title>form</title></head><body>
 <h1 id="said">waiting</h1>

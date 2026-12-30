@@ -53,7 +53,7 @@ final class ScriptProfilesTests: XCTestCase {
     private static func loadDictionary() throws {
         guard NSScriptClassDescription(for: ScriptProfile.self) == nil else { return }
         let sdef = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
-            .appendingPathComponent("../../Search.sdef").standardized
+            .appendingPathComponent("../../Config/Search.sdef").standardized
         let registry = NSScriptSuiteRegistry.shared()
         let load = NSSelectorFromString("_loadSuitesFromSDEFData:bundle:")
         guard registry.responds(to: load) else { throw XCTSkip("no sdef loader in this macOS") }

@@ -1,19 +1,19 @@
 #!/bin/bash
 # engine.sh — builds the AI add-on's engine: the small program that runs the
-# model for "On this Mac" (see Engine/search-ai-engine.cpp and AIEngine.swift).
+# model for "On this Mac" (see Config/Engine/search-ai-engine.cpp and AIEngine.swift).
 #
-#   ./engine.sh            both: arm64 (Metal) and x86_64 (CPU)
-#   ./engine.sh arm64      one of them
+#   ./Tools/engine.sh            both: arm64 (Metal) and x86_64 (CPU)
+#   ./Tools/engine.sh arm64      one of them
 #
 # From llama.cpp's source at one pinned commit, fetched here and checked
 # against it, built static with nothing that reaches the network compiled
 # in, linked with the helper, stripped, and signed with the hardened runtime
-# and the App Sandbox (Engine/engine.entitlements) — the Developer ID when
+# and the App Sandbox (Config/Engine/engine.entitlements) — the Developer ID when
 # there is one (SEARCH_SIGN_IDENTITY, or the first found; "-" for none), ad-hoc otherwise,
 # which Search accepts only in a test run. Everything goes to build/engine/.
 # Notarizing and publishing are the release's, not this script's.
 set -euo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 
 LLAMA_TAG="v0.5.0"
 LLAMA_COMMIT="7fe450e19305b828c199d602c23a8337aaa1f03b"
@@ -70,15 +70,15 @@ build() {
   local exe="$OUT/search-ai-engine-$arch"
   clang++ -std=c++17 -O2 -arch "$arch" -mmacosx-version-min=14.0 \
     -I"$SRC/include" -I"$SRC/ggml/include" -I"$SRC/vendor" \
-    Engine/search-ai-engine.cpp -o "$exe" -Wl,-dead_strip \
-    -Wl,-sectcreate,__TEXT,__info_plist,Engine/Info.plist \
+    Config/Engine/search-ai-engine.cpp -o "$exe" -Wl,-dead_strip \
+    -Wl,-sectcreate,__TEXT,__info_plist,Config/Engine/Info.plist \
     "${libs[@]}" "${frameworks[@]}"
   strip -x "$exe"
   if [ -n "$IDENTITY" ] && [ "$IDENTITY" != "-" ]; then
-    codesign --force --timestamp --options runtime --entitlements Engine/engine.entitlements \
+    codesign --force --timestamp --options runtime --entitlements Config/Engine/engine.entitlements \
       --identifier "$IDENTIFIER" --sign "$IDENTITY" "$exe"
   else
-    codesign --force --options runtime --entitlements Engine/engine.entitlements \
+    codesign --force --options runtime --entitlements Config/Engine/engine.entitlements \
       --identifier "$IDENTIFIER" --sign - "$exe"
     echo "note: signed ad-hoc — only a test run of Search will start it"
   fi
@@ -88,5 +88,5 @@ build() {
 case "$which" in
   all) build arm64; build x86_64 ;;
   arm64|x86_64) build "$which" ;;
-  *) echo "usage: ./engine.sh [arm64|x86_64]" >&2; exit 1 ;;
+  *) echo "usage: ./Tools/engine.sh [arm64|x86_64]" >&2; exit 1 ;;
 esac

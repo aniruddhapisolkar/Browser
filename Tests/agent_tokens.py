@@ -39,7 +39,7 @@ import subprocess  # noqa: E402
 
 class Client:
     def __init__(self):
-        self.p = subprocess.Popen([str(ROOT / "search-mcp"), "--world", sv.W], stdin=subprocess.PIPE,
+        self.p = subprocess.Popen([str(ROOT / "Tools" / "search-mcp"), "--world", sv.W], stdin=subprocess.PIPE,
                                   stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True,
                                   start_new_session=True)
         self.n = 0

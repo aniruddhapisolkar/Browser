@@ -375,7 +375,7 @@ def main(provider=None, check_flow=None):
         shutil.copytree(args.app, app, symlinks=True)
         subprocess.run(["/usr/libexec/PlistBuddy", "-c", f"Set :CFBundleIdentifier {bundle}", str(app / "Contents/Info.plist")], check=True)
         (app / "Contents/embedded.provisionprofile").unlink(missing_ok=True)
-        subprocess.run(["codesign", "-f", "-s", "-", "--entitlements", str(sv.ROOT / "Search.entitlements"), "--deep", str(app)],
+        subprocess.run(["codesign", "-f", "-s", "-", "--entitlements", str(sv.ROOT / "Config" / "Search.entitlements"), "--deep", str(app)],
                        check=True, capture_output=True)
         sv.APP = str(app)
         threading.Thread(target=server.serve_forever, daemon=True).start()

@@ -112,7 +112,7 @@ class Client:
         # `via`: a program that starts search-mcp as its child, standing in
         # for claude as its parent. `flags`: more of search-mcp's own.
         self.p = subprocess.Popen(
-            ([via] if via else []) + [str(ROOT / "search-mcp"), "--world", sv.W, *flags],
+            ([via] if via else []) + [str(ROOT / "Tools" / "search-mcp"), "--world", sv.W, *flags],
             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True,
             # A group of its own: closed, the launcher's child goes with it.
             start_new_session=True,
@@ -843,7 +843,7 @@ def main():
         try:
             os.makedirs(f"{fake}/Agent", mode=0o700)
             open(f"{fake}/Agent/agent.sock", "w").close()
-            p = subprocess.Popen([str(ROOT / "search-mcp"), "--world", fake_world], stdin=subprocess.PIPE,
+            p = subprocess.Popen([str(ROOT / "Tools" / "search-mcp"), "--world", fake_world], stdin=subprocess.PIPE,
                                  stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
             lines = [{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"clientInfo": {"name": "x"}}},
                      {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "list_tabs", "arguments": {}}}]

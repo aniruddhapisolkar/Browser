@@ -129,7 +129,7 @@ final class ScriptSetsAddressTests: XCTestCase {
     }
 
     private static let sdef = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
-        .appendingPathComponent("../../Search.sdef").standardized
+        .appendingPathComponent("../../Config/Search.sdef").standardized
 }
 
 private extension FourCharCode {

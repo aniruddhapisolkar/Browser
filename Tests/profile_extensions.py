@@ -24,7 +24,7 @@ def copy_app():
     subprocess.run(["/usr/libexec/PlistBuddy", "-c", f"Set :CFBundleIdentifier {bundle}",
                     str(app / "Contents/Info.plist")], check=True)
     (app / "Contents/embedded.provisionprofile").unlink(missing_ok=True)
-    subprocess.run(["codesign", "-f", "-s", "-", "--entitlements", str(sv.ROOT / "Search.entitlements"),
+    subprocess.run(["codesign", "-f", "-s", "-", "--entitlements", str(sv.ROOT / "Config" / "Search.entitlements"),
                     "--deep", str(app)], check=True, capture_output=True)
     sv.APP = str(app)
     sv.WEBKIT = str(Path.home() / "Library/WebKit" / bundle)

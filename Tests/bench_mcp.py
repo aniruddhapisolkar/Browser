@@ -109,7 +109,7 @@ srv = ThreadingHTTPServer(("127.0.0.1", 0), Page)
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 BASE = f"http://127.0.0.1:{srv.server_port}"
 
-server = subprocess.Popen([str(ROOT / "bench-mcp")], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+server = subprocess.Popen([str(ROOT / "Tools" / "bench-mcp")], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
 counter = 0
 
 
@@ -318,7 +318,7 @@ finally:
     server.wait(timeout=30)
 
 # A client that goes without closing its session: the server closes it.
-server = subprocess.Popen([str(ROOT / "bench-mcp")], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+server = subprocess.Popen([str(ROOT / "Tools" / "bench-mcp")], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
 rpc("initialize", {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "t"}})
 said, err = tool("open_session")
 left = os.path.expanduser(f"~/Library/Application Support/Search ({said.get('world')})")
@@ -385,7 +385,7 @@ def stop(world, wipe=True):
         subprocess.run(["defaults", "delete", f"com.aniruddhapisolkar.browser.test.{world}"], capture_output=True, check=False)
 
 
-server = subprocess.Popen([str(ROOT / "bench-mcp")], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+server = subprocess.Popen([str(ROOT / "Tools" / "bench-mcp")], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
 rpc("initialize", {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "t"}})
 other = f"mcp-other-{secrets.token_hex(3)}"
 session = None
