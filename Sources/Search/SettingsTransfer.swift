@@ -77,7 +77,6 @@ struct SettingsTransfer: Codable, Equatable {
 
             "addressLine": ("Always show the address bar", \.addressLine),
             "siteOnlyAddress": ("Show only the site in the address bar", \.siteOnlyAddress),
-            "pageColourAddress": ("Page colour in the address bar", \.pageColourAddress),
             "paneToolbars": ("Toolbar on each split page", \.paneToolbars),
             "panelToolbarBeside": ("Toolbar beside the Side Panel", \.panelToolbarBeside),
             "panelToolbar": ("Side Panel toolbar", \.panelToolbar),

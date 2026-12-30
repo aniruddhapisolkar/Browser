@@ -766,9 +766,7 @@ final class Preferences: ObservableObject {
     }
     /// The address bar above the page in the page's own colour with the
     /// whole address shown too, not only with Show only the site. Off unless chosen.
-    @Published var pageColourAddress: Bool {
-        didSet { store.set(pageColourAddress, forKey: "address.pageColour") }
-    }
+    var pageColourAddress: Bool { get { false } set {} }
     /// The row above the page takes the colour along the page's top.
     var tintsAddress: Bool { siteOnlyAddress || pageColourAddress }
     /// With the address above the page, each page of a split has a row of
@@ -2448,7 +2446,6 @@ final class Preferences: ObservableObject {
         squareFolded = store.bool(forKey: "window.squareFolded")
         addressLine = store.bool(forKey: "address.shown")
         siteOnlyAddress = store.bool(forKey: "address.siteOnly")
-        pageColourAddress = store.bool(forKey: "address.pageColour")
         paneToolbars = store.bool(forKey: "address.paneToolbars")
         panelToolbarBeside = store.bool(forKey: "address.panelBeside")
         panelToolbar = store.bool(forKey: "address.panelToolbar")
@@ -2910,7 +2907,6 @@ final class Preferences: ObservableObject {
         take(\.squareFolded, store.bool(forKey: "window.squareFolded"))
         take(\.addressLine, store.bool(forKey: "address.shown"))
         take(\.siteOnlyAddress, store.bool(forKey: "address.siteOnly"))
-        take(\.pageColourAddress, store.bool(forKey: "address.pageColour"))
         take(\.paneToolbars, store.bool(forKey: "address.paneToolbars"))
         take(\.panelToolbarBeside, store.bool(forKey: "address.panelBeside"))
         take(\.keepsPanelSite, store.bool(forKey: "panel.keeps"))
