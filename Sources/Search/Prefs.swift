@@ -1606,9 +1606,7 @@ final class Preferences: ObservableObject {
     /// tab instead of a new tab or a small window (see Links.little). Off
     /// unless asked for. The key is from when it worked only with small
     /// windows on, kept so a switch already turned on stays on.
-    @Published var linksFindTabs: Bool {
-        didSet { store.set(linksFindTabs, forKey: "links.little.tabs") }
-    }
+    var linksFindTabs: Bool { get { true } set {} }
     /// Links to chosen sites open in their space (see SpaceRoutes.swift).
     /// Off unless asked for, and only with spaces on.
     @Published var sendsLinksToSpaces: Bool {
@@ -2498,7 +2496,6 @@ final class Preferences: ObservableObject {
         // Built in, with no switch since 27 Nov 2026; a choice made before stands (see Retired).
         readerFollowsLook = Retired.on("reader.follows", store)
         littleLinks = store.bool(forKey: Preferences.littleKey)
-        linksFindTabs = store.bool(forKey: "links.little.tabs")
         webmail = store.string(forKey: "mail.webmail").flatMap(Webmail.init(rawValue:)) ?? .none
         sendsLinksToSpaces = store.bool(forKey: SpaceRoutes.key)
         spaceButtons = store.bool(forKey: Preferences.spaceButtonsKey)
