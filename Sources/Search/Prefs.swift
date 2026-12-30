@@ -1471,9 +1471,7 @@ final class Preferences: ObservableObject {
     /// what the divider's menu and the Tabs menu already do to it: move it
     /// left or right, take it out of the split, close it (SplitControls.swift).
     /// Something more drawn over a page, so off unless asked for.
-    @Published var splitControls: Bool {
-        didSet { store.set(splitControls, forKey: "split.controls") }
-    }
+    var splitControls: Bool { get { true } set {} }
     @Published var singleKeyNavigation: Bool {
         didSet { store.set(singleKeyNavigation, forKey: "keys.singleNavigation") }
     }
@@ -2335,7 +2333,6 @@ final class Preferences: ObservableObject {
         // in Arc.
         splitsOnDrop = store.object(forKey: "tabs.dropOnto") as? Bool ?? true
         splitsSideBySide = store.bool(forKey: "tabs.splitRow")
-        splitControls = store.bool(forKey: "split.controls")
         singleKeyNavigation = store.bool(forKey: "keys.singleNavigation")
         backspaceGoesBack = store.bool(forKey: Preferences.backspaceKey)
         tabHighlightsLinks = store.bool(forKey: Preferences.tabLinksKey)
