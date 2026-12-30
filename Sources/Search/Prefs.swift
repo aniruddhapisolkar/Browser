@@ -740,12 +740,7 @@ final class Preferences: ObservableObject {
     }
     /// Scroll bars fade away when nothing is scrolling, whatever the Mac is
     /// set to (see Scrollbars.swift). Off unless asked for.
-    @Published var scrollbarsFade: Bool {
-        didSet {
-            store.set(scrollbarsFade, forKey: "scrollbars.fade")
-            Scrollbars.fade = scrollbarsFade
-        }
-    }
+    var scrollbarsFade: Bool { get { true } set {} }
     /// How wide it is before the tabs across the top.
     @Published var addressWidth: AddressWidth {
         didSet { store.set(addressWidth.rawValue, forKey: "address.width") }
@@ -2352,9 +2347,7 @@ final class Preferences: ObservableObject {
         panelToolbar = store.bool(forKey: "address.panelToolbar")
         floatingAddressOnCommand = store.bool(forKey: "address.floatingOnCommand")
         floatingAddressOnClick = store.bool(forKey: "address.floatingOnClick")
-        let fades = store.bool(forKey: "scrollbars.fade")
-        scrollbarsFade = fades
-        Scrollbars.fade = fades
+        Scrollbars.fade = true
         addressWidth = store.string(forKey: "address.width").flatMap(AddressWidth.init) ?? .small
         addressPlace = store.string(forKey: "address.place").flatMap(AddressPlace.init) ?? .side
         glass = store.bool(forKey: "window.glass")
@@ -2787,7 +2780,6 @@ final class Preferences: ObservableObject {
         take(\.panelToolbar, store.bool(forKey: "address.panelToolbar"))
         take(\.floatingAddressOnCommand, store.bool(forKey: "address.floatingOnCommand"))
         take(\.floatingAddressOnClick, store.bool(forKey: "address.floatingOnClick"))
-        take(\.scrollbarsFade, store.bool(forKey: "scrollbars.fade"))
         take(\.addressWidth, "address.width", store.string(forKey: "address.width").flatMap(AddressWidth.init), or: .small)
         take(\.addressPlace, "address.place", store.string(forKey: "address.place").flatMap(AddressPlace.init), or: .side)
         take(\.glass, store.bool(forKey: "window.glass"))

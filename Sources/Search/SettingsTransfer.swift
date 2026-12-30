@@ -51,7 +51,6 @@ struct SettingsTransfer: Codable, Equatable {
             "roomySquares": ("Bigger pinned squares", \.roomySquares),
 
             "cards": ("Page cards", \.cards),
-            "scrollbarsFade": ("Fade scroll bars after scrolling", \.scrollbarsFade),
             "glass": ("Glass", \.glass),
             "glassPages": ("Pages on the glass", \.glassPages),
             "liquidTabs": ("Liquid Glass tab", \.liquidTabs),
