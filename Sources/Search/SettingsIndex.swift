@@ -324,9 +324,6 @@ enum SettingsIndex {
               title: "New tab position", detail: "Where a link or ⌘T's new tab goes in the row",
               more: "After current puts a link you ⌘-click right after its page; ⌘T's new tab goes at the end unless ⌘T opens after current too is on. Pins stay first; a link from a group stays in it. With the tabs down the side, Top also puts the New tab row above the tabs, under any groups; New tab row on top puts the row there without moving new tabs.",
               keys: ["tabs.newPlace"], words: ["new tab", "order"]),
-        .init(id: "tabs.privateWindow", group: "newtabs", icon: "macwindow",
-              title: "Open private tabs in a separate window", detail: "⇧⌘N and Open in Private Tab use one private window for each profile",
-              keys: ["tabs.privateWindow"], words: ["private browsing", "incognito"], within: "tabs.newPlace"),
         .init(id: "tabs.newPrivate", group: "newtabs", icon: "eye.slash.circle",
               title: "New tabs are private", detail: "⌘T, the + button and ⌘N open a private tab",
               more: "With private tabs in a separate window, they open there. Pinned tabs, the tabs brought back at launch, links from a regular tab and New Tab in Group stay as they are.",
@@ -1629,7 +1626,6 @@ extension SettingsIndex {
             "arc": prefs.looksLikeArc,
             "profiles.extensions": prefs.profileExtensions,
             "profiles.oneWindow": prefs.profilesInOneWindow,
-            "tabs.privateWindow": prefs.privateTabsInSeparateWindow,
             "tabs.newPrivate": prefs.newTabsArePrivate,
             "tabs.mirror": prefs.mirrorsTabs,
             "tabs.livePages": prefs.movesLivePages,
@@ -1665,7 +1661,6 @@ extension SettingsIndex {
         case "pins.keep":
             guard let on = value as? Bool else { return false }
             prefs.pinsKeepSite = on
-        case "tabs.privateWindow":
             guard let on = value as? Bool else { return false }
             prefs.privateTabsInSeparateWindow = on
         case "tabs.newPrivate":

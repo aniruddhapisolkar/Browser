@@ -1047,9 +1047,7 @@ final class Preferences: ObservableObject {
     }
     /// Private tabs in a window of their own, one for each profile (see
     /// Browsers.privateWindow). Off: in the window they were asked for in.
-    @Published var privateTabsInSeparateWindow: Bool {
-        didSet { store.set(privateTabsInSeparateWindow, forKey: "tabs.privateWindow") }
-    }
+    var privateTabsInSeparateWindow: Bool { get { true } set {} }
     /// ⌘T, the + button and ⌘N open private tabs, as Safari's New windows
     /// open with a private window (#1889). Off unless asked for.
     @Published var newTabsArePrivate: Bool {
@@ -2393,7 +2391,6 @@ final class Preferences: ObservableObject {
         swipeBackCloses = Retired.on("tabs.swipeBackCloses", store)
         mirrorsTabs = store.bool(forKey: "tabs.mirror")
         movesLivePages = store.bool(forKey: "tabs.livePages")
-        privateTabsInSeparateWindow = store.bool(forKey: "tabs.privateWindow")
         newTabsArePrivate = store.bool(forKey: "tabs.newPrivate")
         newTabEveryTime = store.bool(forKey: "tabs.newEveryTime")
         newTabAfterCurrent = store.bool(forKey: "tabs.newAfterCurrent")
