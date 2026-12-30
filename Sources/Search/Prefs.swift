@@ -151,14 +151,12 @@ enum PinSize: String, CaseIterable, Identifiable {
 /// tabs › Pinned square corners): a share of the square's shorter edge.
 /// Rounded is today's radius (9/34).
 enum PinCorner: String, CaseIterable, Identifiable {
-    case sharp, boxy, rounded, round
+    case rounded, round
 
     var id: String { rawValue }
 
     var title: String {
         switch self {
-        case .sharp: return "Sharp"
-        case .boxy: return "Boxy"
         case .rounded: return "Rounded"
         case .round: return "Round"
         }
@@ -166,8 +164,6 @@ enum PinCorner: String, CaseIterable, Identifiable {
 
     var ratio: CGFloat {
         switch self {
-        case .sharp: return 2 / 34
-        case .boxy: return 5 / 34
         case .rounded: return 9 / 34
         case .round: return 13 / 34
         }

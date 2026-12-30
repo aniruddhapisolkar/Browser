@@ -352,7 +352,7 @@ enum SettingsIndex {
               keys: ["sidebar.roomy.squares"], words: ["pins", "pinned", "squares", "small", "smaller", "favorites", "arc", "laptop"],
               within: "sidebar.roomy"),
         .init(id: "pins.corner", group: "tablook", icon: "square.on.square",
-              title: "Pinned square corners", detail: "From sharp, boxy corners to round ones",
+              title: "Pinned square corners", detail: "Rounded or round corners",
               keys: [Preferences.pinCornerKey], words: ["radius", "rounded", "round", "boxy", "square", "corners", "pins", "pinned", "tiles", "zen"],
               within: "sidebar.roomy"),
         .init(id: "pins.size", group: "tablook", icon: "square.grid.2x2",
