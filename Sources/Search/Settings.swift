@@ -923,11 +923,6 @@ struct SettingsPanel: View {
             Segmented(options: PinSize.allCases.map { ($0, $0.title) },
                       selection: Binding(get: { prefs.pinSize },
                                          set: { size in withAnimation(Motion.quick) { prefs.pinSize = size } }))
-        case "sidebar.arc":
-            Switch(on: Binding(
-                get: { prefs.arcSidebar },
-                set: { on in withAnimation(Motion.glide) { prefs.arcSidebar = on } }
-            ))
         case "extensions.atAddress":
             Switch(on: Binding(
                 get: { prefs.extensionsAtAddress },

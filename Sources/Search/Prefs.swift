@@ -536,9 +536,7 @@ final class Preferences: ObservableObject {
     /// Arc's look in the column with titles: airier pinned squares, the tab
     /// you're on as a raised card, pin folders with guides down their
     /// nesting, softer ink on the other rows (#2578). Off unless turned on.
-    @Published var arcSidebar: Bool {
-        didSet { store.set(arcSidebar, forKey: Preferences.arcSidebarKey) }
-    }
+    var arcSidebar: Bool { get { false } set {} }
     nonisolated static let arcSidebarKey = "sidebar.arc"
     var usesArcSidebar: Bool { sidebar && arcSidebar && !iconColumn && !iconsOpened }
     /// The column as icons only: each tab its site's mark, no titles, a
@@ -2351,7 +2349,6 @@ final class Preferences: ObservableObject {
         wheelZoom = store.bool(forKey: "wheel.zoom")
         extensionsAtAddress = store.bool(forKey: "extensions.atAddress")
         extensionsAtTop = store.bool(forKey: "extensions.atTop")
-        arcSidebar = store.bool(forKey: Preferences.arcSidebarKey)
         sideIcons = store.bool(forKey: "sidebar.icons")
         iconsTurnedByFold = store.bool(forKey: "sidebar.foldTurned")
         narrowed = store.bool(forKey: "sidebar.narrowed")
@@ -2788,7 +2785,6 @@ final class Preferences: ObservableObject {
         take(\.wheelZoom, store.bool(forKey: "wheel.zoom"))
         take(\.extensionsAtAddress, store.bool(forKey: "extensions.atAddress"))
         take(\.extensionsAtTop, store.bool(forKey: "extensions.atTop"))
-        take(\.arcSidebar, store.bool(forKey: Preferences.arcSidebarKey))
         // Read before sideIcons is taken: a layout taken as chosen clears it.
         let foldTurned = store.bool(forKey: "sidebar.foldTurned")
         take(\.sideIcons, store.bool(forKey: "sidebar.icons"))

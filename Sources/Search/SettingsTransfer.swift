@@ -51,7 +51,6 @@ struct SettingsTransfer: Codable, Equatable {
             "roomySquares": ("Bigger pinned squares", \.roomySquares),
             "extensionsAtAddress": ("Extensions by the address", \.extensionsAtAddress),
             "extensionsAtTop": ("Extensions at the top", \.extensionsAtTop),
-            "arcSidebar": ("Arc-style sidebar", \.arcSidebar),
 
             "cards": ("Page cards", \.cards),
             "scrollbarsFade": ("Fade scroll bars after scrolling", \.scrollbarsFade),
