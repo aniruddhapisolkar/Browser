@@ -42,7 +42,16 @@ enum Address {
 
     static func url(from typed: String) -> URL? {
         let text = typed.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty, !text.contains(" ") else { return nil }
+        guard !text.isEmpty else { return nil }
+        if let space = text.firstIndex(of: " ") {
+            // Only an explicit address, and only after the authority.
+            let lower = text.lowercased()
+            guard lower.hasPrefix("https://") || lower.hasPrefix("http://"),
+                  let separator = text.range(of: "://"),
+                  separator.upperBound < space,
+                  text[separator.upperBound..<space].contains(where: { "/?#".contains($0) })
+            else { return nil }
+        }
 
         // Written with a scheme, it is taken at its word.
         if let split = text.range(of: "://"),

@@ -15,4 +15,11 @@ final class AddressRegressionTests: XCTestCase {
         }
         XCTAssertNil(Address.url(from: "other://example.org"))
     }
+
+    func testPastedSpaces() throws {
+        XCTAssertEqual(Address.url(from: "https://example.org/June 1?q=two words")?.absoluteString,
+                       "https://example.org/June%201?q=two%20words")
+        XCTAssertNil(Address.url(from: "https://example.org and words"))
+        XCTAssertNil(Address.url(from: "look up a word"))
+    }
 }
