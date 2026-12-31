@@ -96,6 +96,13 @@ final class SettingsIndexTests: XCTestCase {
             "updates.version", "updates.auto", "updates.notice",
             // WebMIDI & Spaces sign-ins
             "sites.midi", "signins.manage",
+            // Appearance & Tabs pass 2
+            "address.floatingOnCommand", "address.floatingOnClick",
+            "address.paneToolbars", "address.panelBeside", "address.panelToolbar",
+            "tabs.newPlace", "tabs.sleep.selfSaving", "panel.keeps", "tabs.close.after",
+            "tabs.click", "tabs.copySelectedAddresses", "tabs.clickKeepsName",
+            "tabs.clickRenames", "tabs.doubleClickTitleBar",
+            "tabs.mirror", "tabs.livePages", "tabs.outPinless",
         ]
         for id in absent {
             XCTAssertNil(SettingsIndex.item(id), "\(id) should be absent")
@@ -179,14 +186,31 @@ final class SettingsIndexTests: XCTestCase {
         XCTAssertFalse(prefs.returnTakesTop)
         XCTAssertFalse(prefs.keepsWindow)
         XCTAssertFalse(prefs.escapeTwice)
+        // Appearance & Tabs pass 2
+        XCTAssertFalse(prefs.floatingAddressOnCommand)
+        XCTAssertFalse(prefs.floatingAddressOnClick)
+        XCTAssertTrue(prefs.paneToolbars)
+        XCTAssertTrue(prefs.panelToolbarBeside)
+        XCTAssertTrue(prefs.panelToolbar)
+        XCTAssertFalse(prefs.keepsPanelSite)
+        XCTAssertEqual(prefs.tabLife, .never)
+        XCTAssertFalse(prefs.tabClickRenames)
+        XCTAssertFalse(prefs.tabRowDoubleClickLikeTitleBar)
+        XCTAssertFalse(prefs.mirrorsTabs)
+        XCTAssertFalse(prefs.movesLivePages)
+        XCTAssertFalse(prefs.tabsOutPinless)
+        XCTAssertEqual(prefs.newTabPlace, .next)
+        XCTAssertTrue(prefs.sleepsSelfSaving)
+        XCTAssertTrue(prefs.copiesSelectedTabAddresses)
+        XCTAssertTrue(prefs.tabClickKeepsName)
     }
 
     func testKeptSettingsStayPresent() {
         for id in [
             "look", "tabs.layout", "sidebar.hides", "layout.cards", "address.shown",
             "window.glass", "sidebar.roomy", "tabs.highContrast", "bookmarks.iconsOnly",
-            "tabs.newPlace", "tabs.sleep", "tabs.close.after", "tabs.lazy", "tabs.click",
-            "tabs.mirror", "search.engine", "search.keywords", "links.little", "float.own",
+            "tabs.sleep", "tabs.lazy", "tabs.clearKeepsFront",
+            "search.engine", "search.keywords", "links.little", "float.own",
             "pageZoom", "pages.extras", "pages.120", "spaces", "pins.list", "newtab.floating",
             "passwords.open", "passwords.fill.prove", "contacts.fill",
             "notifications.ask", "privacy.forget", "clear.history", "clear.cookies", "clear.cache",
@@ -196,5 +220,6 @@ final class SettingsIndexTests: XCTestCase {
         }
         XCTAssertNil(SettingsIndex.item("bookmarks.iconsOnly")?.within)
         XCTAssertNil(SettingsIndex.item("passwords.fill.prove")?.parent)
+        XCTAssertNil(SettingsIndex.item("tabs.clearKeepsFront")?.within)
     }
 }
