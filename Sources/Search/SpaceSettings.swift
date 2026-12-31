@@ -1,22 +1,40 @@
 import SwiftUI
 
 /// Settings › Spaces & Pins: the window's profile's spaces in the order the
-/// swipe, ⌃1–⌃9 and the space menu follow, with arrows to move each one and
-/// a handle to carry it.
+/// swipe, ⌃1–⌃9 and the space menu follow, with rename, delete, arrows to
+/// move each one, and a handle to carry it.
 struct SpaceList: View {
     @ObservedObject var browser: Browser
     @State private var dragging: UUID?
 
     var body: some View {
-        if browser.spaces.count > 1 {
+        if !browser.spaces.isEmpty {
             VStack(spacing: 0) {
                 ForEach(browser.spaces) { space in
-                    SpaceRow(space: space, index: index(of: space), count: browser.spaces.count,
-                             dragging: $dragging) { step in
-                        withAnimation(Motion.settle) {
-                            browser.moveSpace(space.id, to: index(of: space) + step)
+                    SpaceRow(
+                        space: space,
+                        index: index(of: space),
+                        count: browser.spaces.count,
+                        canDelete: browser.canDeleteSpace(space.id),
+                        dragging: $dragging,
+                        move: { step in
+                            withAnimation(Motion.settle) {
+                                browser.moveSpace(space.id, to: index(of: space) + step)
+                            }
+                        },
+                        rename: {
+                            Ask.name("Rename Space", placeholder: space.name, initial: space.name, confirm: "Rename") {
+                                browser.renameSpace(space.id, to: $0)
+                            }
+                        },
+                        delete: {
+                            Ask.sure("Delete “\(space.name)”?",
+                                     detail: "Its tabs and pins close. Your sign-ins, history and bookmarks stay.",
+                                     confirm: "Delete") {
+                                browser.deleteSpace(space.id)
+                            }
                         }
-                    }
+                    )
                     .onDrop(of: [.text], delegate: SpaceOrderDrop(browser: browser, target: space.id,
                                                                   dragging: $dragging))
                 }
@@ -30,21 +48,23 @@ struct SpaceList: View {
     }
 }
 
-/// One space in the list: its icon, name and sign-ins, the arrows to move it
-/// and the handle to carry it. One view per space, so a change of order moves
-/// the row.
+/// One space in the list: its icon and name, rename and delete buttons, plus
+/// arrows and a drag handle when there is more than one space.
 private struct SpaceRow: View {
     let space: Space
     let index: Int
     let count: Int
+    let canDelete: Bool
     @Binding var dragging: UUID?
     let move: (Int) -> Void
+    let rename: () -> Void
+    let delete: () -> Void
     @State private var hovering = false
 
     var body: some View {
         VStack(spacing: 0) {
             Rule()
-            HStack(spacing: 12) {
+            HStack(spacing: 8) {
                 Image(systemName: space.symbol)
                     .font(.system(size: 13, weight: .medium))
                     .foregroundStyle(space.tint ?? Palette.muted)
@@ -53,8 +73,16 @@ private struct SpaceRow: View {
                     .font(.system(size: 13))
                     .foregroundStyle(Palette.ink)
                 Spacer(minLength: 8)
-                OrderButtons(name: space.name, index: index, count: count, move: move)
-                handle
+                Door(icon: "pencil", help: "Rename \(space.name)", act: rename)
+                    .accessibilityLabel("Rename \(space.name)")
+                if canDelete {
+                    Door(icon: "trash", help: "Delete \(space.name)", act: delete)
+                        .accessibilityLabel("Delete \(space.name)")
+                }
+                if count > 1 {
+                    OrderButtons(name: space.name, index: index, count: count, move: move)
+                    handle
+                }
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 11)

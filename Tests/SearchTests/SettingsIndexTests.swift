@@ -94,6 +94,8 @@ final class SettingsIndexTests: XCTestCase {
             "split.controls", "tabs.dropOnto", "tabs.splitRow",
             // Updates
             "updates.version", "updates.auto", "updates.notice",
+            // WebMIDI & Spaces sign-ins
+            "sites.midi", "signins.manage",
         ]
         for id in absent {
             XCTAssertNil(SettingsIndex.item(id), "\(id) should be absent")
