@@ -244,6 +244,7 @@ extension Session.Split {
         }
         axis = (try? c.decodeIfPresent(TabSplit.Axis.self, forKey: .axis)) ?? .horizontal
         focused = try? c.decodeIfPresent(Int.self, forKey: .focused)
+        if let index = focused, !tabs.contains(index) { focused = nil }
         lanes = try? c.decodeIfPresent([Int].self, forKey: .lanes)
         across = try? c.decodeIfPresent([Double].self, forKey: .across)
     }

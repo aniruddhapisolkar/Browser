@@ -60,4 +60,11 @@ final class RecoveryRegressionTests: XCTestCase {
         let tab = Session.Entry(url: "https://one.example/", title: "One", name: " \t")
         XCTAssertEqual(Session.fresh(.init(tabs: [tab], active: 0)).tabs.count, 0)
     }
+
+    func testSplitFocus() throws {
+        let raw = Data(#"{"tabs":[{"url":"https://one.example/","title":"One"},{"url":"https://one.example/","title":"One"},{"url":"https://one.example/","title":"One"}],"active":0,"splits":[{"tabs":[0,1],"focused":2}]}"#.utf8)
+        let shape = try JSONDecoder().decode(Session.Shape.self, from: raw)
+
+        XCTAssertNil(shape.splits.first?.focused)
+    }
 }
