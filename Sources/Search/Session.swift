@@ -142,7 +142,7 @@ enum Session {
     /// so tabs a sync took away, or a slip, can still be found.
     static func erase(space: UUID, _ going: Backups.Going) {
         guard space != Space.firstID else { return }
-        Backups.setAside(file(space), going)
+        Disk.setAside(file(space), going)
     }
 
     static func read(space: UUID = Space.firstID) -> Shape {

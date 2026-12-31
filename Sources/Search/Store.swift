@@ -590,6 +590,7 @@ enum Disk {
     /// `encode` runs where the write does. `now` writes on the calling
     /// thread: quitting doesn't wait for a queue.
     static func write(_ file: URL, now: Bool = false, _ encode: @escaping @Sendable () -> Data?) {
+        let file = file.standardizedFileURL
         lock.lock()
         count += 1
         let turn = count
@@ -624,6 +625,15 @@ enum Disk {
             try? FileManager.default.removeItem(at: aside)
         }
         if now { put() } else { queue.async(execute: put) }
+    }
+
+    /// Invalidate pending saves before moving the last on-disk session.
+    /// Use the same lock order as the final rename and backup in write.
+    static func setAside(_ file: URL, _ going: Backups.Going) {
+        lock.lock()
+        defer { lock.unlock() }
+        newest.removeValue(forKey: file.standardizedFileURL)
+        Backups.setAside(file, going)
     }
 
     /// The file gone, after any write of it already asked for — and none

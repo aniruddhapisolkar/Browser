@@ -67,4 +67,17 @@ final class RecoveryRegressionTests: XCTestCase {
 
         XCTAssertNil(shape.splits.first?.focused)
     }
+
+    func testEraseDuringSave() throws {
+        let id = UUID()
+        let file = Store.file("session-\(id.uuidString).json")
+        defer { Disk.remove(file) }
+        let gate = DispatchSemaphore(value: 0)
+        Disk.write(Store.file("session-test-gate")) { _ = gate.wait(timeout: .now() + 3); return nil }
+        Session.write(space: id, .init(tabs: [.init(url: "https://example.org", title: "Test")], active: 0))
+        Session.erase(space: id, .forGood)
+        gate.signal()
+        Disk.drain()
+        XCTAssertFalse(FileManager.default.fileExists(atPath: file.path))
+    }
 }
