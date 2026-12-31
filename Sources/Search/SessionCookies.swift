@@ -397,17 +397,17 @@ final class SessionCookies: NSObject, WKHTTPCookieStoreObserver {
         shared.drop(identifier.uuidString.lowercased(), erased: true)
     }
 
-    /// "Start with a fresh window": the tabs don't come back, nor do the
-    /// sign-ins they held. Nothing is kept while it is on.
-    private static var startsFresh: Bool { Store.settings.bool(forKey: Preferences.freshKey) }
+    /// Older profiles could opt out of keeping session cookies by starting
+    /// fresh. Preserve that privacy choice independently of tab restoration.
+    private static var optedOutOfSessionCookies: Bool { Store.settings.bool(forKey: Preferences.freshKey) }
 
     private func watch(_ store: WKWebsiteDataStore) {
         let key = Self.key(store)
         guard watched[key] == nil else { return }
         watched[key] = store
         Self.clearLeftovers(key)
-        if Self.startsFresh { Self.remove(key) }
-        let saved = Self.startsFresh ? nil : Self.read(key)
+        if Self.optedOutOfSessionCookies { Self.remove(key) }
+        let saved = Self.optedOutOfSessionCookies ? nil : Self.read(key)
         if let saved { written[key] = saved }
         let back = saved?.fresh() ?? []
         if !back.isEmpty {
@@ -560,7 +560,7 @@ final class SessionCookies: NSObject, WKHTTPCookieStoreObserver {
             }
             return
         }
-        if Self.startsFresh {
+        if Self.optedOutOfSessionCookies {
             written[key] = nil
             Self.remove(key)
             return

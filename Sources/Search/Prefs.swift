@@ -989,10 +989,7 @@ final class Preferences: ObservableObject {
     /// Removed: windows keep independent tab lists.
     var mirrorsTabs: Bool { get { false } set {} }
     var movesLivePages: Bool { get { false } set {} }
-    /// What a launch opens on, as Settings › When Search opens offers it:
-    /// read from and written to start.fresh alone, so a choice made with
-    /// the old switch stands, and the launch (App, SessionCookies), which
-    /// reads that key, follows the picker.
+    /// Launch always restores the last session, including for older profiles.
     enum StartupMode: String, CaseIterable {
         case continueLast = "continue"
         case newTab = "newTab"
@@ -1000,9 +997,6 @@ final class Preferences: ObservableObject {
         init(fresh: Bool) { self = fresh ? .newTab : .continueLast }
         var fresh: Bool { self == .newTab }
     }
-    /// Each launch starts with a fresh window: the pins stay, last time's
-    /// other tabs don't come back (see Session.startFresh). Off unless
-    /// asked for (#406).
     var startsFresh: Bool { get { false } set {} }
     nonisolated static let freshKey = "start.fresh"
     var startupMode: StartupMode {

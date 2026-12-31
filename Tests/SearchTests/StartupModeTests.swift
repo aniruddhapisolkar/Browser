@@ -1,10 +1,7 @@
 import XCTest
 @testable import Search
 
-/// Settings › Spaces & Pins › When Search opens (#1969): a picker over the old
-/// Start with a fresh window switch, kept in start.fresh alone, so a choice
-/// made with the switch stands and the launch, which reads that key,
-/// follows the picker. Continue where you left off by default.
+/// A stale startup option must never erase the tabs a window will restore.
 @MainActor
 final class StartupModeTests: XCTestCase {
     override class func setUp() {
@@ -24,22 +21,21 @@ final class StartupModeTests: XCTestCase {
         XCTAssertFalse(prefs.startsFresh)
     }
 
-    func testTheOldSwitchesChoiceStands() {
+    func testOldSwitchCannotRequestSessionTruncation() {
         Store.settings.set(true, forKey: Preferences.freshKey)
-        XCTAssertEqual(Preferences().startupMode, .newTab)
-        Store.settings.set(false, forKey: Preferences.freshKey)
-        XCTAssertEqual(Preferences().startupMode, .continueLast)
+        let prefs = Preferences()
+        XCTAssertEqual(prefs.startupMode, .continueLast)
+        XCTAssertFalse(prefs.startsFresh)
+        // The old value still protects users who opted out of cookie storage.
+        XCTAssertTrue(Store.settings.bool(forKey: Preferences.freshKey))
     }
 
-    func testThePickerWritesTheKeyTheLaunchReads() {
+    func testRetiredPickerCannotWriteTheLegacyKey() {
         Store.settings.removeObject(forKey: Preferences.freshKey)
         let prefs = Preferences()
         prefs.startupMode = .newTab
-        XCTAssertTrue(Store.settings.bool(forKey: Preferences.freshKey))
-        XCTAssertTrue(prefs.startsFresh)
-        XCTAssertEqual(Preferences().startupMode, .newTab)
-        prefs.startupMode = .continueLast
-        XCTAssertFalse(Store.settings.bool(forKey: Preferences.freshKey))
+        XCTAssertFalse(prefs.startsFresh)
+        XCTAssertNil(Store.settings.object(forKey: Preferences.freshKey))
         XCTAssertEqual(Preferences().startupMode, .continueLast)
     }
 }
