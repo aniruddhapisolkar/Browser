@@ -180,6 +180,7 @@ enum Address {
     /// What an address line shows. Change only the host's spelling, keeping
     /// ports, path escapes, and the URL used for navigation and copying intact.
     static func displayed(_ page: URL, siteOnly: Bool = false) -> String {
+        guard let page = withoutCredentials(page) else { return "" }
         let full = page.absoluteString
         if siteOnly, let host = URL(string: full)?.host(), !host.isEmpty {
             let site = withoutWWW(InternationalDomain.displayed(host) ?? host)
@@ -215,6 +216,7 @@ enum Address {
     /// when nothing follows it — a port, a query, a fragment, plain http to
     /// somewhere that isn't this Mac or the local network, all stay.
     static func editable(_ page: URL) -> String {
+        guard let page = withoutCredentials(page) else { return "" }
         let full = page.absoluteString
         let shown = displayed(page)
         guard let scheme = page.scheme, shown.lowercased().hasPrefix(scheme.lowercased() + "://") else { return full }
@@ -235,7 +237,7 @@ enum Address {
     static func copied(_ text: String, selection: NSRange, from page: URL?) -> String? {
         guard let page, text == editable(page), selection.location == 0,
               selection.length == (text as NSString).length else { return nil }
-        return page.absoluteString
+        return withoutCredentials(page)?.absoluteString
     }
 
     /// An address as a row shows it: without a leading www.

@@ -53,4 +53,13 @@ final class AddressRegressionTests: XCTestCase {
         XCTAssertEqual(Address.pretty(try XCTUnwrap(URL(string: "http://localhost:5173/a"))), "localhost:5173/a")
         XCTAssertEqual(Address.pretty(try XCTUnwrap(URL(string: "https://www.example.com:443/"))), "example.com")
     }
+
+    func testCredentialDisplay() throws {
+        let url = try XCTUnwrap(URL(string: "https://name:private@example.org/news"))
+        let editable = Address.editable(url)
+        XCTAssertFalse(editable.contains("private"))
+        XCTAssertFalse(Address.displayed(url).contains("private"))
+        XCTAssertEqual(Address.copied(editable, selection: NSRange(location: 0, length: editable.utf16.count), from: url),
+                       "https://example.org/news")
+    }
 }
