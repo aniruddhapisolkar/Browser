@@ -3780,7 +3780,7 @@ final class Browser: NSObject, ObservableObject {
             copySelectedTabLinks(to: board)
             return
         }
-        guard let url = (tab ?? tabInFront)?.address else { return }
+        guard let url = (tab ?? tabInFront)?.address.flatMap(Address.withoutCredentials) else { return }
         board.clearContents()
         board.setString(url.absoluteString, forType: .string)
         announce("Address copied")
@@ -9053,7 +9053,7 @@ final class Browser: NSObject, ObservableObject {
 
     var selectedTabLinks: [String] {
         selectableTabs.compactMap { tab in
-            selectedTabIDs.contains(tab.id) ? tab.address?.absoluteString : nil
+            selectedTabIDs.contains(tab.id) ? tab.address.flatMap(Address.withoutCredentials)?.absoluteString : nil
         }
     }
 

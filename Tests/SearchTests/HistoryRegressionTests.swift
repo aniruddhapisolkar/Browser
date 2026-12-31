@@ -1,0 +1,27 @@
+import AppKit
+import XCTest
+@testable import Search
+
+@MainActor
+final class HistoryRegressionTests: XCTestCase {
+    override class func setUp() {
+        TestWorld.enter()
+        super.setUp()
+    }
+
+    func testCopyAddress() throws {
+        _ = NSApplication.shared
+        let browser = Browser(record: WindowRecord())
+        defer { browser.closeAll() }
+        let tab = browser.newTab()
+        tab.restore(url: try XCTUnwrap(URL(string: "https://user:private@example.org/a")), title: "Example")
+        let board = NSPasteboard.withUniqueName()
+        defer { board.releaseGlobally() }
+
+        browser.copyAddress(of: tab, to: board)
+        XCTAssertEqual(board.string(forType: .string), "https://example.org/a")
+        browser.extendTabSelection(to: tab, modifiers: .shift)
+        browser.copySelectedTabLinks(to: board)
+        XCTAssertEqual(browser.selectedTabLinks, ["https://example.org/a"])
+    }
+}
