@@ -61,7 +61,7 @@ struct Keyword: Codable, Identifiable, Equatable {
     /// https, as the address field takes a site typed without one (#1654).
     static func address(_ typed: String) -> String {
         let trimmed = typed.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty, !trimmed.contains("://"),
+        guard !trimmed.isEmpty, !Engine.hasScheme(trimmed),
               let first = trimmed.first, first.isLetter || first.isNumber else { return trimmed }
         return "https://" + trimmed
     }

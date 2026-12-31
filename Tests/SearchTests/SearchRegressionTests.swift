@@ -27,4 +27,11 @@ final class SearchRegressionTests: XCTestCase {
         XCTAssertNil(EngineSuggest.endpoint(for: .custom, custom: "https://%s@search.example/"))
         XCTAssertTrue(Engine.accepts("https://search.example/?q=%s"))
     }
+
+    func testNestedTemplateScheme() throws {
+        let template = "search.example/find?q=%s&return=https://site.example/"
+        XCTAssertEqual(Engine.written(template), "https://" + template)
+        XCTAssertEqual(Keyword.address(template), "https://" + template)
+        XCTAssertFalse(Engine.accepts(Engine.written("ftp://search.example/?q=%s")))
+    }
 }

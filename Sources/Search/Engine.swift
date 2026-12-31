@@ -48,8 +48,13 @@ enum Engine: String, CaseIterable, Identifiable {
     static func written(_ template: String) -> String {
         var text = template.trimmingCharacters(in: .whitespacesAndNewlines)
             .replacingOccurrences(of: "{searchTerms}", with: "%s")
-        if !text.isEmpty, !text.contains("://") { text = "https://" + text }
+        if !text.isEmpty, !hasScheme(text) { text = "https://" + text }
         return text
+    }
+
+    static func hasScheme(_ template: String) -> Bool {
+        guard let separator = template.range(of: "://") else { return false }
+        return !template[..<separator.lowerBound].contains(where: { "/?#".contains($0) })
     }
 
     static func accepts(_ template: String) -> Bool {
