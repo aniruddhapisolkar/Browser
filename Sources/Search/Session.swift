@@ -207,7 +207,7 @@ extension Session.Shape {
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: Keys.self)
         tabs = try c.decode([Session.Entry].self, forKey: .tabs)
-        active = try c.decode(Int.self, forKey: .active)
+        active = (try? c.decode(Int.self, forKey: .active)) ?? 0
         groups = try? c.decodeIfPresent([TabGroup].self, forKey: .groups)
         splits = (try? c.decodeIfPresent([Session.Split].self, forKey: .splits)) ?? []
     }
