@@ -573,7 +573,7 @@ struct SearchApp: App {
                     }
                 }
                 Divider()
-                Button("Show History…") { browser.recalling = true }
+                Button("Show History") { browser.recalling = true }
                     .shortcut("history.show")
                 Button("Downloads…") { browser.showDownloads() }
                     .shortcut("history.downloads")
@@ -585,7 +585,7 @@ struct SearchApp: App {
                 Divider()
                 Button("Clear Browsing Data…") { browser.clearBrowsingData() }
                     .shortcut("history.clearData")
-                Button("Clear History…") { browser.clearBrowsingData() }
+                Button("Clear History") { browser.clearHistory() }
                     .shortcut("history.clear")
             }
             CommandGroup(replacing: .appInfo) {

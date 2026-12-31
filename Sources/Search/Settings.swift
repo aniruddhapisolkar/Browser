@@ -49,7 +49,7 @@ struct SettingsPanel: View {
     @State private var earlier = Retired.earlier()
 
     enum Page: String, CaseIterable, Identifiable {
-        case general, appearance, tabs, browsing, spaces, signIns, passwords, privacy, ai, extensions, keyboard, about
+        case general, appearance, tabs, browsing, spaces, signIns, passwords, privacy, history, ai, extensions, keyboard, about
         var id: String { rawValue }
         var title: String {
             switch self {
@@ -61,6 +61,7 @@ struct SettingsPanel: View {
             case .signIns: return "Sign-Ins"
             case .passwords: return "Passwords"
             case .privacy: return "Privacy"
+            case .history: return "History"
             case .ai: return "AI"
             case .extensions: return "Extensions"
             case .keyboard: return "Keyboard & Mouse"
@@ -77,6 +78,7 @@ struct SettingsPanel: View {
             case .signIns: return "person.badge.key"
             case .passwords: return "key"
             case .privacy: return "hand.raised"
+            case .history: return "clock"
             case .ai: return "sparkles"
             case .extensions: return "puzzlepiece.extension"
             case .keyboard: return "keyboard"
@@ -95,9 +97,15 @@ struct SettingsPanel: View {
             }
         }
         /// The rail's three blocks: the browser, your data and tools, About.
-        /// The rail's row a page lights: Sign-Ins has none of its own, it is
-        /// reached from Spaces & Pins › Spaces › Shared sign-ins.
-        var railPage: Page { self == .signIns ? .spaces : self }
+        /// The rail's row a page lights: Sign-Ins and History have none of
+        /// their own — they open inside Spaces & Pins and Privacy.
+        var railPage: Page {
+            switch self {
+            case .signIns: return .spaces
+            case .history: return .privacy
+            default: return self
+            }
+        }
         static var blocks: [[Page]] {
             [[.general, .appearance, .tabs, .browsing, .spaces],
              [.passwords, .privacy] + (AI.shipped ? [.ai] : []) + [.extensions, .keyboard],
@@ -400,6 +408,9 @@ struct SettingsPanel: View {
         let rowAlign: Alignment = .top
         return VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 10) {
+                if !searching && page == .history {
+                    Door(icon: "chevron.left", help: "Back to Privacy") { page = .privacy }
+                }
                 if !searching {
                     Image(systemName: page.icon)
                         .font(.system(size: 15, weight: .medium))
@@ -419,28 +430,36 @@ struct SettingsPanel: View {
             .frame(maxWidth: rowsWide)
             .frame(maxWidth: .infinity, alignment: rowAlign)
 
-            ScrollViewReader { reader in
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 22) {
-                        if searching { results } else { section(page) }
-                    }
-                    .environment(\.ruleInset, 0)
-                    .padding(.bottom, 24)
-                    // Keep the rows narrow, not the scroll view: the empty
-                    // space beside them must receive scrolling too.
+            if !searching && page == .history {
+                HistoryPanel(browser: browser, embedded: true)
                     .padding(.horizontal, 24)
-                    .frame(maxWidth: rowsWide)
-                    .frame(maxWidth: .infinity, alignment: rowAlign)
-                    // A Settings tab gone back to opens as far down as it
-                    // was read, its own for each section (not the find
-                    // field's results, nor a row gone to from them).
-                    .modifier(SettingsScrollKept(browser: browser, key: scrollKey, goingTo: lit != nil))
+                    .padding(.bottom, 20)
+                    .frame(maxWidth: rowsWide, maxHeight: .infinity, alignment: .top)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: rowAlign)
+            } else {
+                ScrollViewReader { reader in
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 22) {
+                            if searching { results } else { section(page) }
+                        }
+                        .environment(\.ruleInset, 0)
+                        .padding(.bottom, 24)
+                        // Keep the rows narrow, not the scroll view: the empty
+                        // space beside them must receive scrolling too.
+                        .padding(.horizontal, 24)
+                        .frame(maxWidth: rowsWide)
+                        .frame(maxWidth: .infinity, alignment: rowAlign)
+                        // A Settings tab gone back to opens as far down as it
+                        // was read, its own for each section (not the find
+                        // field's results, nor a row gone to from them).
+                        .modifier(SettingsScrollKept(browser: browser, key: scrollKey, goingTo: lit != nil))
+                    }
+                    .onAppear { if let lit { reader.scrollTo(lit, anchor: .center) } }
                 }
-                .onAppear { if let lit { reader.scrollTo(lit, anchor: .center) } }
+                // A page of its own opens at its top. One scroll view kept for
+                // them all opened Tabs as far down as General had been read.
+                .id(searching ? "found" : page.rawValue)
             }
-            // A page of its own opens at its top. One scroll view kept for
-            // them all opened Tabs as far down as General had been read.
-            .id(searching ? "found" : page.rawValue)
         }
         .padding(.top, 18)
         .padding(.bottom, 0)
@@ -1024,8 +1043,9 @@ struct SettingsPanel: View {
         case "privacy.forget": Pill("Forget choices") { browser.forgetCaptureChoices() }
         case "clear.history":
             HStack(spacing: 8) {
+                Pill("View") { query = ""; page = .history }
                 Pill("Export…") { browser.exportHistory() }
-                Pill("Clear…") { browser.clearBrowsingData() }
+                Pill("Clear") { browser.clearHistory() }
             }
         case "clear.cookies": Pill("Sign out of everything") { browser.clearSites() }
         case "clear.cache": Pill("Clear") { browser.clearCache() }

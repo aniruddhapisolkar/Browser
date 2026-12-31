@@ -3,8 +3,8 @@ import Foundation
 import XCTest
 @testable import Search
 
-/// History › Clear Browsing Data…, which asks for the clearing controls
-/// that live inside History (#749).
+/// History and Clear Browsing Data stay inside the single Settings tab
+/// (Privacy / History) with no separate History browser tab.
 @available(macOS 15.4, *)
 @MainActor
 final class ClearBrowsingDataTests: XCTestCase {
@@ -18,50 +18,40 @@ final class ClearBrowsingDataTests: XCTestCase {
         return Browser(record: WindowRecord())
     }
 
-    /// Asked for with History closed, which is how it is usually asked for:
-    /// the mode alone left nothing on screen, so the menu item and its
-    /// shortcut did nothing at all.
-    func testBringsHistoryOutOnItsClearingControls() {
+    func testClearBrowsingDataOpensPrivacyInSettingsWithoutHistoryTab() {
         let browser = fresh()
         XCTAssertFalse(browser.recalling)
 
         browser.clearBrowsingData()
 
-        XCTAssertTrue(browser.recalling)
-        XCTAssertEqual(browser.recallMode, .clearing)
+        XCTAssertEqual(browser.tabs.filter { $0.page?.kind == .settings }.count, 1)
+        XCTAssertEqual(browser.tabs.filter { $0.page?.kind == .history }.count, 0)
+        XCTAssertEqual(browser.active?.page, InternalPage(.settings, "privacy"))
+        XCTAssertFalse(browser.recalling)
     }
 
-    /// Asked for with History already open, where it worked before: the mode
-    /// has to be set after the page is out, since a page coming out afresh
-    /// puts the mode back to its list.
-    func testSwitchesHistoryAlreadyOpenToItsClearingControls() {
-        let browser = fresh()
-        browser.recalling = true
-        XCTAssertEqual(browser.recallMode, .history)
-
-        browser.clearBrowsingData()
-
-        XCTAssertTrue(browser.recalling)
-        XCTAssertEqual(browser.recallMode, .clearing)
-    }
-
-    /// Never a second History, however often it is asked for, as ⌘Y's own
-    /// page is brought forward rather than opened again.
-    func testAsksTwiceAndKeepsOneHistory() {
+    func testShowHistoryOpensHistoryInsideSameSettingsTab() {
         let browser = fresh()
         browser.clearBrowsingData()
-        browser.clearBrowsingData()
 
-        XCTAssertEqual(browser.tabs.filter { $0.page?.kind == .history }.count, 1)
-        XCTAssertEqual(browser.recallMode, .clearing)
-    }
-
-    /// Show History… is unchanged: it opens on the list, not on clearing.
-    func testShowHistoryStillOpensOnItsList() {
-        let browser = fresh()
         browser.recalling = true
 
         XCTAssertTrue(browser.recalling)
-        XCTAssertEqual(browser.recallMode, .history)
+        XCTAssertEqual(browser.tabs.filter { $0.page?.kind == .settings }.count, 1)
+        XCTAssertEqual(browser.tabs.filter { $0.page?.kind == .history }.count, 0)
+        XCTAssertEqual(browser.active?.page, InternalPage(.settings, "history"))
+    }
+
+    func testSwitchingBackAndForthKeepsOneSettingsTab() {
+        let browser = fresh()
+        browser.recalling = true
+        browser.clearBrowsingData()
+        browser.recalling = true
+        browser.recalling = false
+
+        XCTAssertEqual(browser.tabs.filter { $0.page?.kind == .settings }.count, 1)
+        XCTAssertEqual(browser.tabs.filter { $0.page?.kind == .history }.count, 0)
+        XCTAssertEqual(browser.active?.page, InternalPage(.settings, "privacy"))
+        XCTAssertFalse(browser.recalling)
     }
 }

@@ -42,7 +42,7 @@ final class HistoryClickTests: XCTestCase {
         XCTAssertEqual(browser.tabs.count, before + 1, "a tab of its own")
         XCTAssertEqual(opened.address, first, "the page the row names")
         XCTAssertNotEqual(browser.active?.id, opened.id, "behind the list, not over it")
-        XCTAssertEqual(browser.active?.page?.kind, .history, "History is still the page on screen")
+        XCTAssertEqual(browser.active?.page, InternalPage(.settings, "history"), "History is still the page on screen")
     }
 
     func testShiftCommandClickOpensThePageInATabInFront() async throws {
@@ -64,7 +64,7 @@ final class HistoryClickTests: XCTestCase {
         _ = try await clickRow(in: window, browser: browser, command: false)
         XCTAssertEqual(browser.tabs.count, before, "no tab added")
         XCTAssertEqual(browser.active?.address, first, "the page, in the tab that listed it")
-        XCTAssertNil(browser.pageTab(.history), "the list gave way to the page")
+        XCTAssertFalse(browser.recalling, "the list gave way to the page")
     }
 
     /// The check, where the site's mark is, picks the row and opens nothing;
@@ -82,7 +82,7 @@ final class HistoryClickTests: XCTestCase {
             if HistoryPickKeys.handlers.picked() { break }
         }
         XCTAssertTrue(HistoryPickKeys.handlers.picked(), "a row is picked")
-        XCTAssertEqual(browser.active?.page?.kind, .history, "nothing opened")
+        XCTAssertEqual(browser.active?.page, InternalPage(.settings, "history"), "nothing opened")
         HistoryPickKeys.handlers.remove()
         try await Task.sleep(for: .milliseconds(100))
         XCTAssertEqual(browser.history.everything().count, 1, "one page gone")
@@ -99,7 +99,7 @@ final class HistoryClickTests: XCTestCase {
         let browser = Browser(record: WindowRecord())
         browsers.append(browser)
         browser.recalling = true
-        browser.select(try XCTUnwrap(browser.pageTab(.history), "History, in a tab"))
+        browser.select(try XCTUnwrap(browser.pageTab(.settings), "History, inside the Settings tab"))
         let first = URL(string: "https://example.invalid/alpha")!
         let second = URL(string: "https://example.invalid/beta")!
         browser.history.take(first, title: "Alpha", count: 1, last: Date())

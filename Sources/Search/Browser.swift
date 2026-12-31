@@ -2640,16 +2640,24 @@ final class Browser: NSObject, ObservableObject {
 
     // MARK: - what is kept, and getting rid of it
 
-    /// History, in a tab.
+    /// Bumped whenever history is cleared so an open History view refreshes.
+    @Published var historyCleared = 0
+    /// History, inside the Settings tab under Privacy (no separate History tab).
     var recalling: Bool {
-        get { pageTab(.history) != nil }
+        get { (pageTab(.settings) != nil && settingsPage == .history) || pageTab(.history) != nil }
         set {
             if newValue {
                 // With the spaces out and Settings › Spaces' switch on,
                 // beside the tray instead (SpacesSpread.swift).
-                if !takenBySpread(.history) { show(InternalPage(.history)) }
+                if !takenBySpread(.history) {
+                    show(InternalPage(.settings, SettingsPanel.Page.history.rawValue))
+                }
             } else {
                 leaveSpread(.history)
+                if pageTab(.settings) != nil && settingsPage == .history {
+                    settingsPage = .privacy
+                    settingsMoved(to: .privacy)
+                }
                 putAway(.history)
             }
         }
@@ -2688,12 +2696,9 @@ final class Browser: NSObject, ObservableObject {
     @Published var recallHunt = ""
 
     /// History › Clear Browsing Data…, from the menu, its shortcut, or
-    /// ⇧⌘Delete with a page editor focused. The clearing controls are part
-    /// of History, so the page comes out first; History opening afresh puts
-    /// the mode back to its list (see show), so the mode is set after it is
-    /// out, not before (#749).
+    /// ⇧⌘Delete with a page editor focused: opens Settings › Privacy, where
+    /// History Clear, Cookies, and Cache all live inside the single Settings tab.
     func clearBrowsingData() {
-        // Open the clearing controls in the same browser that hosts History for a private window or site pop-up (see show(_:)).
         if privateWindow {
             Browsers.regularWindow(profile: profileID, foreground: true).clearBrowsingData()
             return
@@ -2702,7 +2707,7 @@ final class Browser: NSObject, ObservableObject {
             tabDestination.clearBrowsingData()
             return
         }
-        recalling = true
+        show(InternalPage(.settings, SettingsPanel.Page.privacy.rawValue))
     }
 
     /// Cookies, caches, local storage — everything a site left on this Mac,
@@ -2791,6 +2796,7 @@ final class Browser: NSObject, ObservableObject {
         // The copies Backups keeps of every row of tabs are where you have
         // been too: all of them go, whichever history was cleared.
         Backups.wipe()
+        historyCleared += 1
         announce("History cleared")
     }
 

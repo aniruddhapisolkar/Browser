@@ -41,6 +41,8 @@ enum When {
 
 struct HistoryPanel: View {
     @ObservedObject var browser: Browser
+    /// True when shown inside Settings › Privacy (no outer Plate chrome).
+    var embedded = false
 
     @FocusState private var hunting: Bool
     @State private var traces: [History.Trace] = []
@@ -54,100 +56,19 @@ struct HistoryPanel: View {
         // The row reads the click's keys (TabClick); watched from here too,
         // so a window whose tabs were never drawn still reads them.
         _ = TabClick.watching
-        return Plate("History", width: 600, close: { browser.recalling = false }) {
-            VStack(alignment: .leading, spacing: 14) {
-                Hunt(text: $browser.recallHunt, prompt: "Search everywhere you have been", focus: $hunting)
-
-                if traces.isEmpty {
-                    Card { Nothing(browser.recallHunt.isEmpty ? "Nothing yet." : "Nothing matches.") }
-                } else {
-                    // Lazy: only the lines in view are made. Two thousand of
-                    // them, each with its icon, took the panel a third of a
-                    // second to open, and scrolling redrew them all.
-                    ScrollView {
-                        LazyVStack(alignment: .leading, spacing: 0) {
-                            ForEach(lines) { line in
-                                switch line.kind {
-                                case .day(let day):
-                                    Caption(day)
-                                        .padding(.top, line.id == lines.first?.id ? 0 : 14)
-                                        .padding(.bottom, 6)
-                                case .trace(let trace, let first, let last):
-                                    VStack(spacing: 0) {
-                                        if !first { Rule() }
-                                        Row(
-                                            trace: trace,
-                                            picked: picked.contains(trace.key),
-                                            choosing: !picked.isEmpty,
-                                            go: {
-                                                // In this tab, as Chrome's
-                                                // history does: Back returns here.
-                                                (browser.pageTab(.history) ?? browser.active)?.go(to: trace.url)
-                                            },
-                                            newTab: { front in
-                                                // Behind this one, as Chrome's
-                                                // history does, so the list stays
-                                                // open for the page after it;
-                                                // with ⇧ too, in front, as a
-                                                // link's ⇧⌘-click is.
-                                                browser.open(trace.url, foreground: front,
-                                                            from: browser.pageTab(.history) ?? browser.active,
-                                                            mayWait: true)
-                                            },
-                                            forget: {
-                                                browser.history.forget(trace.key)
-                                                refresh()
-                                            },
-                                            togglePick: { togglePick(trace.key) },
-                                            rememberAnchor: { pickAnchor = trace.key }
-                                        )
-                                    }
-                                    // A day's card, drawn a line at a time.
-                                    .background(Palette.ground)
-                                    .clipShape(Slice(first: first, last: last))
-                                    // The card's outline, reaching a point past the lines it
-                                    // shares with its neighbours and cut to its own: only
-                                    // its sides, and its rounded top or bottom, remain.
-                                    .overlay(
-                                        Slice(first: first, last: last)
-                                            .strokeBorder(Palette.hairline, lineWidth: 1)
-                                            .padding(.top, first ? 0 : -1)
-                                            .padding(.bottom, last ? 0 : -1)
-                                            .clipped()
-                                    )
-                                }
-                            }
-                        }
-                        .padding(.bottom, 2)
-                    }
-                    .listHeight(420)
+        return Group {
+            if embedded {
+                VStack(alignment: .leading, spacing: 14) {
+                    bodyContent
+                    Rectangle().fill(Palette.hairline).frame(height: 1)
+                    footerContent
                 }
-            }
-        } foot: {
-            if !picked.isEmpty {
-                HStack {
-                    Text(picked.count == 1 ? "1 selected" : "\(picked.count) selected")
-                        .font(.system(size: 12))
-                        .foregroundStyle(Palette.muted)
-                    Spacer()
-                    if picked.count < traces.count {
-                        Pill("Select All") { picked = Set(traces.map(\.key)) }
-                    }
-                    Pill("Remove", tint: .red) { forgetPicked() }
-                    Pill("Clear Selection") { clearSelection() }
-                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             } else {
-                HStack {
-                    Text(traces.count == 1 ? "1 page" : "\(traces.count) pages")
-                        .font(.system(size: 12))
-                        .foregroundStyle(Palette.muted)
-                    Spacer()
-                    Pill("Export…") { browser.exportHistory() }
-                    Pill("Clear") {
-                        browser.clearHistory()
-                        clearSelection()
-                        refresh()
-                    }
+                Plate("History", width: 600, close: { browser.recalling = false }) {
+                    bodyContent
+                } foot: {
+                    footerContent
                 }
             }
         }
@@ -161,9 +82,124 @@ struct HistoryPanel: View {
         .onChange(of: browser.recallHunt) { _, _ in refresh() }
         // Another space may keep a history of its own (Spaces.history).
         .onChange(of: browser.spaceID) { _, _ in refresh() }
+        .onChange(of: browser.historyCleared) { _, _ in
+            clearSelection()
+            refresh()
+        }
         .onChange(of: picked) { _, _ in syncPickKeys() }
         .onChange(of: traces.count) { _, _ in syncPickKeys() }
         .onChange(of: hunting) { _, _ in syncPickKeys() }
+    }
+
+    @ViewBuilder
+    private var bodyContent: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Hunt(text: $browser.recallHunt, prompt: "Search everywhere you have been", focus: $hunting)
+
+            if traces.isEmpty {
+                Card { Nothing(browser.recallHunt.isEmpty ? "Nothing yet." : "Nothing matches.") }
+                if embedded { Spacer(minLength: 0) }
+            } else {
+                // Lazy: only the lines in view are made. Two thousand of
+                // them, each with its icon, took the panel a third of a
+                // second to open, and scrolling redrew them all.
+                let scroll = ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 0) {
+                        ForEach(lines) { line in
+                            switch line.kind {
+                            case .day(let day):
+                                Caption(day)
+                                    .padding(.top, line.id == lines.first?.id ? 0 : 14)
+                                    .padding(.bottom, 6)
+                            case .trace(let trace, let first, let last):
+                                VStack(spacing: 0) {
+                                    if !first { Rule() }
+                                    Row(
+                                        trace: trace,
+                                        picked: picked.contains(trace.key),
+                                        choosing: !picked.isEmpty,
+                                        go: {
+                                            // In this tab, as Chrome's
+                                            // history does: Back returns here.
+                                            hostTab?.go(to: trace.url)
+                                        },
+                                        newTab: { front in
+                                            // Behind this one, as Chrome's
+                                            // history does, so the list stays
+                                            // open for the page after it;
+                                            // with ⇧ too, in front, as a
+                                            // link's ⇧⌘-click is.
+                                            browser.open(trace.url, foreground: front,
+                                                        from: hostTab,
+                                                        mayWait: true)
+                                        },
+                                        forget: {
+                                            browser.history.forget(trace.key)
+                                            refresh()
+                                        },
+                                        togglePick: { togglePick(trace.key) },
+                                        rememberAnchor: { pickAnchor = trace.key }
+                                    )
+                                }
+                                // A day's card, drawn a line at a time.
+                                .background(Palette.ground)
+                                .clipShape(Slice(first: first, last: last))
+                                // The card's outline, reaching a point past the lines it
+                                // shares with its neighbours and cut to its own: only
+                                // its sides, and its rounded top or bottom, remain.
+                                .overlay(
+                                    Slice(first: first, last: last)
+                                        .strokeBorder(Palette.hairline, lineWidth: 1)
+                                        .padding(.top, first ? 0 : -1)
+                                        .padding(.bottom, last ? 0 : -1)
+                                        .clipped()
+                                )
+                            }
+                        }
+                    }
+                    .padding(.bottom, 2)
+                }
+                if embedded {
+                    scroll.frame(maxHeight: .infinity)
+                } else {
+                    scroll.listHeight(420)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var footerContent: some View {
+        if !picked.isEmpty {
+            HStack {
+                Text(picked.count == 1 ? "1 selected" : "\(picked.count) selected")
+                    .font(.system(size: 12))
+                    .foregroundStyle(Palette.muted)
+                Spacer()
+                if picked.count < traces.count {
+                    Pill("Select All") { picked = Set(traces.map(\.key)) }
+                }
+                Pill("Remove", tint: .red) { forgetPicked() }
+                Pill("Clear Selection") { clearSelection() }
+            }
+        } else {
+            HStack {
+                Text(traces.count == 1 ? "1 page" : "\(traces.count) pages")
+                    .font(.system(size: 12))
+                    .foregroundStyle(Palette.muted)
+                Spacer()
+                Pill("Export…") { browser.exportHistory() }
+                Pill("Clear") {
+                    browser.clearHistory()
+                    clearSelection()
+                    refresh()
+                }
+            }
+        }
+    }
+
+    private var hostTab: Tab? {
+        browser.pageTab(.history) ?? (embedded ? browser.pageTab(.settings) ?? browser.active : browser.active)
     }
 
     private func syncPickKeys() {
