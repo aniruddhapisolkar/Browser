@@ -70,7 +70,7 @@ final class Loot: ObservableObject {
     private let file: URL
     /// Written to disk: not the list of a profile deleted this run, which a
     /// download of its still finishing would otherwise bring back.
-    let persists: Bool
+    private(set) var persists: Bool
 
     init(file: URL, persists: Bool = true) {
         self.file = file
@@ -102,7 +102,7 @@ final class Loot: ObservableObject {
     /// A profile deleted: its list's file gone, opened this run or not.
     static func forget(profile: UUID) {
         gone.insert(profile)
-        made.removeValue(forKey: profile)
+        made.removeValue(forKey: profile)?.persists = false
         Disk.remove(file(of: profile))
     }
 

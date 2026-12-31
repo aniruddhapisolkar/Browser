@@ -70,4 +70,15 @@ final class DownloadRegressionTests: XCTestCase {
         try files.createSymbolicLink(at: path, withDestinationURL: root)
         XCTAssertNil(keep.dragged)
     }
+
+    func testDeletedProfile() throws {
+        let id = UUID()
+        let old = Loot.of(id)
+        let file = Store.file("downloads-" + id.uuidString + ".json")
+        defer { Disk.remove(file) }
+        Loot.forget(profile: id)
+        old.add(Keep(name: "late", from: "", path: "/tmp/late", date: Date()))
+        Disk.drain()
+        XCTAssertFalse(FileManager.default.fileExists(atPath: file.path))
+    }
 }
