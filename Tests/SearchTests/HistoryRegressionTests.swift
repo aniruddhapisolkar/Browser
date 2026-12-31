@@ -29,4 +29,9 @@ final class HistoryRegressionTests: XCTestCase {
         let url = try XCTUnwrap(URL(string: "https://name:secret@example.org/path"))
         XCTAssertEqual(Browser.markdownLink("A", url), "[A](https://example.org/path)")
     }
+
+    func testMarkdownDestination() throws {
+        let url = try XCTUnwrap(URL(string: "https://example.org/path)?q=(test"))
+        XCTAssertEqual(Browser.markdownLink("A", url), "[A](<https://example.org/path)?q=(test>)")
+    }
 }

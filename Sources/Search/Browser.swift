@@ -3826,7 +3826,10 @@ final class Browser: NSObject, ObservableObject {
             .replacingOccurrences(of: "[", with: "\\[")
             .replacingOccurrences(of: "]", with: "\\]")
         guard let address = Address.withoutCredentials(url)?.absoluteString else { return text }
-        return "[\(text)](\(address))"
+        // Angle brackets keep unmatched parentheses from ending the link
+        // without changing a signed URL.
+        let destination = address.contains("(") || address.contains(")") ? "<\(address)>" : address
+        return "[\(text)](\(destination))"
     }
 
     /// A page's address dragged out of the address bar (#2447): its link,
