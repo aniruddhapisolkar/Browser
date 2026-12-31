@@ -13,6 +13,7 @@ enum EngineSuggest {
     static let patience: TimeInterval = 0.8
     /// At most this many rows from the engine.
     static let most = 6
+    static let responseLimit = 256 * 1024
     /// Longer than this, it is a paragraph or a paste, not a search.
     static let longest = 80
 
@@ -131,7 +132,7 @@ enum EngineSuggest {
     /// The words in an OpenSearch answer, ["what was asked", ["one", "two"]]:
     /// trimmed, each once, none the same as what was typed, at most `most`.
     static func parse(_ data: Data, asked: String) -> [String] {
-        guard let top = try? JSONSerialization.jsonObject(with: data) as? [Any],
+        guard data.count <= responseLimit, let top = try? JSONSerialization.jsonObject(with: data) as? [Any],
               top.count >= 2, let words = top[1] as? [Any]
         else { return [] }
         let typed = asked.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
@@ -220,8 +221,14 @@ final class EngineSuggester {
             request.httpShouldHandleCookies = false
             request.setValue("application/json, text/javascript;q=0.9", forHTTPHeaderField: "Accept")
             do {
-                let (data, response) = try await EngineSuggest.session(for: profile).data(for: request)
-                guard !Task.isCancelled, let http = response as? HTTPURLResponse, http.statusCode == 200 else { return }
+                let (bytes, response) = try await EngineSuggest.session(for: profile).bytes(for: request)
+                guard !Task.isCancelled, let http = response as? HTTPURLResponse, http.statusCode == 200,
+                      response.expectedContentLength <= EngineSuggest.responseLimit else { return }
+                var data = Data()
+                for try await byte in bytes {
+                    guard data.count < EngineSuggest.responseLimit else { return }
+                    data.append(byte)
+                }
                 let words = EngineSuggest.parse(data, asked: words)
                 guard !Task.isCancelled else { return }
                 answer(words)

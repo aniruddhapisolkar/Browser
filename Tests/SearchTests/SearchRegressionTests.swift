@@ -82,4 +82,9 @@ final class SearchRegressionTests: XCTestCase {
         let data = Data(#"["ask", ["bad\u0000value","bad\tvalue","good"]]"#.utf8)
         XCTAssertEqual(EngineSuggest.parse(data, asked: "ask"), ["good"])
     }
+
+    func testOversizeSuggestions() throws {
+        let json = #"["a",["answer"],""# + String(repeating: "x", count: 512 * 1024) + #""]"#
+        XCTAssertTrue(EngineSuggest.parse(Data(json.utf8), asked: "a").isEmpty)
+    }
 }
