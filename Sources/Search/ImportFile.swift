@@ -311,7 +311,8 @@ enum ImportFile {
             if let entry = row as? [String: Any], entry["destination_url"] == nil,
                entry["latest_visit_was_load_failure"] as? Bool != true,
                let text = entry["url"] as? String, let url = URL(string: text),
-               url.scheme == "http" || url.scheme == "https" {
+               url.host()?.isEmpty == false, let scheme = url.scheme?.lowercased(),
+               scheme == "http" || scheme == "https" {
                 let stamp = (entry["time_usec"] as? NSNumber)?.doubleValue ?? 0
                 let last = stamp > 0 ? Date(timeIntervalSince1970: stamp / 1_000_000) : Date()
                 let count = (entry["visits_count"] as? NSNumber)?.intValue ?? 1

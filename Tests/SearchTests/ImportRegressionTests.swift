@@ -61,4 +61,14 @@ final class ImportRegressionTests: XCTestCase {
         let places = try ImportFile.read(file).places
         XCTAssertEqual(places.count, 1)
     }
+
+    func testSafariScheme() throws {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID()).json")
+        defer { try? FileManager.default.removeItem(at: file) }
+        let data = Data(#"{"metadata":{"data_type":"history"},"history":[{"url":"HTTPS://ok.example/"},{"url":"https:/missing"}]}"#.utf8)
+        try data.write(to: file)
+        let places = try ImportFile.read(file).places
+        XCTAssertEqual(places.compactMap { $0.url.host() }, ["ok.example"])
+        XCTAssertEqual(places.count, 1)
+    }
 }
