@@ -40,4 +40,11 @@ final class SearchRegressionTests: XCTestCase {
         let existing = Keyword(keyword: "  Find ", template: template)
         XCTAssertNotNil(Keyword.problem(word: "find", template: template, among: [existing]))
     }
+
+    func testShortcutWhitespace() throws {
+        let key = Keyword(keyword: "site", template: "https://example.org/?q=%s")
+        for typed in ["site\tto do", "site\u{a0}to do", "  site  to do"] {
+            XCTAssertEqual(Keyword.match(typed, in: [key])?.1, "to do")
+        }
+    }
 }

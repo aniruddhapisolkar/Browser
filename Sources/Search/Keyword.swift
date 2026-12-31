@@ -24,7 +24,8 @@ struct Keyword: Codable, Identifiable, Equatable {
     /// space, the word before it doesn't match, or nothing follows.
     private func matches(_ typed: String) -> String? {
         let word = keyword.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !word.isEmpty, let space = typed.firstIndex(of: " ") else { return nil }
+        let typed = typed.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !word.isEmpty, let space = typed.firstIndex(where: \.isWhitespace) else { return nil }
         guard typed[..<space].caseInsensitiveCompare(word) == .orderedSame else { return nil }
         let rest = typed[typed.index(after: space)...].trimmingCharacters(in: .whitespacesAndNewlines)
         return rest.isEmpty ? nil : rest
