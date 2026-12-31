@@ -48,4 +48,11 @@ final class RecoveryRegressionTests: XCTestCase {
 
         XCTAssertEqual(shape.groups?.count, 1)
     }
+
+    func testBadSplit() throws {
+        let raw = Data(#"{"tabs":[{"url":"https://one.example/","title":"One"},{"url":"https://one.example/","title":"One"}],"active":0,"splits":[null,{"tabs":[0,1]}]}"#.utf8)
+        let shape = try JSONDecoder().decode(Session.Shape.self, from: raw)
+
+        XCTAssertEqual(shape.splits.first?.tabs, [0, 1])
+    }
 }

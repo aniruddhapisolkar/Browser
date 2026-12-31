@@ -219,7 +219,7 @@ extension Session.Shape {
         var groupIDs = Set<UUID>()
         groups = try? c.decode([Row<TabGroup>].self, forKey: .groups).compactMap(\.value)
             .filter { groupIDs.insert($0.id).inserted }
-        splits = (try? c.decodeIfPresent([Session.Split].self, forKey: .splits)) ?? []
+        splits = (try? c.decode([Row<Session.Split>].self, forKey: .splits).compactMap(\.value)) ?? []
     }
 }
 
