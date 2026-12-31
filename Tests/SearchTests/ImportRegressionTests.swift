@@ -47,4 +47,9 @@ final class ImportRegressionTests: XCTestCase {
         XCTAssertFalse(html.contains("secret"))
         XCTAssertEqual(BookmarksFile.parse(html).first?.url, "https://example.org/")
     }
+
+    func testProfileSeparators() throws {
+        let profile = Profile(id: UUID(), name: "Work/A:B", home: UUID())
+        XCTAssertEqual(Browser.bookmarksFileName(profile, several: true), "Search Bookmarks (Work-A-B).html")
+    }
 }
