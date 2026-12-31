@@ -67,4 +67,10 @@ final class SiteRegressionTests: XCTestCase {
         Disk.drain()
         XCTAssertFalse(FileManager.default.fileExists(atPath: Store.file("search-sites.json").path))
     }
+
+    func testOversizeDescription() throws {
+        let padding = String(repeating: " ", count: 65536)
+        let xml = #"<OpenSearchDescription><Url type="text/html" template="https://shop.example/?q={searchTerms}"/>"# + padding + "</OpenSearchDescription>"
+        XCTAssertNil(OpenSearch.parse(Data(xml.utf8)))
+    }
 }

@@ -284,17 +284,19 @@ enum SiteSearch {
         // Read for a page of Personal's: it goes the way that page did.
         ProxyNetwork.stamp(configuration, for: Profile.personalID)
         let session = URLSession(configuration: configuration, delegate: SameSiteRedirects(host: host), delegateQueue: .main)
-        session.dataTask(with: request) { data, response, _ in
-            defer { session.finishTasksAndInvalidate() }
-            guard let data, data.count <= 64 * 1024, (response as? HTTPURLResponse)?.statusCode == 200,
-                  let found = OpenSearch.parse(data) else { return }
-            let template = found.template
-            DispatchQueue.main.async {
-                MainActor.assumeIsolated {
-                    adopt(host: host, template: template)
-                }
+        Task {
+            defer { session.invalidateAndCancel() }
+            let (bytes, response) = try await session.bytes(for: request)
+            guard (response as? HTTPURLResponse)?.statusCode == 200,
+                  response.expectedContentLength <= OpenSearch.descriptionLimit else { return }
+            var data = Data()
+            for try await byte in bytes {
+                guard data.count < OpenSearch.descriptionLimit else { return }
+                data.append(byte)
             }
-        }.resume()
+            guard let found = OpenSearch.parse(data) else { return }
+            adopt(host: host, template: found.template)
+        }
     }
 
     /// A learned site kept: named by its address, the only name it can't
@@ -348,7 +350,10 @@ enum SiteSearch {
 /// the words — a page number, a language — is left out if optional, and the
 /// description refused if not.
 enum OpenSearch {
+    static let descriptionLimit = 64 * 1024
+
     static func parse(_ data: Data) -> (name: String, template: String)? {
+        guard data.count <= descriptionLimit else { return nil }
         let reader = Reader()
         let parser = XMLParser(data: data)
         parser.delegate = reader
