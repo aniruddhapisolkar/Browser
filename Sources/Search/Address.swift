@@ -68,8 +68,14 @@ enum Address {
         // in front of it. "hello world" is not a website, and neither is "todo".
         let head = text.prefix { $0 != "/" && $0 != "?" && $0 != "#" }
         guard !head.contains("@") else { return nil }   // an email address
-        // This Mac by its IPv6 address, [::1]:3000, is a place too.
-        if head.hasPrefix("[::1]") { return URL(string: "http://" + text) }
+        if head.hasPrefix("[") {
+            guard let end = head.firstIndex(of: "]"),
+                  let candidate = URL(string: "https://" + text) else { return nil }
+            let literal = String(head[head.index(after: head.startIndex)..<end])
+            var address = in6_addr()
+            guard inet_pton(AF_INET6, literal, &address) == 1 else { return nil }
+            return HTTPSFirst.local(candidate) ? URL(string: "http://" + text) : candidate
+        }
         let writtenHost = (head.split(separator: ":").first ?? head).lowercased()
         let host = writtenHost.hasSuffix(".") ? String(writtenHost.dropLast()) : writtenHost
         guard looksLikeHost(host) else { return nil }

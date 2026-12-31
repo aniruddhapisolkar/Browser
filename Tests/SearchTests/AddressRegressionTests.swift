@@ -41,4 +41,11 @@ final class AddressRegressionTests: XCTestCase {
         }
         XCTAssertEqual(Address.url(from: "169.255.8.12")?.scheme, "https")
     }
+
+    func testIPV6Literal() throws {
+        XCTAssertEqual(Address.url(from: "[fd00::2]:8080/home")?.absoluteString, "http://[fd00::2]:8080/home")
+        XCTAssertEqual(Address.url(from: "[2001:db8::123]/news")?.scheme, "https")
+        XCTAssertEqual(Address.url(from: "[::1]:3000")?.scheme, "http")
+        XCTAssertNil(Address.url(from: "[not-a-host]"))
+    }
 }
