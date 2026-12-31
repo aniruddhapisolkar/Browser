@@ -84,4 +84,9 @@ final class AddressRegressionTests: XCTestCase {
         let url = try XCTUnwrap(URL(string: "https://youtu.be./clip?si=token&t=15"))
         XCTAssertEqual(CleanLink.clean(url).absoluteString, "https://youtu.be./clip?t=15")
     }
+
+    func testSignedLink() throws {
+        let url = try XCTUnwrap(URL(string: "https://files.example.org/file?utm_source=share&hmac=123"))
+        XCTAssertEqual(CleanLink.clean(url), url)
+    }
 }

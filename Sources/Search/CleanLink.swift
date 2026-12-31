@@ -22,7 +22,7 @@ enum CleanLink {
 
     /// A signed address: S3, Google Cloud, CloudFront and the like.
     static let signatures: Set<String> = [
-        "x-amz-signature", "x-goog-signature", "signature", "sig",
+        "x-amz-signature", "x-goog-signature", "signature", "sig", "hmac",
     ]
 
     /// The address without its tracking parameters, or the same address
