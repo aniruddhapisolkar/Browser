@@ -95,4 +95,17 @@ final class DownloadRegressionTests: XCTestCase {
         try JSONEncoder().encode([now, old]).write(to: file)
         XCTAssertEqual(Loot(file: file).kept, [now])
     }
+
+    func testRestoredLimit() throws {
+        let files = FileManager.default
+        let root = files.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try files.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? files.removeItem(at: root) }
+        let file = root.appendingPathComponent("downloads.json")
+        defer { Disk.drain() }
+
+        let rows = (0..<60).map { Keep(name: "file", from: "", path: "/tmp/\($0)", date: Date()) }
+        try JSONEncoder().encode(rows).write(to: file)
+        XCTAssertEqual(Loot(file: file).kept.count, 50)
+    }
 }

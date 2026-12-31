@@ -155,7 +155,7 @@ final class Loot: ObservableObject {
               let list = try? JSONDecoder().decode([Keep].self, from: data)
         else { return }
         var paths = Set<String>()
-        kept = list.filter { paths.insert($0.path).inserted }
+        kept = Array(list.filter { paths.insert($0.path).inserted }.prefix(50))
     }
 
     private func save() {
