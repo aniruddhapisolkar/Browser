@@ -7645,7 +7645,7 @@ final class Browser: NSObject, ObservableObject {
     /// (a page decides what a link dragged out of it carries), nor what
     /// Search's own rows carry (ownDrag).
     nonisolated static func opens(_ url: URL) -> Bool {
-        !["javascript", "chrome-extension", "webkit-extension"].contains(url.scheme?.lowercased() ?? "")
+        !["javascript", "data", "blob", "chrome-extension", "webkit-extension"].contains(url.scheme?.lowercased() ?? "")
             && !ownDrag(url.absoluteString)
     }
 

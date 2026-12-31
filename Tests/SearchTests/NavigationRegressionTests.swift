@@ -38,4 +38,15 @@ final class NavigationRegressionTests: XCTestCase {
         XCTAssertNil(browser.dropped("~/Documents/notes.txt"))
         XCTAssertEqual(browser.dropped("a / b"), browser.searchURL(for: "a / b"))
     }
+
+    func testActiveDocumentDrop() throws {
+        _ = NSApplication.shared
+        let browser = Browser(record: WindowRecord())
+        defer { browser.closeAll() }
+
+        for raw in ["data:text/html,hello", "blob:https://example.org/abc"] {
+            XCTAssertFalse(Browser.opens(try XCTUnwrap(URL(string: raw))))
+        }
+        XCTAssertNil(browser.dropped("data:text/html,hello"))
+    }
 }
