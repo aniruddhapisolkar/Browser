@@ -21,4 +21,11 @@ final class SiteRegressionTests: XCTestCase {
         let url = try XCTUnwrap(URL(string: "https://shop.example/find?a%5Bq%5D=C%2B%2B+course"))
         XCTAssertEqual(SiteSearch.words(in: url, searchedOn: site), "C++ course")
     }
+
+    func testLiteralSlot() throws {
+        let site = SearchSite(name: "Shop", host: "shop.example", template: "https://shop.example/find?ref=SEARCHWORDS&q=%s")
+
+        let url = try XCTUnwrap(URL(string: "https://shop.example/find?ref=SEARCHWORDS&q=cat"))
+        XCTAssertEqual(SiteSearch.words(in: url, searchedOn: site), "cat")
+    }
 }

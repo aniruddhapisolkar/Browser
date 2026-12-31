@@ -199,15 +199,16 @@ enum SiteSearch {
         let item: String?
 
         init?(_ template: String) {
-            guard let parts = URLComponents(string: template.replacingOccurrences(of: "%s", with: "SEARCHWORDS")),
+            let marker = UUID().uuidString
+            guard let parts = URLComponents(string: template.replacingOccurrences(of: "%s", with: marker)),
                   let host = parts.host?.lowercased() else { return nil }
             self.host = host.hasPrefix("www.") ? String(host.dropFirst(4)) : host
             self.port = Self.nonstandardPort(in: parts)
-            if let item = parts.queryItems?.first(where: { $0.value == "SEARCHWORDS" }) {
+            if let item = parts.queryItems?.first(where: { $0.value == marker }) {
                 path = parts.path
                 self.item = item.name
-            } else if parts.percentEncodedPath.hasSuffix("SEARCHWORDS") {
-                path = String(parts.percentEncodedPath.dropLast("SEARCHWORDS".count))
+            } else if parts.percentEncodedPath.hasSuffix(marker) {
+                path = String(parts.percentEncodedPath.dropLast(marker.count))
                 item = nil
             } else {
                 return nil
