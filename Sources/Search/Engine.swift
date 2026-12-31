@@ -64,6 +64,7 @@ enum Engine: String, CaseIterable, Identifiable {
     }
 
     static func url(for text: String, template: String) -> URL? {
+        let template = template.trimmingCharacters(in: .whitespacesAndNewlines)
         let words = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !words.isEmpty,
               let escaped = words.addingPercentEncoding(withAllowedCharacters: unreserved),
