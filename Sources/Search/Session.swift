@@ -120,7 +120,8 @@ enum Session {
         var places: [Int: Int] = [:]
         var tabs: [Entry] = []
         for (index, entry) in shape.tabs.enumerated() {
-            let kept = entry.pin != nil || entry.name != nil || entry.groupID.map(grouped.contains) == true
+            let named = entry.name?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false
+            let kept = entry.pin != nil || named || entry.groupID.map(grouped.contains) == true
             guard kept, entry.twinID.map(discardingTwins.contains) != true else { continue }
             places[index] = tabs.count
             tabs.append(entry)

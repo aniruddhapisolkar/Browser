@@ -55,4 +55,9 @@ final class RecoveryRegressionTests: XCTestCase {
 
         XCTAssertEqual(shape.splits.first?.tabs, [0, 1])
     }
+
+    func testBlankName() throws {
+        let tab = Session.Entry(url: "https://one.example/", title: "One", name: " \t")
+        XCTAssertEqual(Session.fresh(.init(tabs: [tab], active: 0)).tabs.count, 0)
+    }
 }
