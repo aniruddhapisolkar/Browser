@@ -310,7 +310,8 @@ enum ImportFile {
             try control.checkCancellation()
             if let entry = row as? [String: Any], entry["destination_url"] == nil,
                entry["latest_visit_was_load_failure"] as? Bool != true,
-               let text = entry["url"] as? String, let url = URL(string: text),
+               let text = entry["url"] as? String, let page = URL(string: text),
+               let url = Address.withoutCredentials(page),
                url.host()?.isEmpty == false, let scheme = url.scheme?.lowercased(),
                scheme == "http" || scheme == "https" {
                 let stamp = (entry["time_usec"] as? NSNumber)?.doubleValue ?? 0
