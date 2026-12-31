@@ -146,14 +146,19 @@ enum BookmarksFile {
     private static let numberedEntityExpression = try! NSRegularExpression(pattern: #"&#(x?)([0-9a-fA-F]+);"#)
 
     private static func attributeExpression(_ name: String) -> NSRegularExpression {
-        try! NSRegularExpression(pattern: name + #"\s*=\s*("([^"]*)"|'([^']*)'|([^\s>]+))"#, options: .caseInsensitive)
+        // Skip values of unrelated attributes so embedded attribute-like
+        // text cannot be mistaken for the target.
+        let prefix = #"(?:^|\s)"#
+        let suffix = #"\s*=\s*("([^"]*)"|'([^']*)'|([^\s>]+))|"[^"]*"|'[^']*'"#
+        return try! NSRegularExpression(pattern: prefix + name + suffix, options: .caseInsensitive)
     }
 
     private static func attribute(_ expression: NSRegularExpression, in text: String) -> String? {
         let ns = text as NSString
-        guard let match = expression.firstMatch(in: text, range: NSRange(location: 0, length: ns.length)) else { return nil }
-        for group in 2...4 where match.range(at: group).location != NSNotFound {
-            return decode(ns.substring(with: match.range(at: group)))
+        for match in expression.matches(in: text, range: NSRange(location: 0, length: ns.length)) {
+            for group in 2...4 where match.range(at: group).location != NSNotFound {
+                return decode(ns.substring(with: match.range(at: group)))
+            }
         }
         return nil
     }
