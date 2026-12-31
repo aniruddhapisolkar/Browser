@@ -34,4 +34,11 @@ final class AddressRegressionTests: XCTestCase {
         XCTAssertEqual(Address.url(from: "router.local.:8080/")?.scheme, "http")
         XCTAssertNil(Address.url(from: "example.org.."))
     }
+
+    func testIPv4LocalRanges() throws {
+        for input in ["127.0.0.2:9090", "169.254.8.12/"] {
+            XCTAssertEqual(Address.url(from: input)?.scheme, "http")
+        }
+        XCTAssertEqual(Address.url(from: "169.255.8.12")?.scheme, "https")
+    }
 }

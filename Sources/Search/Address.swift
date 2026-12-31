@@ -80,7 +80,6 @@ enum Address {
         let local = host == "localhost"
             || host.hasSuffix(".localhost")
             || lanName(host)
-            || host == "127.0.0.1"
             || host == "0.0.0.0"
             || privateRange(host)
         return URL(string: (local ? "http://" : "https://") + text)
@@ -101,7 +100,8 @@ enum Address {
         let parts = host.split(separator: ".", omittingEmptySubsequences: false)
         let octets = parts.compactMap { UInt8($0) }
         guard parts.count == 4, octets.count == 4 else { return false }
-        return octets[0] == 10
+        return octets[0] == 10 || octets[0] == 127
+            || (octets[0] == 169 && octets[1] == 254)
             || (octets[0] == 192 && octets[1] == 168)
             || (octets[0] == 172 && (16...31).contains(octets[1]))
     }
