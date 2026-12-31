@@ -23,4 +23,9 @@ final class ImportRegressionTests: XCTestCase {
         let input = #"<DL><DT><A title="A > B" href="https://ok.example/">Title</A></DL>"#
         XCTAssertEqual(BookmarksFile.parse(input).first?.title, "Title")
     }
+
+    func testComment() throws {
+        let input = #"<DL><DT><!-- <A href="https://hidden.example/">Hidden</A> --><A href="https://shown.example/">Shown</A></DL>"#
+        XCTAssertEqual(BookmarksFile.parse(input).map(\.title), ["Shown"])
+    }
 }

@@ -95,6 +95,9 @@ enum BookmarksFile {
                         dropped?.count += 1
                     }
                 }
+            } else if match.range(at: 4).location == NSNotFound {
+                // An HTML comment, including any example links inside it.
+                return
             } else if ns.substring(with: match.range(at: 4)).isEmpty {
                 // <DL>: the list of the folder just named — or, the first
                 // time, of the file itself. Past a depth no one files at,
@@ -140,7 +143,7 @@ enum BookmarksFile {
     }
 
     private static let tagExpression = try! NSRegularExpression(
-        pattern: #"<(H3|A)\b((?:[^>"']|"[^"]*"|'[^']*')*)>(.*?)</\1\s*>|<(/?)DL\b[^>]*>"#, options: [.caseInsensitive, .dotMatchesLineSeparators])
+        pattern: #"<!--.*?-->|<(H3|A)\b((?:[^>"']|"[^"]*"|'[^']*')*)>(.*?)</\1\s*>|<(/?)DL\b[^>]*>"#, options: [.caseInsensitive, .dotMatchesLineSeparators])
     private static let hrefExpression = attributeExpression("HREF")
     private static let toolbarExpression = attributeExpression("PERSONAL_TOOLBAR_FOLDER")
     private static let numberedEntityExpression = try! NSRegularExpression(pattern: #"&#(x?)([0-9a-fA-F]+);"#)
