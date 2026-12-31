@@ -280,7 +280,8 @@ enum Backups {
     /// The files kept: by their name in the store's folder.
     static func keeps(_ name: String) -> Bool {
         ["spaces.json", "pins.json", "pin-folders.json", "windows.json", "profiles.json", "session.json"].contains(name)
-            || (name.hasPrefix("session-") && name.hasSuffix(".json"))
+            || (name.hasPrefix("session-") && name.hasSuffix(".json")
+                && UUID(uuidString: String(name.dropFirst(8).dropLast(5))) != nil)
     }
 
     static let days = 14

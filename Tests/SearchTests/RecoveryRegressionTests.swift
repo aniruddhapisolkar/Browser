@@ -92,4 +92,9 @@ final class RecoveryRegressionTests: XCTestCase {
         Disk.drain()
         XCTAssertEqual(try Data(contentsOf: file), Data("new".utf8))
     }
+
+    func testBackupScope() throws {
+        XCTAssertFalse(Backups.keeps("session-cookies-personal.json"))
+        XCTAssertTrue(Backups.keeps("session-" + UUID().uuidString + ".json"))
+    }
 }
