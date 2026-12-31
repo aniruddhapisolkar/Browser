@@ -216,7 +216,9 @@ extension Session.Shape {
         let c = try decoder.container(keyedBy: Keys.self)
         tabs = try c.decode([Session.Entry].self, forKey: .tabs)
         active = (try? c.decode(Int.self, forKey: .active)) ?? 0
+        var groupIDs = Set<UUID>()
         groups = try? c.decode([Row<TabGroup>].self, forKey: .groups).compactMap(\.value)
+            .filter { groupIDs.insert($0.id).inserted }
         splits = (try? c.decodeIfPresent([Session.Split].self, forKey: .splits)) ?? []
     }
 }
