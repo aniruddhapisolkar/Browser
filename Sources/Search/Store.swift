@@ -558,7 +558,12 @@ enum Backups {
     }
 
     /// Milliseconds: two copies of one file in a second each keep a name.
-    private static func stamp() -> String { String(Int(Date().timeIntervalSince1970 * 1000)) }
+    // All callers hold lock. Keep the order when the clock repeats a tick.
+    nonisolated(unsafe) private static var lastStamp = 0
+    private static func stamp() -> String {
+        lastStamp = max(lastStamp + 1, Int(Date().timeIntervalSince1970 * 1000))
+        return String(lastStamp)
+    }
 
     private static func today() -> String { day(of: Date()) }
 

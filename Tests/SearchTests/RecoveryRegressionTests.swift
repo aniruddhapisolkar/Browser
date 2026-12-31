@@ -122,4 +122,14 @@ final class RecoveryRegressionTests: XCTestCase {
         Backups.forgetBookmarks(of: name + ".json")
         XCTAssertTrue(files.fileExists(atPath: other.path))
     }
+
+    func testRapidBackups() throws {
+        let name = "bookmarks-\(UUID()).json"
+        defer { Backups.forgetBookmarks(of: name) }
+        for n in 0..<12 {
+            _ = Backups.keepBookmarks(Data([UInt8(n)]), list: name)
+        }
+        let rows = try Backups.bookmarkCopies(of: name).map { try Data(contentsOf: $0) }
+        XCTAssertEqual(rows, [11, 10, 9, 8, 7].map { Data([UInt8($0)]) })
+    }
 }
