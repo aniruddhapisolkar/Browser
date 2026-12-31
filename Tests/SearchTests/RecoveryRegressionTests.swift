@@ -34,4 +34,11 @@ final class RecoveryRegressionTests: XCTestCase {
         XCTAssertNil(shape.tabs.first?.name)
         XCTAssertNil(shape.tabs.first?.home)
     }
+
+    func testBadGroup() throws {
+        let raw = Data(#"{"tabs":[{"url":"https://one.example/","title":"One"}],"active":0,"groups":[{},{"id":"00000000-0000-0000-0000-000000000002","name":"Good"}]}"#.utf8)
+        let shape = try JSONDecoder().decode(Session.Shape.self, from: raw)
+
+        XCTAssertEqual(shape.groups?.first?.name, "Good")
+    }
 }

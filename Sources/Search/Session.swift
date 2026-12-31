@@ -202,13 +202,21 @@ extension Session.Entry {
 }
 
 extension Session.Shape {
+    // A newer or malformed optional row does not discard its siblings.
+    private struct Row<Value: Decodable>: Decodable {
+        let value: Value?
+        init(from decoder: Decoder) throws {
+            value = try? Value(from: decoder)
+        }
+    }
+
     private enum Keys: String, CodingKey { case tabs, active, groups, splits }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: Keys.self)
         tabs = try c.decode([Session.Entry].self, forKey: .tabs)
         active = (try? c.decode(Int.self, forKey: .active)) ?? 0
-        groups = try? c.decodeIfPresent([TabGroup].self, forKey: .groups)
+        groups = try? c.decode([Row<TabGroup>].self, forKey: .groups).compactMap(\.value)
         splits = (try? c.decodeIfPresent([Session.Split].self, forKey: .splits)) ?? []
     }
 }
