@@ -209,12 +209,12 @@ enum SpacesExport {
                     }
                     if !space.tabs.isEmpty {
                         folder(2, "Open Tabs") {
-                            for group in space.groups {
+                            var groups = Set<String>()
+                            for group in space.groups where groups.insert(group.id).inserted {
                                 folder(3, group.name) {
                                     for tab in space.tabs where tab.group == group.id { link(4, tab.title, tab.url) }
                                 }
                             }
-                            let groups = Set(space.groups.map(\.id))
                             for tab in space.tabs where tab.group.map({ !groups.contains($0) }) ?? true {
                                 link(3, tab.title, tab.url)
                             }

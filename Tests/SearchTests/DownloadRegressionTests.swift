@@ -143,4 +143,13 @@ final class DownloadRegressionTests: XCTestCase {
         let bundle = SpacesExport.Bundle(profiles: [.init(name: "P", spaces: [space])])
         XCTAssertTrue(SpacesExport.html(bundle).contains("https://example.org/"))
     }
+
+    func testRepeatedGroup() throws {
+        var space = SpacesExport.Space(name: "Work")
+
+        space.tabs = [.init(title: "A", url: "https://example.org/", group: "g")]
+        space.groups = [.init(id: "g", name: "One"), .init(id: "g", name: "Two")]
+        let bundle = SpacesExport.Bundle(profiles: [.init(name: "P", spaces: [space])])
+        XCTAssertEqual(SpacesExport.html(bundle).components(separatedBy: "https://example.org/").count, 2)
+    }
 }
