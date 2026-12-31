@@ -54,4 +54,10 @@ final class SearchRegressionTests: XCTestCase {
         }
         XCTAssertTrue(EngineSuggest.sendable("what is node.js"))
     }
+
+    func testGroupedNumbers() throws {
+        XCTAssertFalse(EngineSuggest.sendable("4111 1111 1111 1111"))
+        XCTAssertFalse(EngineSuggest.sendable("my number 555 123 4567"))
+        XCTAssertTrue(EngineSuggest.sendable("iphone 15 pro"))
+    }
 }

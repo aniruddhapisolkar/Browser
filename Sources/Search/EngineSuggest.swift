@@ -95,7 +95,14 @@ enum EngineSuggest {
             || text.contains("\\") {
             return false
         }
+        var consecutiveDigits = 0
         for token in tokens {
+            if token.allSatisfy({ $0.isNumber || $0 == "-" }) {
+                consecutiveDigits += token.filter(\.isNumber).count
+                if consecutiveDigits >= 9 { return false }
+            } else {
+                consecutiveDigits = 0
+            }
             // Host-like (a dot and no space within it) or a path (a slash).
             if token.contains("/") || (tokens.count == 1 && token.contains(".")) { return false }
             // An email address, anywhere in it.
