@@ -47,7 +47,7 @@ final class CloseKeysTests: XCTestCase {
         return group.id
     }
 
-    func testTheLastPageClosesTheWindowOnlyWhenAsked() {
+    func testRetiredWindowOptionsCannotCloseTheLastWindow() {
         let only = page(0)
         for other in browser.tabs where other !== only { browser.close(other) }
         XCTAssertEqual(browser.tabs.count, 1)
@@ -55,9 +55,9 @@ final class CloseKeysTests: XCTestCase {
         XCTAssertFalse(browser.closesWindow(withPage: only))
 
         browser.prefs.closesWindowWithLastPage = true
-        XCTAssertTrue(browser.closesWindow(withPage: only))
+        XCTAssertFalse(browser.closesWindow(withPage: only))
 
-        // The other end of Keep the window: one on turns the other off.
+        // The old options remain disabled even if a caller sets them.
         browser.prefs.keepWindowAfterLast = true
         XCTAssertFalse(browser.prefs.closesWindowWithLastPage)
         XCTAssertFalse(browser.closesWindow(withPage: only))
@@ -96,13 +96,13 @@ final class CloseKeysTests: XCTestCase {
         browser.prefs.usesSpaces = false
         XCTAssertFalse(browser.keepsEmptyTab, "spaces off: as before")
         browser.prefs.keepWindowAfterLast = true
-        XCTAssertTrue(browser.keepsEmptyTab)
+        XCTAssertFalse(browser.keepsEmptyTab)
     }
 
     /// With Close the window with its last page, the new tab the last page
     /// leaves beside pins closes the window at the next ⌘W, other spaces or
     /// not: it stayed, and ⌘W did nothing more (reported by email).
-    func testTheNewTabLeftBesidePinsClosesTheWindowWithTheLastPageSetting() {
+    func testLegacyLastPageChoiceCannotCloseAWindowWithSpaces() {
         let oldUses = browser.prefs.usesSpaces
         let oldSpaces = browser.spaces
         let oldAfterLast = browser.prefs.newTabAfterLast
@@ -124,13 +124,13 @@ final class CloseKeysTests: XCTestCase {
 
         browser.close(only)
         XCTAssertTrue(browser.active?.isBlank == true, "pins beside it: a new tab, as the setting says")
-        XCTAssertFalse(browser.keepsEmptyTab, "and the next ⌘W closes the window")
+        XCTAssertTrue(browser.keepsEmptyTab, "the other spaces stay open")
 
         browser.prefs.closesWindowWithLastPage = false
         XCTAssertTrue(browser.keepsEmptyTab, "off: the spaces keep the window (#2470)")
     }
 
-    func testCommandWUnderTheFieldClosesThePageOnlyWhenAsked() {
+    func testCommandWDismissesTheFieldWithoutClosingItsPage() {
         let first = page(1)
         let second = page(2)
         browser.select(second)
@@ -144,11 +144,11 @@ final class CloseKeysTests: XCTestCase {
         browser.editing = true
         browser.closeFront()
         XCTAssertFalse(browser.editing)
-        XCTAssertFalse(browser.tabs.contains { $0 === second }, "on: the page under the field goes with it")
+        XCTAssertTrue(browser.tabs.contains { $0 === second }, "a stale preference cannot close the page")
         XCTAssertTrue(browser.tabs.contains { $0 === first })
     }
 
-    func testCommandWOnAGroupedTabPutsItAwayByDefaultAndClosesItWhenAsked() {
+    func testCommandWOnAGroupedTabPutsItAwayEvenWithALegacyPreference() {
         let tab = page(1)
         let groupID = group(tab)
         let address = tab.address
@@ -166,15 +166,14 @@ final class CloseKeysTests: XCTestCase {
         let otherAddress = another.address
         browser.select(another)
         browser.closeFront()
-        XCTAssertFalse(browser.tabs.contains { $0 === another })
+        XCTAssertTrue(browser.tabs.contains { $0 === another })
+        XCTAssertTrue(another.asleep)
         XCTAssertTrue(browser.tabs.contains { $0 === tab })
-        XCTAssertEqual(browser.recentlyClosed.count, 1)
-
-        browser.reopen()
+        XCTAssertTrue(browser.recentlyClosed.isEmpty)
         XCTAssertEqual(browser.tabs(in: groupID).map(\.address), [address, otherAddress])
     }
 
-    func testCommandWClosesPickedGroupedTabsAsOneWhenAsked() {
+    func testCommandWKeepsSelectedGroupedTabsInTheirGroup() {
         let first = page(1)
         let second = page(2)
         let groupID = group(first, second)
@@ -184,10 +183,8 @@ final class CloseKeysTests: XCTestCase {
         browser.extendTabSelection(to: second, modifiers: .command)
 
         browser.closeFront()
-        XCTAssertTrue(browser.tabs(in: groupID).isEmpty)
-        XCTAssertEqual(browser.recentlyClosed.count, 1)
-
-        browser.reopen()
+        XCTAssertFalse(browser.prefs.closesGroupedTabs)
+        XCTAssertTrue(browser.recentlyClosed.isEmpty)
         XCTAssertEqual(browser.tabs(in: groupID).map(\.address), addresses)
     }
 

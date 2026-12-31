@@ -53,11 +53,11 @@ final class TabCloseTests: XCTestCase {
         return (a, b, c)
     }
 
-    func testOffClosingCurrentSelectsNeighbour() {
+    func testLegacySwitchCannotDisableReturnToLastViewed() {
         browser.prefs.closeGoesBack = false
-        let (_, b, c) = viewedBAC()
+        let (a, _, c) = viewedBAC()
         browser.close(c)
-        XCTAssertEqual(browser.activeID, b.id)
+        XCTAssertEqual(browser.activeID, a.id)
     }
 
     func testClosingCurrentGoesBackToLastViewed() {
@@ -183,14 +183,14 @@ final class TabCloseTests: XCTestCase {
         XCTAssertEqual(browser.activeID, b.id)
     }
 
-    /// A web page still goes to its neighbour with the switch off.
-    func testWebPageKeepsNeighbourWithSwitchOff() {
+    /// A stale setting cannot override the most recently viewed tab.
+    func testWebPageReturnsToLastViewedDespiteLegacySwitch() {
         browser.prefs.closeGoesBack = false
         let (a, b, c) = (tab("A"), tab("B"), tab("C"))
         browser.showRow([a, b, c], active: a.id)
         browser.select(b)
         browser.close(b)
-        XCTAssertEqual(browser.activeID, c.id)
+        XCTAssertEqual(browser.activeID, a.id)
     }
 
     func testTabMovedToAnotherWindowIsNotGoneBackTo() {

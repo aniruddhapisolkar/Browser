@@ -105,10 +105,8 @@ final class LastTabNewTabTests: XCTestCase {
         }
     }
 
-    /// ⌘T over a pin still open, a page, then ⌘W, with Closing a tab goes
-    /// back to the one before: back to that pin, as any tab closed goes back
-    /// (#1767). Without it, a new tab, as for the last tab beside pins (#537).
-    func testAPageOpenedOverAnOpenPinGoesBackToItWhenAsked() throws {
+    /// Closing a page returns to its open pin, including with a stale preference.
+    func testAPageOpenedOverAnOpenPinGoesBackToIt() throws {
         for goesBack in [true, false] {
             try withPinsAndOneTab(newTabAfterLast: true) { browser, pins, tab in
                 let saved = browser.prefs.closeGoesBack
@@ -124,12 +122,8 @@ final class LastTabNewTabTests: XCTestCase {
                 XCTAssertFalse(page.isBlank)
                 browser.closeTab(page)
                 XCTAssertFalse(browser.tabs.contains { $0.id == page.id })
-                if goesBack {
-                    XCTAssertEqual(browser.active?.id, pin.id, "back to the pin it came from")
-                } else {
-                    XCTAssertNil(browser.active?.pin, "switch off: a new tab, not a pin")
-                    XCTAssertEqual(browser.active?.isBlank, true)
-                }
+                XCTAssertTrue(browser.prefs.closeGoesBack)
+                XCTAssertEqual(browser.active?.id, pin.id, "back to the pin it came from")
             }
         }
     }
