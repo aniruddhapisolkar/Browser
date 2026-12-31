@@ -165,7 +165,8 @@ enum SiteSearch {
     /// address, or nil when the address isn't one of the site's searches.
     static func words(in url: URL, searchedOn site: SearchSite) -> String? {
         guard let words = Shape(site.template)?.words(in: url)?.trimmingCharacters(in: .whitespacesAndNewlines),
-              !words.isEmpty, words.count <= 200, !words.contains(where: \.isNewline) else { return nil }
+              !words.isEmpty, words.count <= 200, !words.contains(where: \.isNewline),
+              words.rangeOfCharacter(from: .controlCharacters) == nil else { return nil }
         return words
     }
 
@@ -183,7 +184,7 @@ enum SiteSearch {
             guard let words = shape.words(in: trace.url) else { continue }
             let clean = words.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !clean.isEmpty, clean.count <= 200, !clean.contains(where: \.isNewline),
-                  seen.insert(clean.lowercased()).inserted else { continue }
+                  clean.rangeOfCharacter(from: .controlCharacters) == nil, seen.insert(clean.lowercased()).inserted else { continue }
             out.append(clean)
             if out.count == most { break }
         }

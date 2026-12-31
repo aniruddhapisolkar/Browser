@@ -123,4 +123,12 @@ final class NavigationRegressionTests: XCTestCase {
         history.record(try XCTUnwrap(URL(string: "https://example.org/a")), title: "Example")
         XCTAssertEqual(history.everything(matching: "\nExample\n").count, 1)
     }
+
+    func testHistoryControl() throws {
+        let site = SearchSite(name: "Shop", host: "shop.example", template: "https://shop.example/?q=%s")
+        let url = try XCTUnwrap(URL(string: "https://shop.example/?q=ab%00cd"))
+        XCTAssertNil(SiteSearch.words(in: url, searchedOn: site))
+        let row = History.Trace(key: "k", address: "", title: "", url: url, last: Date(), count: 1)
+        XCTAssertEqual(SiteSearch.pastSearches(on: site, in: [row]), [])
+    }
 }
