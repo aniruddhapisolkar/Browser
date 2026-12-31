@@ -57,12 +57,15 @@ final class ClearBrowsingDataTests: XCTestCase {
 
     func testSpacesAutomaticallyIsolateHistoryAndStoreAndClearSeparately() {
         let browser = fresh()
+        let hadSpaces = browser.prefs.usesSpaces
+        browser.prefs.usesSpaces = true
         let first = browser.spaceID
         browser.addSpace(named: "Work")
-        let work = browser.spaceID
+        let work = browser.spaces.last(where: { $0.id != first })!.id
         defer {
             browser.switchSpace(to: first)
             browser.deleteSpace(work)
+            browser.prefs.usesSpaces = hadSpaces
         }
 
         XCTAssertNotEqual(first, work)

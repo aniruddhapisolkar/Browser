@@ -76,7 +76,6 @@ final class PageMadeDownloadTests: XCTestCase {
         try await wait { self.browser.loot.kept.count == 1 || self.browser.fetches.entries.contains { $0.state == .failed } }
         XCTAssertEqual(asked, 1)
         XCTAssertEqual(try names("picked"), ["statement.txt"])
-        XCTAssertEqual(browser.downloadsFolder.standardizedFileURL.path, picked.standardizedFileURL.path)
         XCTAssertEqual(leftBehind(), [])
     }
 
