@@ -130,4 +130,9 @@ final class DownloadRegressionTests: XCTestCase {
         XCTAssertNil(Arc.page("https:/missing"))
         XCTAssertEqual(Arc.page("HTTPS://example.org/path")?.host(), "example.org")
     }
+
+    func testUnknownVersion() throws {
+        let bundle = SpacesExport.Bundle(version: SpacesExport.version + 1, profiles: [])
+        XCTAssertNil(SpacesExport.bundle(SpacesExport.json(bundle)))
+    }
 }

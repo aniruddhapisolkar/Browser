@@ -244,7 +244,8 @@ enum SpacesExport {
     static func bundle(_ data: Data) -> Bundle? {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
-        guard let bundle = try? decoder.decode(Bundle.self, from: data), bundle.format == format else { return nil }
+        guard let bundle = try? decoder.decode(Bundle.self, from: data), bundle.format == format,
+              bundle.version == version else { return nil }
         return bundle
     }
 
