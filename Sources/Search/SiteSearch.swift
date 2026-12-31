@@ -245,6 +245,7 @@ enum SiteSearch {
 
     private static var file: URL { Store.file("search-sites.json") }
     private static var loaded: [SearchSite]?
+    private(set) static var discoveryGeneration = UUID()
     /// Never more than this many: the oldest go first.
     static let most = 40
 
@@ -284,6 +285,7 @@ enum SiteSearch {
         // Read for a page of Personal's: it goes the way that page did.
         ProxyNetwork.stamp(configuration, for: Profile.personalID)
         let session = URLSession(configuration: configuration, delegate: SameSiteRedirects(host: host), delegateQueue: .main)
+        let generation = discoveryGeneration
         Task {
             defer { session.invalidateAndCancel() }
             let (bytes, response) = try await session.bytes(for: request)
@@ -295,8 +297,13 @@ enum SiteSearch {
                 data.append(byte)
             }
             guard let found = OpenSearch.parse(data) else { return }
-            adopt(host: host, template: found.template)
+            finishDiscovery(host: host, template: found.template, generation: generation)
         }
+    }
+
+    static func finishDiscovery(host: String, template: String, generation: UUID) {
+        guard generation == discoveryGeneration else { return }
+        adopt(host: host, template: template)
     }
 
     /// A learned site kept: named by its address, the only name it can't
@@ -318,6 +325,7 @@ enum SiteSearch {
 
     /// Forgotten, all of them: with the history (Browser.clearHistory).
     static func forget() {
+        discoveryGeneration = UUID()
         loaded = []
         Disk.remove(file)
     }

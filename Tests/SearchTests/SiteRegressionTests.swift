@@ -68,6 +68,13 @@ final class SiteRegressionTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: Store.file("search-sites.json").path))
     }
 
+    func testClearDuringDiscovery() {
+        let generation = SiteSearch.discoveryGeneration
+        SiteSearch.forget()
+        SiteSearch.finishDiscovery(host: "late.example", template: "https://late.example/?q=%s", generation: generation)
+        XCTAssertTrue(SiteSearch.learned.isEmpty)
+    }
+
     func testOversizeDescription() throws {
         let padding = String(repeating: " ", count: 65536)
         let xml = #"<OpenSearchDescription><Url type="text/html" template="https://shop.example/?q={searchTerms}"/>"# + padding + "</OpenSearchDescription>"
