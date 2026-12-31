@@ -34,4 +34,10 @@ final class SearchRegressionTests: XCTestCase {
         XCTAssertEqual(Keyword.address(template), "https://" + template)
         XCTAssertFalse(Engine.accepts(Engine.written("ftp://search.example/?q=%s")))
     }
+
+    func testDuplicateKeyword() throws {
+        let template = "https://example.org/find?q=%s"
+        let existing = Keyword(keyword: "  Find ", template: template)
+        XCTAssertNotNil(Keyword.problem(word: "find", template: template, among: [existing]))
+    }
 }

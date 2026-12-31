@@ -72,7 +72,7 @@ struct Keyword: Codable, Identifiable, Equatable {
         let word = word.trimmingCharacters(in: .whitespacesAndNewlines)
         if word.isEmpty { return "A word to type first, like yt" }
         if word.contains(where: \.isWhitespace) { return "One word, with no spaces in it" }
-        if let taken = keywords.first(where: { $0.keyword.caseInsensitiveCompare(word) == .orderedSame }) {
+        if let taken = keywords.first(where: { $0.keyword.trimmingCharacters(in: .whitespacesAndNewlines).caseInsensitiveCompare(word) == .orderedSame }) {
             return "\(taken.keyword) already goes to \(taken.name)"
         }
         guard accepts(address(template)) else {
