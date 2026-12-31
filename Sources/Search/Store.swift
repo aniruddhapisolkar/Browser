@@ -553,7 +553,8 @@ enum Backups {
     }
 
     private static func stampOf(_ url: URL, after prefix: String) -> String {
-        String(url.lastPathComponent.dropFirst(prefix.count).dropLast(5))
+        guard url.lastPathComponent.hasSuffix(".json") else { return "" }
+        return String(url.lastPathComponent.dropFirst(prefix.count).dropLast(5))
     }
 
     /// Milliseconds: two copies of one file in a second each keep a name.

@@ -111,4 +111,15 @@ final class RecoveryRegressionTests: XCTestCase {
         XCTAssertFalse(files.fileExists(atPath: file.path))
         XCTAssertEqual(try files.contentsOfDirectory(atPath: root.path).count, 4)
     }
+
+    func testBackupExtension() throws {
+        let name = "bookmarks-\(UUID())"
+        let files = FileManager.default
+        try files.createDirectory(at: Backups.folder, withIntermediateDirectories: true)
+        let other = Backups.folder.appendingPathComponent(name + ".1234.data")
+        defer { try? files.removeItem(at: other) }
+        try Data("keep".utf8).write(to: other)
+        Backups.forgetBookmarks(of: name + ".json")
+        XCTAssertTrue(files.fileExists(atPath: other.path))
+    }
 }
