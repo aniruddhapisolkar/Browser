@@ -32,7 +32,8 @@ enum CleanLink {
               var parts = URLComponents(url: url, resolvingAgainstBaseURL: false),
               let query = parts.percentEncodedQuery, !query.isEmpty
         else { return url }
-        let host = (parts.host ?? "").lowercased()
+        let name = (parts.host ?? "").lowercased()
+        let host = name.hasSuffix(".") ? String(name.dropLast()) : name
         let pieces = query.split(separator: "&", omittingEmptySubsequences: false).map(String.init)
         let names = pieces.map { piece -> String in
             let raw = piece.split(separator: "=", maxSplits: 1, omittingEmptySubsequences: false).first.map(String.init) ?? ""

@@ -79,4 +79,9 @@ final class AddressRegressionTests: XCTestCase {
         CleanLink.rewrite(board, since: previous)
         XCTAssertEqual(board.string(forType: .string), "a note with spaces")
     }
+
+    func testShareRootDot() throws {
+        let url = try XCTUnwrap(URL(string: "https://youtu.be./clip?si=token&t=15"))
+        XCTAssertEqual(CleanLink.clean(url).absoluteString, "https://youtu.be./clip?t=15")
+    }
 }
