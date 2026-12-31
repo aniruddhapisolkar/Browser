@@ -14,4 +14,10 @@ final class SearchRegressionTests: XCTestCase {
         XCTAssertTrue(Keyword.accepts(template))
         XCTAssertEqual(Engine.url(for: "apple", template: template)?.absoluteString, "https://search.example/?q=apple")
     }
+
+    func testLiteralTemplateToken() throws {
+        let template = "https://example.org/SEARCHWORDSGOHERE?q=%s"
+        XCTAssertEqual(Engine.url(for: "a&b", template: template)?.absoluteString,
+                       "https://example.org/SEARCHWORDSGOHERE?q=a%26b")
+    }
 }

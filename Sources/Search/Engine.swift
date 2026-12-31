@@ -66,14 +66,14 @@ enum Engine: String, CaseIterable, Identifiable {
     static func url(for text: String, template: String) -> URL? {
         let template = template.trimmingCharacters(in: .whitespacesAndNewlines)
         let words = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        var mark = "SEARCHWORDSGOHERE"
+        while template.contains(mark) { mark.append("_") }
         guard !words.isEmpty,
               let escaped = words.addingPercentEncoding(withAllowedCharacters: unreserved),
               let base = URL(string: template.replacingOccurrences(of: "%s", with: mark))?.absoluteString
         else { return nil }
         return URL(string: base.replacingOccurrences(of: mark, with: escaped), encodingInvalidCharacters: false)
     }
-
-    private static let mark = "SEARCHWORDSGOHERE"
 
     private static let unreserved = CharacterSet(
         charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~"
