@@ -45,7 +45,8 @@ enum Address {
         guard !text.isEmpty, !text.contains(" ") else { return nil }
 
         // Written with a scheme, it is taken at its word.
-        if let split = text.range(of: "://") {
+        if let split = text.range(of: "://"),
+           !text[..<split.lowerBound].contains(where: { "/?#".contains($0) }) {
             let scheme = text[..<split.lowerBound].lowercased()
             guard ours.contains(scheme) else { return nil }
             return URL(string: text)
