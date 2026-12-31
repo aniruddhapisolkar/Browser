@@ -49,4 +49,10 @@ final class NavigationRegressionTests: XCTestCase {
         }
         XCTAssertNil(browser.dropped("data:text/html,hello"))
     }
+
+    func testOtherApplication() throws {
+        for text in ["ssh://host/path\nsecond", "vnc://box/a\tb"] {
+            XCTAssertNil(Address.otherApp(from: text) { _ in XCTFail("Invalid link"); return nil })
+        }
+    }
 }

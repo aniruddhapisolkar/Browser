@@ -18,7 +18,9 @@ enum Address {
     /// then goes on as before: a search for what was typed.
     static func otherApp(from typed: String, opener: (URL) -> URL? = { NSWorkspace.shared.urlForApplication(toOpen: $0) }) -> URL? {
         let text = typed.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty, !text.contains(" "), let split = text.range(of: "://") else { return nil }
+        guard !text.isEmpty, !text.contains(where: \.isWhitespace),
+              text.rangeOfCharacter(from: .controlCharacters) == nil,
+              let split = text.range(of: "://") else { return nil }
         let scheme = text[..<split.lowerBound].lowercased()
         guard !ours.contains(scheme), !["javascript", "blob", "search"].contains(scheme),
               scheme.first?.isLetter == true,
