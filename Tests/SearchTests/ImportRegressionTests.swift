@@ -90,4 +90,13 @@ final class ImportRegressionTests: XCTestCase {
         XCTAssertEqual(places.first?.last.timeIntervalSince1970, 1700000000)
         XCTAssertEqual(places.first?.count, 12)
     }
+
+    func testFolderSuffix() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID()).zip", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let html = #"<DL><A href="https://ok.example/">Page</A></DL>"#
+        try Data(html.utf8).write(to: folder.appendingPathComponent("bookmarks.html"))
+        XCTAssertEqual(try ImportFile.read(folder).bookmarks.first?.title, "Page")
+    }
 }

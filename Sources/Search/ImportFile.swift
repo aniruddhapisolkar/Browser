@@ -168,8 +168,8 @@ enum ImportFile {
         var found = Found()
         try control.checkCancellation()
 
-        let isZIP = url.pathExtension.lowercased() == "zip"
         let values = try? url.resourceValues(forKeys: [.isDirectoryKey, .isRegularFileKey, .isSymbolicLinkKey])
+        let isZIP = values?.isRegularFile == true && url.pathExtension.lowercased() == "zip"
         if values?.isSymbolicLink == true {
             return found
         } else if isZIP {
