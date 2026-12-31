@@ -24,4 +24,14 @@ final class RecoveryRegressionTests: XCTestCase {
         XCTAssertEqual(shape.tabs.first?.url, "https://one.example/")
         XCTAssertEqual(shape.tabs.first?.title, "")
     }
+
+    func testBadPin() throws {
+        let raw = Data(#"{"tabs":[{"url":"https://one.example/","title":"One","pin":false,"name":3,"home":true}],"active":0}"#.utf8)
+        let shape = try JSONDecoder().decode(Session.Shape.self, from: raw)
+
+        XCTAssertEqual(shape.tabs.count, 1)
+        XCTAssertNil(shape.tabs.first?.pin)
+        XCTAssertNil(shape.tabs.first?.name)
+        XCTAssertNil(shape.tabs.first?.home)
+    }
 }

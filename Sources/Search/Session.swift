@@ -186,9 +186,9 @@ extension Session.Entry {
         let c = try decoder.container(keyedBy: Keys.self)
         url = try c.decode(String.self, forKey: .url)
         title = (try? c.decode(String.self, forKey: .title)) ?? ""
-        pin = try c.decodeIfPresent(String.self, forKey: .pin)
-        name = try c.decodeIfPresent(String.self, forKey: .name)
-        home = try c.decodeIfPresent(String.self, forKey: .home)
+        pin = try? c.decodeIfPresent(String.self, forKey: .pin)
+        name = try? c.decodeIfPresent(String.self, forKey: .name)
+        home = try? c.decodeIfPresent(String.self, forKey: .home)
         groupID = try? c.decodeIfPresent(UUID.self, forKey: .groupID)
         pinID = try? c.decodeIfPresent(UUID.self, forKey: .pinID)
         touched = try? c.decodeIfPresent(Date.self, forKey: .touched)
