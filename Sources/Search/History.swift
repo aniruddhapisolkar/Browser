@@ -276,7 +276,7 @@ final class History: ObservableObject {
             address: address,
             searchable: searchable,
             host: bareHost,
-            homepage: path.isEmpty || path == "/",
+            homepage: (path.isEmpty || path == "/") && shownURL.query() == nil,
             findable: title.lowercased() + " " + searchable,
             trail: trail(of: searchable)
         )

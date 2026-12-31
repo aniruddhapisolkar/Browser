@@ -97,4 +97,14 @@ final class NavigationRegressionTests: XCTestCase {
         }
         XCTAssertEqual(Address.url(from: "[::ffff:8.8.8.8]")?.scheme, "https")
     }
+
+    func testRootQuery() throws {
+        let history = History(file: "more-\(UUID()).json", read: { _ in nil })
+        defer { history.retire() }
+        history.settleLoad()
+
+        let page = try XCTUnwrap(URL(string: "https://example.org/?q=term"))
+        history.record(page, title: "")
+        XCTAssertEqual(history.everything().first?.url, page)
+    }
 }
