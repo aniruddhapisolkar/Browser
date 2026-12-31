@@ -68,7 +68,7 @@ enum Address {
             let scheme = text[..<split.lowerBound].lowercased()
             guard ours.contains(scheme), let page = URL(string: text) else { return nil }
             if scheme == "http" || scheme == "https" {
-                guard page.host()?.isEmpty == false else { return nil }
+                guard page.host()?.isEmpty == false, (page.port ?? 0) <= 65535 else { return nil }
             }
             return page
         }
@@ -82,7 +82,7 @@ enum Address {
         guard !head.contains("@") else { return nil }   // an email address
         if head.hasPrefix("[") {
             guard let end = head.firstIndex(of: "]"),
-                  let candidate = URL(string: "https://" + text) else { return nil }
+                  let candidate = URL(string: "https://" + text), (candidate.port ?? 0) <= 65535 else { return nil }
             let literal = String(head[head.index(after: head.startIndex)..<end])
             var address = in6_addr()
             guard inet_pton(AF_INET6, literal, &address) == 1 else { return nil }
@@ -100,7 +100,9 @@ enum Address {
             || lanName(host)
             || host == "0.0.0.0"
             || privateRange(host)
-        return URL(string: (local ? "http://" : "https://") + text)
+        guard let page = URL(string: (local ? "http://" : "https://") + text),
+              (page.port ?? 0) <= 65535 else { return nil }
+        return page
     }
 
     /// A name that only means something on a home or office network: Bonjour

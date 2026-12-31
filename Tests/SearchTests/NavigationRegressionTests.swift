@@ -67,4 +67,12 @@ final class NavigationRegressionTests: XCTestCase {
         }
         XCTAssertNotNil(Address.url(from: "file:///tmp/file"))
     }
+
+    func testPortRange() throws {
+        for text in ["https://example.org:70000/", "example.org:65536", "[::1]:65536/"] {
+            XCTAssertNil(Address.url(from: text))
+        }
+        XCTAssertNotNil(Address.url(from: "example.org:65535"))
+        XCTAssertFalse(Engine.accepts("https://example.org:70000/?q=%s"))
+    }
 }
