@@ -218,6 +218,16 @@ final class PopupGestureRelay: NSObject, WKScriptMessageHandler {
                 'button:enabled, input:enabled:is([type=button i],[type=submit i],[type=image i]), [role=button i], [role=link i]'
             ) && !Element.prototype.matches.call(el, ':disabled, [aria-disabled=true i]')) control = true;
             if (tag !== 'a' && tag !== 'area') continue;
+            // Scripted controls often use a placeholder link. An actual
+            // destination still has priority, even on a role=button anchor.
+            if (mouse && e.button === 0 && el.nodeType === 1 && e.type !== 'contextmenu' &&
+                !Element.prototype.matches.call(el, '[aria-disabled=true i]')) {
+              const raw = Element.prototype.getAttribute.call(el, 'href')?.trim();
+              if (raw === '#' || raw === '' || /^javascript:\\s*void\\s*\\(\\s*0\\s*\\);?$/i.test(raw ?? '')) {
+                control = true;
+                break;
+              }
+            }
             try { href = typeof el.href === 'string' ? el.href : new URL(el.href.baseVal, el.baseURI).href; } catch (x) {}
             break;
           }

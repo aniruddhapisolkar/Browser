@@ -78,6 +78,11 @@ final class ButtonNavigationTests: XCTestCase {
         try await click(#"<div id="control" role="button" onclick="window.open(next)">Open</div>"#, privateTab: true)
     }
 
+    func testLinkStyledAsButtonWithPlaceholderDestination() async throws {
+        try await click(##"<a id="control" href="#" role="button" onclick="window.open(next); return false">Continue</a>"##)
+        try await click(#"<a id="control" href="javascript:void(0)" onclick="window.open(next)">Continue</a>"#)
+    }
+
     func testFormSubmitOpensItsDestination() async throws {
         try await click("""
             <form target="_blank"><input id="control" type="submit"></form>
