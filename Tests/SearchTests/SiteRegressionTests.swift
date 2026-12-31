@@ -57,4 +57,14 @@ final class SiteRegressionTests: XCTestCase {
         SiteSearch.adopt(host: "unsafe.example", template: "http://unsafe.example/?q=%s")
         XCTAssertFalse(SiteSearch.learned.contains { $0.host == "unsafe.example" })
     }
+
+    func testClearWhileSaving() throws {
+        let gate = DispatchSemaphore(value: 0)
+        Disk.write(Store.file("test-save-delay")) { _ = gate.wait(timeout: .now() + 3); return nil }
+        SiteSearch.adopt(host: "forget.example", template: "https://forget.example/?q=%s")
+        SiteSearch.forget()
+        gate.signal()
+        Disk.drain()
+        XCTAssertFalse(FileManager.default.fileExists(atPath: Store.file("search-sites.json").path))
+    }
 }
