@@ -299,16 +299,16 @@ enum ImportFile {
         try control.checkCancellation()
         guard let top = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               (top["metadata"] as? [String: Any])?["data_type"] as? String == "history",
-              let entries = top["history"] as? [[String: Any]]
+              let entries = top["history"] as? [Any]
         else { return nil }
         try control.checkCancellation()
 
         var places: [Chromium.Place] = []
         places.reserveCapacity(entries.count)
         control.report(Progress(message: "\(label): Parsing history", completed: 0, total: entries.count))
-        for (index, entry) in entries.enumerated() {
+        for (index, row) in entries.enumerated() {
             try control.checkCancellation()
-            if entry["destination_url"] == nil,
+            if let entry = row as? [String: Any], entry["destination_url"] == nil,
                entry["latest_visit_was_load_failure"] as? Bool != true,
                let text = entry["url"] as? String, let url = URL(string: text),
                url.scheme == "http" || url.scheme == "https" {

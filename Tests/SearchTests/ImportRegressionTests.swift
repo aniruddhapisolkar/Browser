@@ -52,4 +52,13 @@ final class ImportRegressionTests: XCTestCase {
         let profile = Profile(id: UUID(), name: "Work/A:B", home: UUID())
         XCTAssertEqual(Browser.bookmarksFileName(profile, several: true), "Search Bookmarks (Work-A-B).html")
     }
+
+    func testMixedRows() throws {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID()).json")
+        defer { try? FileManager.default.removeItem(at: file) }
+        let data = Data(#"{"metadata":{"data_type":"history"},"history":[null,{"url":"https://ok.example/"}]}"#.utf8)
+        try data.write(to: file)
+        let places = try ImportFile.read(file).places
+        XCTAssertEqual(places.count, 1)
+    }
 }
