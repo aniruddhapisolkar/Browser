@@ -362,16 +362,18 @@ final class History: ObservableObject {
                 url: homeURL.absoluteString, key: root, title: "", count: 0, last: now
             )
             home.count = min(History.mostVisits, home.count + 1)
-            home.last = now
+            home.last = max(home.last, now)
             visits[root] = home
             remember(home, url: homeURL)
         }
 
         if var seen = visits[key] {
             seen.count = min(History.mostVisits, seen.count + 1)
-            seen.last = now
-            seen.url = url.absoluteString
-            if !title.isEmpty { seen.title = title }
+            if now >= seen.last {
+                seen.last = now
+                seen.url = url.absoluteString
+                if !title.isEmpty { seen.title = title }
+            }
             visits[key] = seen
         } else {
             visits[key] = Visit(
@@ -382,7 +384,7 @@ final class History: ObservableObject {
                 last: now
             )
         }
-        if let seen = visits[key] { remember(seen, url: url) }
+        if let seen = visits[key] { remember(seen) }
         prune()
         save()
     }
