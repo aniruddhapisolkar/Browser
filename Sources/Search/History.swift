@@ -258,7 +258,7 @@ final class History: ObservableObject {
     }
 
     private static func isWeb(_ url: URL) -> Bool {
-        ["http", "https"].contains(url.scheme?.lowercased() ?? "")
+        url.host()?.isEmpty == false && ["http", "https"].contains(url.scheme?.lowercased() ?? "")
     }
 
     nonisolated private static func pageText(for url: URL, title: String = "") -> PageText {

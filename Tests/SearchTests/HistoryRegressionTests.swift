@@ -82,4 +82,16 @@ final class HistoryRegressionTests: XCTestCase {
         history.take(url, title: "Later", count: 2, last: time)
         XCTAssertTrue(history.everything().isEmpty)
     }
+
+    func testMissingHost() throws {
+        let history = History(file: "regression-\(UUID()).json", read: { _ in nil })
+        defer { history.retire() }
+        history.settleLoad()
+        let url = try XCTUnwrap(URL(string: "https:/missing"))
+        let time = Date()
+
+        history.record(url, title: "Broken")
+        history.take(url, title: "Broken", count: 1, last: time)
+        XCTAssertTrue(history.everything().isEmpty)
+    }
 }
