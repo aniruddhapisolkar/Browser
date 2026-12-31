@@ -216,6 +216,7 @@ enum SiteSearch {
 
         func words(in url: URL) -> String? {
             guard let parts = URLComponents(url: url, resolvingAgainstBaseURL: false),
+                  let scheme = parts.scheme?.lowercased(), scheme == "https" || scheme == "http",
                   var host = parts.host?.lowercased() else { return nil }
             if host.hasPrefix("www.") { host = String(host.dropFirst(4)) }
             guard host == self.host, Self.nonstandardPort(in: parts) == port else { return nil }
