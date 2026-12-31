@@ -28,4 +28,9 @@ final class ImportRegressionTests: XCTestCase {
         let input = #"<DL><DT><!-- <A href="https://hidden.example/">Hidden</A> --><A href="https://shown.example/">Shown</A></DL>"#
         XCTAssertEqual(BookmarksFile.parse(input).map(\.title), ["Shown"])
     }
+
+    func testUppercaseHex() throws {
+        let input = #"<DL><DT><A href="https://ok.example/">caf&#XE9;</A></DL>"#
+        XCTAssertEqual(BookmarksFile.parse(input).first?.title, "café")
+    }
 }

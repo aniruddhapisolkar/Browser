@@ -146,7 +146,7 @@ enum BookmarksFile {
         pattern: #"<!--.*?-->|<(H3|A)\b((?:[^>"']|"[^"]*"|'[^']*')*)>(.*?)</\1\s*>|<(/?)DL\b[^>]*>"#, options: [.caseInsensitive, .dotMatchesLineSeparators])
     private static let hrefExpression = attributeExpression("HREF")
     private static let toolbarExpression = attributeExpression("PERSONAL_TOOLBAR_FOLDER")
-    private static let numberedEntityExpression = try! NSRegularExpression(pattern: #"&#(x?)([0-9a-fA-F]+);"#)
+    private static let numberedEntityExpression = try! NSRegularExpression(pattern: #"&#([xX]?)([0-9a-fA-F]+);"#)
 
     private static func attributeExpression(_ name: String) -> NSRegularExpression {
         // Skip values of unrelated attributes so embedded attribute-like
@@ -181,7 +181,7 @@ enum BookmarksFile {
         // Numbered ones, then the ampersand itself last, so "&amp;lt;" stays "&lt;".
         let ns = out as NSString
         for match in numberedEntityExpression.matches(in: out, range: NSRange(location: 0, length: ns.length)).reversed() {
-            let hex = ns.substring(with: match.range(at: 1)) == "x"
+            let hex = match.range(at: 1).length != 0
             let digits = ns.substring(with: match.range(at: 2))
             if let code = UInt32(digits, radix: hex ? 16 : 10), let scalar = Unicode.Scalar(code) {
                 out = (out as NSString).replacingCharacters(in: match.range, with: String(Character(scalar)))
