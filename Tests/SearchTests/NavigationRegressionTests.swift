@@ -28,4 +28,14 @@ final class NavigationRegressionTests: XCTestCase {
         XCTAssertNil(browser.dropped("file:///tmp/test.html"))
         XCTAssertNil(browser.dropped("FILE:///tmp/a%20b"))
     }
+
+    func testPathTextDrop() throws {
+        _ = NSApplication.shared
+        let browser = Browser(record: WindowRecord())
+        defer { browser.closeAll() }
+
+        XCTAssertNil(browser.dropped("/Users/demo/private notes.pdf"))
+        XCTAssertNil(browser.dropped("~/Documents/notes.txt"))
+        XCTAssertEqual(browser.dropped("a / b"), browser.searchURL(for: "a / b"))
+    }
 }

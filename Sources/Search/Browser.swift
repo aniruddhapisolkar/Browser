@@ -7632,7 +7632,8 @@ final class Browser: NSObject, ObservableObject {
     func dropped(_ text: String) -> URL? {
         guard !Address.mixedWebAddress(text) else { return nil }
         let words = text.split(whereSeparator: \.isWhitespace).joined(separator: " ")
-        guard !words.isEmpty, !Self.ownDrag(words) else { return nil }
+        guard !words.isEmpty, !words.hasPrefix("/"), !words.hasPrefix("~/"),
+              !Self.ownDrag(words) else { return nil }
         if let url = Address.url(from: words) {
             return !url.isFileURL && Self.opens(url) ? url : nil
         }
