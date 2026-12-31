@@ -223,7 +223,7 @@ enum SiteSearch {
             if let item {
                 guard parts.path == path || parts.path == path + "/" || path == parts.path + "/" else { return nil }
                 // A form's own submit writes spaces as +.
-                return parts.percentEncodedQueryItems?.first(where: { $0.name == item })?.value?
+                return parts.percentEncodedQueryItems?.first(where: { $0.name.removingPercentEncoding == item })?.value?
                     .replacingOccurrences(of: "+", with: " ").removingPercentEncoding
             }
             guard parts.percentEncodedPath.hasPrefix(path) else { return nil }
