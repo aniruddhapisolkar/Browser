@@ -14173,7 +14173,7 @@ extension Browser: WKDownloadDelegate {
     }
 
     nonisolated private static func validComponent(_ part: String) -> Bool {
-        !part.isEmpty && !part.hasPrefix(".") && cleanComponent(part) == part
+        !part.isEmpty && part.utf16.count <= 255 && !part.hasPrefix(".") && cleanComponent(part) == part
     }
 
     // Open each directory relative to the previous one. Checking only a
