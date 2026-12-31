@@ -460,9 +460,10 @@ struct IconTile: View {
             if middleCrossShows {
                 Image(systemName: "xmark")
                     .font(.system(size: 8, weight: .semibold))
-                    .foregroundStyle(Palette.muted)
+                    .foregroundStyle(TabCrossLook.foreground(glass: prefs.glass))
                     .frame(width: 15, height: 15)
-                    .background(Palette.ink.opacity(0.07), in: Circle())
+                    .background(TabCrossLook.background(glass: prefs.glass), in: Circle())
+                    .overlay(Circle().strokeBorder(TabCrossLook.border(glass: prefs.glass), lineWidth: prefs.glass ? 0.75 : 0))
             } else if interactive, let number = shortcutNumbers[tab.id] {
                 TabShortcutNumber(number: number)
             } else if nav.loading {
@@ -598,10 +599,10 @@ struct IconTile: View {
     private var cross: some View {
         Image(systemName: "xmark")
             .font(.system(size: 6.5, weight: .bold))
-            .foregroundStyle(Palette.muted)
+            .foregroundStyle(TabCrossLook.foreground(glass: prefs.glass))
             .frame(width: Self.crossFrame.width, height: Self.crossFrame.height)
-            .background(Palette.ground, in: Circle())
-            .overlay(Circle().strokeBorder(Palette.hairline, lineWidth: 0.5))
+            .background(TabCrossLook.cornerBackground(glass: prefs.glass), in: Circle())
+            .overlay(Circle().strokeBorder(TabCrossLook.cornerBorder(glass: prefs.glass), lineWidth: prefs.glass ? 0.75 : 0.5))
             .opacity(crossShows ? 1 : 0)
             .overlay { CloseClick(armed: crossShows, act: close) }
             .contentShape(Circle())

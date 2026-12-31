@@ -64,6 +64,31 @@ enum Palette {
 /// edge) or the window's beside the page's card, set by the column for
 /// what is in it (see SideBar.onFrame). Read through the environment, so a
 /// row, a pin or a door is the same view on either ground.
+/// Fixed styling for close-tab buttons (the circle with the x): uses higher
+/// contrast only while Glass is enabled in Settings › Appearance; otherwise
+/// keeps the original muted look unchanged.
+enum TabCrossLook {
+    static func foreground(glass: Bool) -> Color {
+        glass ? Palette.ink : Palette.muted
+    }
+
+    static func background(glass: Bool) -> Color {
+        glass ? Palette.ground.opacity(0.80) : Palette.ink.opacity(0.07)
+    }
+
+    static func border(glass: Bool) -> Color {
+        glass ? Palette.ink.opacity(0.24) : .clear
+    }
+
+    static func cornerBackground(glass: Bool) -> Color {
+        glass ? Palette.ground.opacity(0.95) : Palette.ground
+    }
+
+    static func cornerBorder(glass: Bool) -> Color {
+        glass ? Palette.ink.opacity(0.35) : Palette.hairline
+    }
+}
+
 struct Greys {
     let wash: Color
     let hover: Color

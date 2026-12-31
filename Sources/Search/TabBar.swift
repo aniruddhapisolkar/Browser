@@ -1412,9 +1412,10 @@ private struct TabPill: View, Equatable {
                 if compactCross && !crossBeside {
                     Image(systemName: crossSymbol)
                         .font(.system(size: 8, weight: .semibold))
-                        .foregroundStyle(Palette.muted)
+                        .foregroundStyle(TabCrossLook.foreground(glass: prefs.glass))
                         .frame(width: 15, height: 15)
-                        .background(Palette.ink.opacity(0.07), in: Circle())
+                        .background(TabCrossLook.background(glass: prefs.glass), in: Circle())
+                        .overlay(Circle().strokeBorder(TabCrossLook.border(glass: prefs.glass), lineWidth: prefs.glass ? 0.75 : 0))
                         .help(crossHelp)
                         .transition(.opacity)
                 } else if let number = shortcutNumbers[tab.id] {
@@ -1453,9 +1454,10 @@ private struct TabPill: View, Equatable {
                         if compactCross {
                             Image(systemName: crossSymbol)
                                 .font(.system(size: 8, weight: .semibold))
-                                .foregroundStyle(Palette.muted)
+                                .foregroundStyle(TabCrossLook.foreground(glass: prefs.glass))
                                 .frame(width: 15, height: 15)
-                                .background(Palette.ink.opacity(0.07), in: Circle())
+                                .background(TabCrossLook.background(glass: prefs.glass), in: Circle())
+                                .overlay(Circle().strokeBorder(TabCrossLook.border(glass: prefs.glass), lineWidth: prefs.glass ? 0.75 : 0))
                                 .help(crossHelp)
                                 .transition(.opacity)
                         }
@@ -1540,9 +1542,10 @@ private struct TabPill: View, Equatable {
                 if hovering {
                     Image(systemName: crossSymbol)
                         .font(.system(size: 8, weight: .semibold))
-                        .foregroundStyle(Palette.muted)
+                        .foregroundStyle(TabCrossLook.foreground(glass: prefs.glass))
                         .frame(width: 15, height: 15)
-                        .background(Palette.ink.opacity(0.07), in: Circle())
+                        .background(TabCrossLook.background(glass: prefs.glass), in: Circle())
+                        .overlay(Circle().strokeBorder(TabCrossLook.border(glass: prefs.glass), lineWidth: prefs.glass ? 0.75 : 0))
                         .help(crossHelp)
                         .transition(.opacity)
                 } else if nav.loading {

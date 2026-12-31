@@ -4086,10 +4086,14 @@ private struct SideRow: View, Equatable {
                         // does (idea 1412).
                         Image(systemName: RowCross.symbol(pinned: tab.pin != nil, deletes: prefs.pinCrossDeletes))
                             .font(.system(size: isArc ? 9 : 8, weight: .semibold))
-                            .foregroundStyle(Palette.muted)
+                            .foregroundStyle(TabCrossLook.foreground(glass: prefs.glass))
                             .frame(width: isArc ? 18 : 15, height: isArc ? 18 : 15)
-                            .background(Palette.ink.opacity(0.07),
+                            .background(TabCrossLook.background(glass: prefs.glass),
                                         in: RoundedRectangle(cornerRadius: isArc ? 5 : 9, style: .continuous))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: isArc ? 5 : 9, style: .continuous)
+                                    .strokeBorder(TabCrossLook.border(glass: prefs.glass), lineWidth: prefs.glass ? 0.75 : 0)
+                            )
                             .transition(.opacity)
                     }
                 }
