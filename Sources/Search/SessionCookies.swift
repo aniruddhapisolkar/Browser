@@ -565,9 +565,6 @@ final class SessionCookies: NSObject, WKHTTPCookieStoreObserver {
             Self.remove(key)
             return
         }
-        // A site whose sign-in is shared with the profile's other spaces
-        // (SharedSignIns): what changed here follows to the rest.
-        SharedSignIns.read(all, in: store)
         let now = SavedCookies.keeping(all)
         if let before = written[key], before.same(as: now) { return }
         if now.cookies.isEmpty {

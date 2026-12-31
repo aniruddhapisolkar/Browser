@@ -6837,7 +6837,7 @@ final class Bench {
             // space keeps apart. Test runs only: it moves your tabs about.
             guard Store.testing else { answer(["error": "space only works on a --test run"]); return }
             switch request["action"] as? String ?? "" {
-            case "new": browser.addSpace(named: request["name"] as? String ?? "Test", sharesSignIns: request["fresh"] as? Bool != true)
+            case "new": browser.addSpace(named: request["name"] as? String ?? "Test")
             case "go": browser.switchSpace(index: (request["index"] as? Int ?? 1) - 1)
             case "delete": browser.deleteSpace(browser.spaceID)
             case "tofolder":
@@ -6879,10 +6879,6 @@ final class Bench {
                 SpaceSwipe.shared.ended()
             case "move":
                 if let index = request["index"] as? Int { browser.moveSpace(browser.spaceID, to: index - 1) }
-            case "signins":
-                // Sign-ins › Signed In with Your Other Spaces / Signed Out,
-                // with Its Own Cookies, as the space's menu chooses them.
-                if let shared = request["shared"] as? Bool { browser.setSpaceSignIns(browser.spaceID, to: shared) }
             case "colour":
                 // The space on screen's colour, by index into Spaces.colours.
                 browser.setSpaceColour(browser.spaceID, to: request["colour"] as? Int ?? 0)

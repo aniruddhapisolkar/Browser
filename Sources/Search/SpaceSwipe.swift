@@ -1011,39 +1011,29 @@ struct NewSpaceCard: View {
     @State private var name = ""
     @State private var icon = "briefcase"
     @State private var choosing = false
-    /// Signed in where the other spaces are, or starting afresh.
-    @State private var shared = true
     @State private var hovering = false
     @FocusState private var typing: Bool
     /// Its parts drawn: once the card has landed and is the one on screen
     /// (#1757), never while the fingers are still bringing it.
     @State private var shown = false
 
-    private var saying: String {
-        shared ? "Signed in wherever your other spaces are." : "Its own cookies and sign-ins, starting from none."
-    }
-
     var body: some View {
         Group {
             if inline {
-                // The bar's row: the icon, the name, the sign-ins, and on its way.
+                // The bar's row: the icon, the name, and on its way.
                 HStack(spacing: 8) {
                     pick(size: 13, box: CGSize(width: 28, height: 26))
                         .modifier(CardPiece(shown: shown, step: 0))
                     field
                         .frame(width: 170)
                         .modifier(CardPiece(shown: shown, step: 1))
-                    Segmented(options: [(true, "Signed in"), (false, "Signed out")], selection: $shared)
-                        .fixedSize()
-                        .help(saying)
-                        .modifier(CardPiece(shown: shown, step: 2))
                     Pill("Cancel") { cancel() }
-                        .modifier(CardPiece(shown: shown, step: 3))
+                        .modifier(CardPiece(shown: shown, step: 2))
                     Pill("Create", filled: true) { create() }
-                        .modifier(CardPiece(shown: shown, step: 3))
+                        .modifier(CardPiece(shown: shown, step: 2))
                     if let folder = browser.spaceFromFolder {
                         from(folder, inline: true)
-                            .modifier(CardPiece(shown: shown, step: 4))
+                            .modifier(CardPiece(shown: shown, step: 3))
                     }
                 }
                 .frame(height: Metrics.strip)
@@ -1063,25 +1053,14 @@ struct NewSpaceCard: View {
                     .modifier(CardPiece(shown: shown, step: 1))
                     field
                         .modifier(CardPiece(shown: shown, step: 2))
-                    // Most people want Google and the rest to know them here too;
-                    // some want a clean slate.
-                    VStack(spacing: 6) {
-                        Segmented(options: [(true, "Signed in"), (false, "Signed out")], selection: $shared, wide: true)
-                        Text(saying)
-                            .font(.system(size: 11))
-                            .foregroundStyle(Palette.muted)
-                            .multilineTextAlignment(.center)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .modifier(CardPiece(shown: shown, step: 3))
                     HStack(spacing: 8) {
                         Pill("Cancel") { cancel() }
                         Pill("Create", filled: true) { create() }
                     }
-                    .modifier(CardPiece(shown: shown, step: 4))
+                    .modifier(CardPiece(shown: shown, step: 3))
                     if let folder = browser.spaceFromFolder {
                         from(folder, inline: false)
-                            .modifier(CardPiece(shown: shown, step: 5))
+                            .modifier(CardPiece(shown: shown, step: 4))
                     }
                 }
                 .padding(16)
@@ -1195,7 +1174,7 @@ struct NewSpaceCard: View {
     private func create() {
         let named = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !named.isEmpty else { typing = true; return }
-        browser.addSpace(named: named, icon: icon, sharesSignIns: shared)
+        browser.addSpace(named: named, icon: icon)
     }
 
     /// Back to the space it was made from, the way it came.

@@ -52,7 +52,6 @@ extension Browser {
             : pages.count == 1 ? "Its pinned and open page goes into a bookmarks folder named “\(space.name)”"
             : "Its \(pages.count) pinned and open pages go into a bookmarks folder named “\(space.name)”"
         let after = stays ? " It is your only space, so it stays as it is."
-            : Spaces.ownsStore(id) ? " Then the space is deleted: its tabs close, and its cookies and sign-ins are erased from this Mac."
             : " Then the space is deleted, and its tabs and pins close."
         Ask.sure("Convert “\(space.name)” to a Folder?", detail: what + "." + after,
                  confirm: "Convert", returnCancels: !stays) { [weak self] in

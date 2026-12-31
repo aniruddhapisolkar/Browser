@@ -49,7 +49,7 @@ struct SettingsPanel: View {
     @State private var earlier = Retired.earlier()
 
     enum Page: String, CaseIterable, Identifiable {
-        case general, appearance, tabs, browsing, spaces, signIns, passwords, privacy, history, ai, extensions, keyboard, about
+        case general, appearance, tabs, browsing, spaces, passwords, privacy, history, ai, extensions, keyboard, about
         var id: String { rawValue }
         var title: String {
             switch self {
@@ -58,7 +58,6 @@ struct SettingsPanel: View {
             case .tabs: return "Tabs"
             case .browsing: return "Browsing"
             case .spaces: return "Spaces & Pins"
-            case .signIns: return "Sign-Ins"
             case .passwords: return "Passwords"
             case .privacy: return "Privacy"
             case .history: return "History"
@@ -75,7 +74,6 @@ struct SettingsPanel: View {
             case .tabs: return "square.on.square"
             case .browsing: return "globe"
             case .spaces: return "square.stack"
-            case .signIns: return "person.badge.key"
             case .passwords: return "key"
             case .privacy: return "hand.raised"
             case .history: return "clock"
@@ -92,20 +90,13 @@ struct SettingsPanel: View {
             switch name.lowercased() {
             case "downloads": return .general
             case "shortcuts", "mouse": return .keyboard
-            case "signins", "sign-ins", "sign ins": return .signIns
             default: return Page(rawValue: name.lowercased())
             }
         }
         /// The rail's three blocks: the browser, your data and tools, About.
-        /// The rail's row a page lights: Sign-Ins and History have none of
-        /// their own — they open inside Spaces & Pins and Privacy.
-        var railPage: Page {
-            switch self {
-            case .signIns: return .spaces
-            case .history: return .privacy
-            default: return self
-            }
-        }
+        /// The rail's row a page lights: History has none of its own — it
+        /// opens inside Privacy.
+        var railPage: Page { self == .history ? .privacy : self }
         static var blocks: [[Page]] {
             [[.general, .appearance, .tabs, .browsing, .spaces],
              [.passwords, .privacy] + (AI.shipped ? [.ai] : []) + [.extensions, .keyboard],
@@ -498,8 +489,6 @@ struct SettingsPanel: View {
             }
         case .extensions:
             ExtensionsPage(browser: browser)
-        case .signIns:
-            SharedSignInsSettings(browser: browser, prefs: prefs)
         case .ai:
             if AI.shipped { AISettings(browser: browser, prefs: prefs) }
         default:
@@ -993,7 +982,6 @@ struct SettingsPanel: View {
     private func spacesControl(_ id: String) -> some View {
         switch id {
         case "spaces": Switch(on: $prefs.usesSpaces)
-        case "signins.manage": Pill("Choose…") { query = ""; page = .signIns }
         case "spaces.links": Switch(on: $prefs.sendsLinksToSpaces)
         case "pins.list": Switch(on: $prefs.listsPins)
         // Turned on, macOS is asked whether Search may read Calendars; a no

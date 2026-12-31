@@ -2863,7 +2863,7 @@ final class Tab: ObservableObject, Identifiable, HandsKeysBack {
                     return true
                 }
             }
-            SharedSignIns.beforeLoad(in: tab.store) { ready() }
+            SessionCookies.beforeLoad(in: tab.store) { ready() }
             Shield.shared.whenReady { ready() }
         }
     }
@@ -3211,10 +3211,10 @@ final class Tab: ObservableObject, Identifiable, HandsKeysBack {
         let store = view.configuration.websiteDataStore
         if waking {
             whenExternalReady(for: url, token: token) { tab in
-                SharedSignIns.beforeLoad(in: store) { [weak tab] in tab.map(load) }
+                SessionCookies.beforeLoad(in: store) { [weak tab] in tab.map(load) }
             }
         } else {
-            SharedSignIns.beforeLoad(in: store) { [weak self] in self.map(load) }
+            SessionCookies.beforeLoad(in: store) { [weak self] in self.map(load) }
         }
     }
 

@@ -49,16 +49,9 @@ private struct SpaceRow: View {
                     .font(.system(size: 13, weight: .medium))
                     .foregroundStyle(space.tint ?? Palette.muted)
                     .frame(width: 18)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(space.name)
-                        .font(.system(size: 13))
-                        .foregroundStyle(Palette.ink)
-                    Text(Spaces.ownsStore(space.id)
-                         ? "Signed out, with its own cookies"
-                         : "Signed in with your other spaces")
-                        .font(.system(size: 11.5))
-                        .foregroundStyle(Palette.muted)
-                }
+                Text(space.name)
+                    .font(.system(size: 13))
+                    .foregroundStyle(Palette.ink)
                 Spacer(minLength: 8)
                 OrderButtons(name: space.name, index: index, count: count, move: move)
                 handle

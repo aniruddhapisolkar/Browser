@@ -494,10 +494,10 @@ enum SettingsIndex {
         // Spaces & Pins
         .init(id: "spaces", group: "spaces", icon: "square.stack.3d.up",
               title: "Spaces", detail: "Separate sets of tabs, switched with ⌃1–⌃9 or a swipe",
-              more: "Each space can be signed in where the others are or start afresh, changed later from its menu. Mission Control's own Control-1 to Control-9, if you turned them on, take those keys first.",
-              keys: ["spaces"], words: ["workspaces", "profiles", "reorder", "order", "arrange"]),
+              more: "Mission Control's own Control-1 to Control-9, if you turned them on, take those keys first.",
+              keys: ["spaces"], words: ["workspaces", "profiles", "reorder", "order", "arrange", "rename", "delete"]),
         .init(id: "spaces.links", group: "spaces", icon: "arrow.triangle.branch",
-              title: "Send links to a space", detail: "Links to sites you choose open in their space, with its sign-ins",
+              title: "Send links to a space", detail: "Links to sites you choose open in their space",
               more: "Links from other apps, and links a page in another space opens in a new tab. A site includes its subdomains. Typed addresses, links followed in their own tab and private tabs stay where they are. Right-click a tab to send its site to the space it is in. Everything else sends links from other apps that no site matches to one space.",
               keys: [SpaceRoutes.key, SpaceRoutes.rulesKey, SpaceRoutes.otherKey],
               words: ["arc", "air traffic control", "route", "routing", "rules", "domain", "site", "open in space", "default space", "default profile", "everything else", "links from other apps"],
@@ -539,14 +539,6 @@ enum SettingsIndex {
               title: "Address bar commands", detail: "\"settings\" or \"new tab\" alone in the address field goes there",
               more: "Part of a name, like \"down\" or \"dwn\", shows the command lower in the list, with every menu command and Settings page whose name has the words typed, as Arc's Command Bar.",
               keys: ["commandbar"], words: ["commands", "command palette"], kind: .note, findOnly: true),
-
-        // Spaces › Shared sign-ins: a line in the Spaces row, opening the
-        // Sign-Ins page (SharedSignInsSettings), which has no rail row.
-        .init(id: "signins.manage", group: "spaces", icon: "person.badge.key",
-              title: "Shared sign-ins", detail: "Choose which sites' sign-ins follow every space",
-              more: "A list of the sites with cookies, and a switch for each: on, its sign-in is kept in step with every space; off, it stays in the space it was signed in. Signing out in one space signs out of that site in all of them. Only cookies follow: storage such as localStorage stays in each space, so a site that keeps its sign-in there won't be shared. Private tabs never share.",
-              words: ["sign in", "sign-in", "signins", "cookies", "share", "sharing", "spaces", "github", "google", "session", "login"],
-              within: "spaces"),
 
         // Passwords
         .init(id: "passwords.open", group: "passwords", icon: "key.viewfinder",
@@ -856,7 +848,7 @@ enum SettingsIndex {
         case "address.panelToolbar": return prefs.toolbar && prefs.panelToolbarBeside
             if #available(macOS 15.4, *) { return Profiles.shared.several }
             return false
-        case "spaces.links", "links.ask", "spaces.buttons", "spaces.spread", "spaces.wrap", "spaces.heading", "pins.sameTab", "signins.manage": return prefs.usesSpaces
+        case "spaces.links", "links.ask", "spaces.buttons", "spaces.spread", "spaces.wrap", "spaces.heading", "pins.sameTab": return prefs.usesSpaces
         case "spaces.dots", "spaces.plus": return prefs.showsSpaceButtons
         case "tabs.frontBeside", "tabs.newAfterCurrent": return prefs.newTabPlace == .next
         case "newtab.recent", "newtab.arc": return prefs.floatingNewTab
@@ -920,7 +912,7 @@ enum SettingsIndex {
         case "sidebar.floating": return "Only with the tabs down a side and Edge to edge"
         case "tabs.clickKeepsName": return "Only with the address bar always shown, and titles in the column or tabs across the top"
         case "tabs.clickRenames": return "Only with titles in the column or tabs across the top"
-        case "spaces.links", "links.ask", "spaces.buttons", "spaces.spread", "spaces.wrap", "spaces.heading", "pins.sameTab", "signins.manage": return "Only with Spaces on"
+        case "spaces.links", "links.ask", "spaces.buttons", "spaces.spread", "spaces.wrap", "spaces.heading", "pins.sameTab": return "Only with Spaces on"
         case "spaces.dots", "spaces.plus": return "Only with One button per space on"
         case "sidebar.player", "sidebar.expandPlayers", "sidebar.spotify", SpotifyRowStyle.key: return "Only with titles in the sidebar"
         case "tabs.frontBeside", "tabs.newAfterCurrent": return "Only with New tab position on After current"

@@ -242,7 +242,6 @@ final class Profiles: ObservableObject {
         Backups.forget(spaces: gone.map(\.id))
         if #available(macOS 15.4, *) { Extensions.forgetProfile(id) }
         Spaces.eraseStore(Profiles.stores.removeValue(forKey: id), id: id)
-        SharedSignIns.forget(profile: id)
         Profiles.histories.removeValue(forKey: id)?.retire()
         Profiles.bookmarkLists.removeValue(forKey: id)?.retire()
         Archive.forget(profile: id)

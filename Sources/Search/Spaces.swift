@@ -276,7 +276,6 @@ enum Spaces {
     @MainActor static func wipeStoreOfItsOwn(_ id: UUID) {
         let store = storeOfItsOwn(id)
         SessionCookies.forget(identifier: id)
-        SharedSignIns.forget(identifier: id)
         Browsers.all.first?.forgetDownloads(of: store)
         let everything = WKWebsiteDataStore.allWebsiteDataTypes()
         store.removeData(ofTypes: everything, modifiedSince: .distantPast) {}
@@ -285,15 +284,10 @@ enum Spaces {
         }
     }
 
-    /// Whether a space is signed out of the others, with a store of its own:
-    /// any but the first space of a profile and the ones made signed in with
-    /// it. A space that became the home when the first was deleted keeps the
-    /// store it had: one of its own is marked so (sharesSignIns false).
+    /// Every space shares its profile's cookie store and history (per-space
+    /// separate sign-in stores were removed).
     @MainActor static func ownsStore(_ id: UUID) -> Bool {
-        let space = known[id]
-        let profile = space?.profileID ?? Profile.personalID
-        return !(id == Space.firstID || space?.sharesSignIns == true
-            || (profile != Profile.personalID && Profiles.shared.profile(profile).home == id && space?.sharesSignIns == nil))
+        false
     }
 
     /// The space whose own store this is, if it is one.
@@ -408,7 +402,6 @@ enum Spaces {
         SidePanelPages.shared.forgetKept()
         // Its saved session cookies, by id: the store may never have been opened.
         SessionCookies.forget(identifier: id)
-        SharedSignIns.forget(identifier: id)
         if let store {
             guard store !== Store.websites else { return }
             Browsers.all.first?.forgetDownloads(of: store)
@@ -1150,7 +1143,7 @@ extension Browser {
         let after = afterSpaceCreated
         afterSpaceCreated = nil
         makingSpace = false
-        let made = Space(id: UUID(), name: name, colour: 0, icon: icon ?? freeIcon, sharesSignIns: sharesSignIns,
+        let made = Space(id: UUID(), name: name, colour: 0, icon: icon ?? freeIcon, sharesSignIns: true,
                          profile: profileID == Profile.personalID ? nil : profileID)
         // The profile's first space is its home, not its permanent leftmost
         // position. A newly made space belongs at the right-hand end, even
@@ -1197,7 +1190,7 @@ extension Browser {
         } else {
             Ask.newSpace(
                 folder: spaceFromFolder?.title,
-                then: { name, shared in self.addSpace(named: name, sharesSignIns: shared) },
+                then: { name in self.addSpace(named: name) },
                 cancelled: { self.cancelSpaceCreation() }
             )
         }
@@ -1252,73 +1245,6 @@ extension Browser {
         guard let at = spaces.firstIndex(where: { $0.id == id }) else { return }
         spaces[at].downloads = folder?.path
         Spaces.write(spaces, profile: profileID)
-    }
-
-    /// The space's sign-ins, changed from its menu. A store is bound to a
-    /// page when its view is made, so every tab the space has open, in this
-    /// window, another one or a small window, is made again with the other
-    /// store and opens the same page there. The first space keeps the store
-    /// Search had before spaces: it is never changed.
-    func setSpaceSignIns(_ id: UUID, to shared: Bool) {
-        guard id != Space.firstID,
-              let at = spaces.firstIndex(where: { $0.id == id }),
-              Spaces.ownsStore(id) != !shared
-        else { return }
-        spaces[at].sharesSignIns = shared
-        Spaces.write(spaces, profile: profileID)
-        for window in Browsers.all where window.profileID == profileID {
-            if window.spaceID == id {
-                // The tabs on screen come back at once; the others wait,
-                // as a sleeping tab does, with the page to open kept.
-                window.closeAllPeeks()
-                if let floating = window.floating, window.tabs.contains(where: { $0.id == floating }) { window.land() }
-                let visible = window.visibleTabIDs
-                for tab in window.tabs where tab.address.flatMap({ Browser.extensionHost(of: $0) }) == nil {
-                    tab.rehome(in: id, includingBench: true)
-                    if visible.contains(tab.id), !tab.wake() { tab.revive() }
-                }
-                if window.activeSplit == nil, let active = window.active, let nsWindow = window.window {
-                    PaneStage.stages.object(forKey: nsWindow)?.show(now: active)
-                }
-                window.reloadSitePanel()
-            }
-            if let row = window.parked[id] {
-                for tab in row.tabs where tab.address.flatMap({ Browser.extensionHost(of: $0) }) == nil {
-                    tab.rehome(in: id, includingBench: true)
-                }
-            }
-        }
-        LittleWindow.rehome(in: id)
-        SidePanelPages.shared.forgetKept()
-        guard shared else { return }
-        // Signed in where the others are, nothing of its own is left behind:
-        // its cookies and sign-ins go, and the history it kept alone.
-        Spaces.wipeStoreOfItsOwn(id)
-        Spaces.forgetHistoryOfItsOwn(id)
-    }
-
-    /// Sign-ins chosen from the space's menu, after saying what follows:
-    /// its tabs reopen, and what it kept alone goes when it joins the
-    /// others. The first space stays signed in, with the store Search had
-    /// before spaces.
-    func askSpaceSignIns(_ id: UUID, to shared: Bool) {
-        guard let space = spaces.first(where: { $0.id == id }) else { return }
-        if id == Space.firstID, !shared {
-            Ask.tell("“\(space.name)” Stays Signed In",
-                     detail: "It is the first space, where Search keeps the sign-ins it had before spaces. Make a space of its own to start signed out, with its own cookies.")
-            return
-        }
-        guard Spaces.ownsStore(id) != !shared else { return }
-        Ask.sure(
-            shared ? "Sign “\(space.name)” In?" : "Sign “\(space.name)” Out?",
-            detail: shared
-                ? "Its tabs reopen signed in where your other spaces are. The cookies, sign-ins and history it kept alone are erased from this Mac, and pages with text typed and not sent may lose it."
-                : "Its tabs reopen signed out, with no cookies or sign-ins of their own and a history of its own. Your other spaces keep their sign-ins, and pages with text typed and not sent may lose it.",
-            confirm: shared ? "Sign In" : "Sign Out",
-            returnCancels: shared
-        ) {
-            self.setSpaceSignIns(id, to: shared)
-        }
     }
 
     /// The profile's first space: the one a window shows with spaces off.
@@ -2528,18 +2454,6 @@ enum SpaceMenu {
             // Once the menu has gone: a popover shown while it tracks closes with it.
             DispatchQueue.main.async { SpaceLookPopover.show(for: browser) }
         })
-        // Whether its tabs share the other spaces' cookies or keep their
-        // own. Chosen when it is made; changed here, with the tabs reopened
-        // in the other store (see Browser.setSpaceSignIns).
-        let signIns = NSMenuItem(title: "Sign-ins", action: nil, keyEquivalent: "")
-        signIns.submenu = NSMenu()
-        signIns.submenu?.addItem(item("Signed In with Your Other Spaces", checked: !Spaces.ownsStore(here.id)) {
-            browser.askSpaceSignIns(here.id, to: true)
-        })
-        signIns.submenu?.addItem(item("Signed Out, with Its Own Cookies", checked: Spaces.ownsStore(here.id)) {
-            browser.askSpaceSignIns(here.id, to: false)
-        })
-        menu.addItem(signIns)
         // The order is the swipe's, and ⌃1–⌃9's. With profiles in one
         // window, past its profile's first or last space the move takes the
         // whole profile past the one beside it, so any profile can come first.
@@ -2585,12 +2499,9 @@ enum SpaceMenu {
         menu.addItem(item("Convert “\(here.name)” to Folder…") { browser.askFolderFromSpace(here.id) })
         if browser.canDeleteSpace(here.id) {
             menu.addItem(.separator())
-            // Signed in with the others, it has no cookies of its own to erase.
-            let own = Spaces.ownsStore(here.id)
             menu.addItem(item("Delete “\(here.name)”…") {
                 Ask.sure("Delete “\(here.name)”?",
-                         detail: own ? "Its tabs close, and its cookies and sign-ins are erased from this Mac. History and bookmarks stay."
-                                     : "Its tabs and pins close. Your sign-ins, history and bookmarks stay.",
+                         detail: "Its tabs and pins close. Your sign-ins, history and bookmarks stay.",
                          confirm: "Delete") {
                     browser.deleteSpace(here.id)
                 }
@@ -2681,23 +2592,19 @@ enum Ask {
         }
     }
 
-    /// A new space's name, and whether it keeps the sign-ins the others
-    /// have — for when the column isn't there to hold the card.
+    /// A new space's name — for when the column isn't there to hold the card.
     /// `folder`: the bookmarks folder it is made from (SpaceFolders.swift),
-    /// its name typed in already and the folder shown under the choices.
-    static func newSpace(folder: String? = nil, then: @escaping (String, Bool) -> Void, cancelled: @escaping () -> Void) {
+    /// its name typed in already and the folder shown under the field.
+    static func newSpace(folder: String? = nil, then: @escaping (String) -> Void, cancelled: @escaping () -> Void) {
         let alert = NSAlert()
         alert.messageText = "New Space"
-        alert.informativeText = "Its own tabs. Signed in where your other spaces are, unless it starts afresh."
+        alert.informativeText = "Its own set of tabs."
         let below: CGFloat = folder == nil ? 0 : 28
-        let field = NSTextField(frame: NSRect(x: 0, y: 30 + below, width: 260, height: 24))
+        let field = NSTextField(frame: NSRect(x: 0, y: below, width: 260, height: 24))
         field.placeholderString = "Work"
         if let folder { field.stringValue = folder }
-        let fresh = NSButton(checkboxWithTitle: "Start signed out, with its own cookies", target: nil, action: nil)
-        fresh.frame = NSRect(x: 0, y: below, width: 260, height: 22)
-        let box = NSView(frame: NSRect(x: 0, y: 0, width: 260, height: 56 + below))
+        let box = NSView(frame: NSRect(x: 0, y: 0, width: 260, height: 26 + below))
         box.addSubview(field)
-        box.addSubview(fresh)
         if let folder {
             let from = NSButton(title: folder, image: NSImage(systemSymbolName: "folder", accessibilityDescription: "Folder") ?? NSImage(),
                                 target: nil, action: nil)
@@ -2717,7 +2624,7 @@ enum Ask {
         show(alert) { ok in
             let name = field.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
             guard ok, !name.isEmpty else { cancelled(); return }
-            then(name, fresh.state != .on)
+            then(name)
         }
     }
 
