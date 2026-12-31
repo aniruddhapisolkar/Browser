@@ -346,6 +346,7 @@ final class History: ObservableObject {
     // MARK: - writing
 
     func record(_ url: URL, title: String, at now: Date = Date()) {
+        guard !retired else { return }
         if loading != nil { duringLoad.append { $0.record(url, title: title, at: now) } }
         guard History.isWeb(url), let url = History.kept(url) else { return }
         let key = History.identity(for: url)
@@ -420,6 +421,7 @@ final class History: ObservableObject {
     /// so a site visited daily for a year outranks one seen once — the day
     /// you switch, the field already knows you.
     func take(_ url: URL, title: String, count: Int, last: Date) {
+        guard !retired else { return }
         if loading != nil { duringLoad.append { $0.take(url, title: title, count: count, last: last) } }
         guard History.isWeb(url), let url = History.kept(url) else { return }
         let key = History.identity(for: url)
