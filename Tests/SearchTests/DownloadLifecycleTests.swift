@@ -47,7 +47,7 @@ final class DownloadLifecycleTests: XCTestCase {
             .appendingPathComponent("Search-download-ui-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: downloadFolder, withIntermediateDirectories: true)
         browser.prefs.usesSpaces = true
-        browser.setSpaceDownloads(browser.space.id, to: downloadFolder)
+        browser.testDownloadsFolder = downloadFolder
         browser.prefs.asksWhereToSave = false
         // These ask for the same fixture again and again, some at once:
         // the warning before a second download (DownloadTwiceTests) is off.
@@ -285,7 +285,7 @@ final class DownloadLifecycleTests: XCTestCase {
             throw XCTSkip("no volume given")
         }
         browser.prefs.usesSpaces = true
-        browser.setSpaceDownloads(browser.space.id, to: URL(fileURLWithPath: volume, isDirectory: true))
+        browser.testDownloadsFolder = URL(fileURLWithPath: volume, isDirectory: true)
         let tab = try await openFixturePage()
         let entry = try await startDownload("/failure.bin", in: tab)
         try await waitUntil { entry.state == .failed }

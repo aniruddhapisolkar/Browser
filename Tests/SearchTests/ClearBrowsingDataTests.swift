@@ -54,4 +54,32 @@ final class ClearBrowsingDataTests: XCTestCase {
         XCTAssertEqual(browser.active?.page, InternalPage(.settings, "privacy"))
         XCTAssertFalse(browser.recalling)
     }
+
+    func testSpacesAutomaticallyIsolateHistoryAndStoreAndClearSeparately() {
+        let browser = fresh()
+        let first = browser.spaceID
+        browser.addSpace(named: "Work")
+        let work = browser.spaceID
+        defer {
+            browser.switchSpace(to: first)
+            browser.deleteSpace(work)
+        }
+
+        XCTAssertNotEqual(first, work)
+        XCTAssertTrue(Spaces.ownsStore(work))
+        XCTAssertFalse(Spaces.store(for: work) === Spaces.store(for: first))
+
+        let personalURL = URL(string: "https://personal.example/")!
+        let workURL = URL(string: "https://work.example/")!
+        Spaces.history(for: first).forget()
+        Spaces.history(for: work).forget()
+        Spaces.history(for: first).record(personalURL, title: "Personal")
+        Spaces.history(for: work).record(workURL, title: "Work")
+
+        browser.clearHistory(in: work)
+
+        XCTAssertTrue(Spaces.history(for: work).everything().isEmpty)
+        XCTAssertEqual(Spaces.history(for: first).everything().map(\.url), [personalURL])
+        Spaces.history(for: first).forget()
+    }
 }

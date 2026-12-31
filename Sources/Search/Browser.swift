@@ -2642,6 +2642,8 @@ final class Browser: NSObject, ObservableObject {
 
     /// Bumped whenever history is cleared so an open History view refreshes.
     @Published var historyCleared = 0
+    /// Test-only downloads folder override (used while Store.testing is true).
+    var testDownloadsFolder: URL?
     /// History, inside the Settings tab under Privacy (no separate History tab).
     var recalling: Bool {
         get { (pageTab(.settings) != nil && settingsPage == .history) || pageTab(.history) != nil }
@@ -14482,15 +14484,9 @@ extension Browser: WKDownloadDelegate {
         }
     }
 
-    /// The folder you picked in place of one that refused, kept where the
-    /// refused one was set (a space's own folder, if one was configured).
-    private func keepDownloadsFolder(_ folder: URL, for refused: URL) {
-        guard folder.standardizedFileURL != refused.standardizedFileURL,
-              downloadsFolder.standardizedFileURL == refused.standardizedFileURL else { return }
-        if prefs.usesSpaces, space.downloads != nil {
-            setSpaceDownloads(space.id, to: folder)
-        }
-    }
+    /// The folder you picked in place of one that refused (Settings are
+    /// browser-wide across all Spaces).
+    private func keepDownloadsFolder(_ folder: URL, for refused: URL) {}
 
     /// Whether a file can be made in `folder`, made first if missing: tried
     /// for real with an empty file taken away at once, since a folder macOS

@@ -560,10 +560,10 @@ extension Browser {
     /// Every tab of the spaces not on screen, for the sleep timer.
     var parkedTabs: [Tab] { parked.values.flatMap(\.tabs) }
 
-    /// Where a download lands: the space's folder, else the system Downloads folder
-    /// (or the test world's Downloads folder in tests).
+    /// Where a download lands: always the browser-wide Downloads folder
+    /// (Settings are shared across all Spaces).
     var downloadsFolder: URL {
-        if prefs.usesSpaces, let path = space.downloads { return URL(fileURLWithPath: path) }
+        if Store.testing, let testDownloadsFolder { return testDownloadsFolder }
         return profileDownloads
     }
 
@@ -1242,12 +1242,6 @@ extension Browser {
         let kept: SpaceStrength? = strength == .subtle ? nil : strength
         guard spaces[at].strength != kept else { return }
         spaces[at].strength = kept
-        Spaces.write(spaces, profile: profileID)
-    }
-
-    func setSpaceDownloads(_ id: UUID, to folder: URL?) {
-        guard let at = spaces.firstIndex(where: { $0.id == id }) else { return }
-        spaces[at].downloads = folder?.path
         Spaces.write(spaces, profile: profileID)
     }
 
@@ -2485,19 +2479,6 @@ enum SpaceMenu {
             menu.addItem(unfold)
             menu.addItem(.separator())
         }
-        // Where this space's downloads go, in one place: the folder in
-        // Settings, or one of its own.
-        let folder = here.downloads.map { URL(fileURLWithPath: $0).lastPathComponent }
-        let places = NSMenu()
-        places.addItem(item("Same as Settings", checked: folder == nil) { browser.setSpaceDownloads(here.id, to: nil) })
-        if let folder {
-            places.addItem(item("“\(folder)”", checked: true) {})
-        }
-        places.addItem(.separator())
-        places.addItem(item("Choose Folder…") { Ask.folder { browser.setSpaceDownloads(here.id, to: $0) } })
-        let downloads = NSMenuItem(title: "Downloads", action: nil, keyEquivalent: "")
-        downloads.submenu = places
-        menu.addItem(downloads)
         // Its pins and tabs into a bookmarks folder of its name (SpaceFolders.swift).
         menu.addItem(.separator())
         menu.addItem(item("Convert “\(here.name)” to Folder…") { browser.askFolderFromSpace(here.id) })

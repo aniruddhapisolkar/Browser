@@ -26,7 +26,7 @@ final class PageMadeDownloadTests: XCTestCase {
         }
         browser = Browser(record: WindowRecord())
         browser.prefs.usesSpaces = true
-        browser.setSpaceDownloads(browser.space.id, to: root.appendingPathComponent("downloads"))
+        browser.testDownloadsFolder = root.appendingPathComponent("downloads")
         browser.prefs.asksWhereToSave = false
         browser.loot.forgetAll()
         window = NSWindow(contentRect: NSRect(x: -20000, y: -20000, width: 700, height: 680),
