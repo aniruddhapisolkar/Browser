@@ -555,6 +555,10 @@ final class History: ObservableObject {
         var id: String { key }
     }
 
+    nonisolated private static func newer(_ lhs: Visit, _ rhs: Visit) -> Bool {
+        lhs.last == rhs.last ? lhs.key < rhs.key : lhs.last > rhs.last
+    }
+
     func everything(matching typed: String = "") -> [Trace] {
         let needle = typed.trimmingCharacters(in: .whitespaces).lowercased()
         return visits.values
@@ -569,7 +573,7 @@ final class History: ObservableObject {
                 needle.isEmpty
                     || pageText[$0.key].map { $0.searchable.contains(needle) || $0.title.contains(needle) } == true
             }
-            .sorted { $0.last > $1.last }
+            .sorted(by: Self.newer)
             .compactMap { visit in
                 URL(string: visit.url).map {
                     Trace(
@@ -665,9 +669,9 @@ final class History: ObservableObject {
         // every visit for the first eight of them.
         var newest: [(visit: Visit, url: URL)] = []
         for visit in visits.values where !(visit.title.isEmpty && pageText[visit.key]?.homepage == true) {
-            if newest.count == 8, let last = newest.last, visit.last <= last.visit.last { continue }
+            if newest.count == 8, let last = newest.last, !Self.newer(visit, last.visit) { continue }
             guard let url = URL(string: visit.url) else { continue }
-            let at = newest.firstIndex { visit.last > $0.visit.last } ?? newest.count
+            let at = newest.firstIndex { Self.newer(visit, $0.visit) } ?? newest.count
             newest.insert((visit, url), at: at)
             if newest.count > 8 { newest.removeLast() }
         }
