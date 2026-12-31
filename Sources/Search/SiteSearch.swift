@@ -355,6 +355,7 @@ enum OpenSearch {
 
     private static func resultURL(_ raw: String) -> String? {
         var template = raw.replacingOccurrences(of: "{searchTerms}", with: "%s")
+            .replacingOccurrences(of: "{searchTerms?}", with: "%s")
         // Optional parameters, {name?}, go; any other left means a value
         // this can't supply.
         template = template.replacingOccurrences(of: #"\{[^{}]*\?\}"#, with: "", options: .regularExpression)

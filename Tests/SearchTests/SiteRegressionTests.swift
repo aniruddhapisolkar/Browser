@@ -41,4 +41,9 @@ final class SiteRegressionTests: XCTestCase {
         let data = Data(#"<OpenSearchDescription><Url type="text/html" template="https://shop.example/home"/><Url type="text/html" template="https://shop.example/?q={searchTerms}"/></OpenSearchDescription>"#.utf8)
         XCTAssertEqual(OpenSearch.parse(data)?.template, "https://shop.example/?q=%s")
     }
+
+    func testOptionalTerms() throws {
+        let data = Data(#"<OpenSearchDescription><Url type="text/html" template="https://shop.example/?q={searchTerms?}"/></OpenSearchDescription>"#.utf8)
+        XCTAssertEqual(OpenSearch.parse(data)?.template, "https://shop.example/?q=%s")
+    }
 }
