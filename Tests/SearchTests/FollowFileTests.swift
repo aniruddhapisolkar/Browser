@@ -24,15 +24,12 @@ final class FollowFileTests: XCTestCase {
             .map { String($0.prefix { $0.isLetter || $0.isNumber }) })
         XCTAssertEqual(read, [
             "look", "navigationLeft", "sidebar", "sidePosition", "sideHides", "roomyTabs", "sideIcons", "sideWidth",
-            "sidePanelWidth", "cards", "glyph", "tabsGive", "copiesSelectedTabAddresses",
+            "sidePanelWidth", "cards", "glyph", "tabsGive",
             "compactStrip", "addressLine", "addressWidth", "addressPlace",
             "glass", "glassDark", "glassGrain", "glassClear", "glassStyle",
             "liquidTabs", "liquidPins", "bounces", "narrowed", "iconsTurnedByFold",
-            "tabClickAddressOnly", "tabClickKeepsName", "tabClickRenames", "tabsOutPinless",
-            "floatingAddressOnCommand", "floatingAddressOnClick",
-            "tabRowDoubleClickLikeTitleBar", "clearKeepsFront", "roomySquares",
-            "siteOnlyAddress", "paneToolbars", "panelToolbarBeside", "panelToolbar",
-            "keepsPanelSite", "wheelZoom", "pinCorner", "pinSize",
+            "tabClickAddressOnly", "clearKeepsFront", "roomySquares",
+            "siteOnlyAddress", "wheelZoom", "pinCorner", "pinSize",
         ])
     }
 
