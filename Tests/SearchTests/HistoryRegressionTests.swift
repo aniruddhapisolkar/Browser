@@ -24,4 +24,9 @@ final class HistoryRegressionTests: XCTestCase {
         browser.copySelectedTabLinks(to: board)
         XCTAssertEqual(browser.selectedTabLinks, ["https://example.org/a"])
     }
+
+    func testMarkdownCredentials() throws {
+        let url = try XCTUnwrap(URL(string: "https://name:secret@example.org/path"))
+        XCTAssertEqual(Browser.markdownLink("A", url), "[A](https://example.org/path)")
+    }
 }

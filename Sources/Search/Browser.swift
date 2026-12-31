@@ -3825,7 +3825,8 @@ final class Browser: NSObject, ObservableObject {
             .replacingOccurrences(of: "\\", with: "\\\\")
             .replacingOccurrences(of: "[", with: "\\[")
             .replacingOccurrences(of: "]", with: "\\]")
-        return "[\(text)](\(url.absoluteString))"
+        guard let address = Address.withoutCredentials(url)?.absoluteString else { return text }
+        return "[\(text)](\(address))"
     }
 
     /// A page's address dragged out of the address bar (#2447): its link,
