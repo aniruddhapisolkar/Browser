@@ -68,6 +68,7 @@ enum HistoryExport {
                     continue
                 }
                 var merged = old
+                if merged.title.isEmpty { merged.title = entry.title }
                 merged.visitsCount = max(old.visitsCount, entry.visitsCount)
                 if entry.timeUsec >= old.timeUsec {
                     merged.timeUsec = entry.timeUsec
