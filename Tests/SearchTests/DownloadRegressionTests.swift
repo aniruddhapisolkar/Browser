@@ -135,4 +135,12 @@ final class DownloadRegressionTests: XCTestCase {
         let bundle = SpacesExport.Bundle(version: SpacesExport.version + 1, profiles: [])
         XCTAssertNil(SpacesExport.bundle(SpacesExport.json(bundle)))
     }
+
+    func testLostGroup() throws {
+        var space = SpacesExport.Space(name: "Work")
+
+        space.tabs = [.init(title: "A", url: "https://example.org/", group: "missing")]
+        let bundle = SpacesExport.Bundle(profiles: [.init(name: "P", spaces: [space])])
+        XCTAssertTrue(SpacesExport.html(bundle).contains("https://example.org/"))
+    }
 }

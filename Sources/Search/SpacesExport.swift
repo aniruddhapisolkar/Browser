@@ -214,7 +214,10 @@ enum SpacesExport {
                                     for tab in space.tabs where tab.group == group.id { link(4, tab.title, tab.url) }
                                 }
                             }
-                            for tab in space.tabs where tab.group == nil { link(3, tab.title, tab.url) }
+                            let groups = Set(space.groups.map(\.id))
+                            for tab in space.tabs where tab.group.map({ !groups.contains($0) }) ?? true {
+                                link(3, tab.title, tab.url)
+                            }
                         }
                     }
                 }
