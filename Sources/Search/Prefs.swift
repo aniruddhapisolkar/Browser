@@ -938,16 +938,6 @@ final class Preferences: ObservableObject {
     @Published var siteNotifications: Bool {
         didSet { store.set(siteNotifications, forKey: "notifications.ask") }
     }
-    /// Settings › Privacy › Let sites ask to read a MIDI keyboard (#2704).
-    /// Off unless turned on: off, pages see no Web MIDI at all, and private
-    /// tabs never do.
-    @Published var webMIDI: Bool {
-        didSet {
-            store.set(webMIDI, forKey: WebMIDI.key)
-            // Turned off: every page let in loses it at once.
-            if !webMIDI { WebMIDI.endAll() }
-        }
-    }
     @Published var lazyTabs: Bool {
         didSet { store.set(lazyTabs, forKey: "tabs.lazy") }
     }
@@ -2146,7 +2136,6 @@ final class Preferences: ObservableObject {
         newTabPlace = store.string(forKey: "tabs.newPlace").flatMap(NewTabPlace.init(rawValue:)) ?? .next
         findCenters = store.bool(forKey: Preferences.findCenterKey)
         siteNotifications = store.object(forKey: "notifications.ask") as? Bool ?? true
-        webMIDI = store.bool(forKey: WebMIDI.key)
         copiesSelectedTabAddresses = store.bool(forKey: "tabs.copySelectedAddresses")
         showsReading = Retired.off("tabs.reading", store)
         // Built in, with no switch since 27 Nov 2026; a choice made before stands (see Retired).
