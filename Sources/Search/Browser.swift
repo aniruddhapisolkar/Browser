@@ -4743,17 +4743,6 @@ final class Browser: NSObject, ObservableObject {
             .receive(on: RunLoop.main)
             .sink { [weak self] _ in self?.armSwipeCloseEverywhere() }
             .store(in: &bag)
-        // Same tabs in every window, switched: on, every window's open tabs
-        // come together, nothing lost; off, each window keeps what it has.
-        // Received on the next turn, once the setting has changed.
-        prefs.$mirrorsTabs
-            .dropFirst()
-            .receive(on: RunLoop.main)
-            .sink { [weak self] on in
-                guard let self, !isPopup, !retired else { return }
-                if on { joinTwins() } else { leaveTwins() }
-            }
-            .store(in: &bag)
         // Pins in every space, or Spaces, switched: every row takes the
         // shared pins or lets them go. Received on the next turn of the run
         // loop, once the setting has changed, so the rows are built from
