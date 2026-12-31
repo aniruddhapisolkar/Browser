@@ -840,7 +840,7 @@ final class History: ObservableObject {
         // The order the ending was looked for in: history, then bookmarks.
         for option in places.filter({ $0.kind != .bookmark }) + places.filter({ $0.kind == .bookmark }) {
             for (key, target) in endings(of: option) where key.caseInsensitiveCompare(text) == .orderedSame {
-                guard let typed = Address.url(from: key), identity(for: typed) == target else { continue }
+                guard let typed = Address.url(from: text), identity(for: typed) == target else { continue }
                 return option.url
             }
         }

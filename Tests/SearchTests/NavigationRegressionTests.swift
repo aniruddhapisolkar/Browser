@@ -107,4 +107,11 @@ final class NavigationRegressionTests: XCTestCase {
         history.record(page, title: "")
         XCTAssertEqual(history.everything().first?.url, page)
     }
+
+    func testCompletionCase() throws {
+        let url = try XCTUnwrap(URL(string: "https://example.org/Name?q=X"))
+        let option = Suggestion(key: "example.org/Name?q=X", title: "", url: url, kind: .visited)
+        XCTAssertNil(History.finishedPlace("example.org/name?q=x", among: [option]))
+        XCTAssertEqual(History.finishedPlace("EXAMPLE.org/Name?q=X", among: [option]), url)
+    }
 }
