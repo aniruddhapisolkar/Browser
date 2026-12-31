@@ -1861,6 +1861,8 @@ struct ContentView: View {
         // window only has to be the ground colour that goes with it.
         window.titlebarAppearsTransparent = true
         window.titleVisibility = .hidden
+        window.hasShadow = false
+        window.invalidateShadow()
         // A window put back in full screen is so before any notice says it.
         // Not a tucked one's: its browser keeps the layout of the window on
         // screen, which it comes into at once (OneWindow.fitTucked, rehost).

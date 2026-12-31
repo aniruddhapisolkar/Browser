@@ -795,6 +795,7 @@ enum Browsers {
         browser.window = window
         window.isReleasedWhenClosed = false
         window.tabbingMode = .disallowed
+        window.hasShadow = false
         window.contentView = host
         // No smaller than a browser can be laid out in: its slot fills the
         // window whatever its size (SceneRoot sets the scene's).
