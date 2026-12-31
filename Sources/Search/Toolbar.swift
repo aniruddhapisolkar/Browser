@@ -94,32 +94,33 @@ struct Toolbar: View {
                 if ground == .own { Rectangle().fill(Palette.hairline).frame(height: 1) }
             }
         }
-        .environment(\.greys, ground == .frame ? .frame : .white)
+        .environment(\.greys, browser.boldGround ? .bold : ground == .frame ? .frame : .white)
     }
 }
 
 /// The page's card's top, above the page, under the rows inside it: the
 /// card's ground with its top corners round and its edge down the sides,
-/// as CardEdge draws the card's. Not along its foot: the page's own edge
-/// (the stage's cards) is the line between the rows and the page, so it
-/// isn't doubled, and two pages side by side show the window's grey
-/// between them under the one head.
+/// as CardEdge draws the card's. On Glass, stays clear so the window's
+/// blurred Glass shows straight through seamlessly.
 struct CardHead: View {
     /// The screen's scale, for a hairline one pixel wide (CardEdge).
     let scale: CGFloat
+    var glassy = false
 
     var body: some View {
-        let shape = UnevenRoundedRectangle(topLeadingRadius: Metrics.cardRadius,
-                                           topTrailingRadius: Metrics.cardRadius, style: .continuous)
-        let line = 1 / max(scale, 1)
-        shape
-            .fill(Palette.ground)
-            .overlay {
-                shape
-                    .strokeBorder(Color.primary.opacity(CardEdge.edge), lineWidth: line)
-                    .mask(alignment: .top) { Rectangle().padding(.bottom, line) }
-            }
-            .allowsHitTesting(false)
+        if !glassy {
+            let shape = UnevenRoundedRectangle(topLeadingRadius: Metrics.cardRadius,
+                                               topTrailingRadius: Metrics.cardRadius, style: .continuous)
+            let line = 1 / max(scale, 1)
+            shape
+                .fill(Palette.ground)
+                .overlay {
+                    shape
+                        .strokeBorder(Color.primary.opacity(CardEdge.edge), lineWidth: line)
+                        .mask(alignment: .top) { Rectangle().padding(.bottom, line) }
+                }
+                .allowsHitTesting(false)
+        }
     }
 }
 

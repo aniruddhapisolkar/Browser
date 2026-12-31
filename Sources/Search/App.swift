@@ -799,7 +799,7 @@ struct ContentView: View {
                                    corner: cardCorner, scale: displayScale))
                 // The page's own view cut to the card, on the same frames.
                 .modifier(CardClip(card: cardInsets, corner: cardCorner, scale: displayScale,
-                                   on: cards, squareTop: rowsInCard))
+                                   on: cards, squareTop: rowsInCard && !browser.glassy))
 
             // An extension's side panel, on the side away from the column
             // (see SidePanel.swift); two pages in Split View share what's left.
@@ -832,7 +832,7 @@ struct ContentView: View {
             if rowsInCard {
                 // On the card's own edges: not past the band an auto-hidden
                 // column's edge keeps free (`side`), which the rows leave.
-                CardHead(scale: displayScale)
+                CardHead(scale: displayScale, glassy: browser.glassy)
                     .frame(height: chrome.height - Metrics.cardGap)
                     .padding(.leading, sideOnRight ? farGap + rowsPanelRoom : chrome.width)
                     .padding(.trailing, sideOnRight ? chrome.width : farGap + rowsPanelRoom)

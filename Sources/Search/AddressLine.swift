@@ -241,7 +241,7 @@ struct AddressLine: View {
                 }
             }
                 .font(.system(size: bare ? 13 : 12, weight: bare ? .medium : .regular))
-                .foregroundStyle(address.isEmpty ? greys.faint : bare || prefs.highContrastText ? Palette.ink : greys.muted)
+                .foregroundStyle(address.isEmpty ? (browser.glassy ? Palette.ink.opacity(0.42) : greys.faint) : bare || prefs.highContrastText ? Palette.ink : greys.muted)
                 .lineLimit(1)
                 // Where it is drawn, for the bench (`columnscroll`). Test runs only.
                 .background {
@@ -319,12 +319,25 @@ struct AddressLine: View {
             .frame(height: height)
             // With Show only the site, Arc's bare line: the site on the
             // row's own ground, the field's grey only under the pointer
-            // and while it's typed in.
-            // Arc's pill keeps a ground of its own at rest, a shade more
-            // under the pointer.
-            .background(pill && !editing ? greys.hover.opacity(hovered ? 1 : 0.6)
-                         : bare && !editing && !hovered ? .clear : greys.hover,
-                        in: RoundedRectangle(cornerRadius: pill ? 10 : 9, style: .continuous))
+            // and while it's typed in. On Glass, uses PanelGround so the
+            // address pill blends seamlessly with the rest of the UI.
+            .background {
+                let shape = RoundedRectangle(cornerRadius: pill ? 10 : 9, style: .continuous)
+                if browser.glassy {
+                    if !(bare && !editing && !hovered) {
+                        ZStack {
+                            PanelGround(glassy: true, style: prefs.glassStyle, cornerRadius: pill ? 10 : 9)
+                            if hovered || editing {
+                                shape.fill(greys.hover)
+                            }
+                        }
+                        .opacity(pill && !editing && !hovered ? 0.72 : 1)
+                    }
+                } else {
+                    shape.fill(pill && !editing ? greys.hover.opacity(hovered ? 1 : 0.6)
+                               : bare && !editing && !hovered ? .clear : greys.hover)
+                }
+            }
             .animation(.easeOut(duration: 0.15), value: hovered)
             .animation(.easeOut(duration: 0.15), value: copied)
             .onHover { hovered = $0 }

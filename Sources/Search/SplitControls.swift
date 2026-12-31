@@ -72,12 +72,14 @@ struct PaneToolbar: View {
         .background { if atTop { DragStrip(reserved: .greatestFiniteMagnitude, band: 30) } }
         .background(alignment: .bottom) {
             ZStack(alignment: .bottom) {
-                UnevenRoundedRectangle(topLeadingRadius: corner, topTrailingRadius: corner, style: .continuous)
-                    .fill(Palette.ground)
-                Rectangle().fill(Palette.hairline).frame(height: 1)
+                if !browser.glassy {
+                    UnevenRoundedRectangle(topLeadingRadius: corner, topTrailingRadius: corner, style: .continuous)
+                        .fill(Palette.ground)
+                }
+                Rectangle().fill(browser.glassy ? Palette.ink.opacity(0.08) : Palette.hairline).frame(height: 1)
             }
         }
-        .environment(\.greys, .white)
+        .environment(\.greys, browser.boldGround ? .bold : .white)
     }
 }
 
