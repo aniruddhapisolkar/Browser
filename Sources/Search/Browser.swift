@@ -12544,6 +12544,7 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
         // a link menu's choice, nor a page you allowed pop-ups from, nor
         // where the blocker is off.
         if clicked, PopUnders.on(for: opener.committed ?? webView.url), !behind, !beside, opener.popupGesture.pointer,
+           !opener.popupGesture.pressedControl(in: PopupGesture.origin(action.sourceFrame)),
            PopUnders.refuses(target: action.request.url, page: opener.committed ?? webView.url,
                              frameScheme: action.sourceFrame.securityOrigin.protocol,
                              frameHost: action.sourceFrame.securityOrigin.host,

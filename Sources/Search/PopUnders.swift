@@ -20,7 +20,8 @@ import Foundation
 //
 // Left alone: a window opened with a size (sign in with Google or Apple,
 // payment and share windows open that way); anything on the page's own
-// site or the asking frame's; the site of the link that was pressed; a key
+// site or the asking frame's; the site of the link that was pressed; an
+// enabled button opening a tab from its own origin; a key
 // or a menu item rather than a press; a page you allowed pop-ups from.
 //
 // On wherever Block Ads and Trackers is: off with it in Settings, and off
