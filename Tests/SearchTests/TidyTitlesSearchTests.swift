@@ -62,7 +62,7 @@ final class TidyTitlesSearchTests: XCTestCase {
         XCTAssertGreaterThan(Browser.relevance(of: tab, to: ["my", "pr"], whole: "my pr"), 0)
     }
 
-    func testCopiedLinksAndNewTabTilesUseOwnTitleNotTidyTitle() {
+    func testCopiedLinksUseOwnTitleAndTilesStayDisabled() {
         let prefs = Shared.prefs
         let wasTidy = prefs.tidiesTitles
         let wasTiles = prefs.homeTiles
@@ -86,18 +86,15 @@ final class TidyTitlesSearchTests: XCTestCase {
 
         XCTAssertEqual(Browser.ownTitle(of: tab), raw)
 
-        XCTAssertNil(browser.addTile(from: tab))
-        XCTAssertEqual(browser.bookmarks.tiles.first?.title, TileName.clean(raw))
-        XCTAssertNotEqual(browser.bookmarks.tiles.first?.title, TileName.clean(tab.label))
+        XCTAssertFalse(prefs.homeTiles)
+        XCTAssertNotNil(browser.addTile(from: tab))
+        XCTAssertTrue(browser.bookmarks.tiles.isEmpty)
 
         browser.select(tab)
-        let savedClip = NSPasteboard.general.string(forType: .string)
-        defer {
-            NSPasteboard.general.clearContents()
-            if let savedClip { NSPasteboard.general.setString(savedClip, forType: .string) }
-        }
-        browser.copyMarkdownLink()
-        XCTAssertEqual(NSPasteboard.general.string(forType: .string), Browser.markdownLink(raw, pageURL))
+        let board = NSPasteboard.withUniqueName()
+        defer { board.releaseGlobally() }
+        browser.copyMarkdownLink(to: board)
+        XCTAssertEqual(board.string(forType: .string), Browser.markdownLink(raw, pageURL))
 
         tab.name = "My PR"
         XCTAssertEqual(Browser.ownTitle(of: tab), "My PR")

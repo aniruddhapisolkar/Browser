@@ -3810,10 +3810,10 @@ final class Browser: NSObject, ObservableObject {
 
     /// For pasting into notes and messages that read Markdown: a title that
     /// links, not a bare address to explain in your own words.
-    func copyMarkdownLink(of tab: Tab? = nil) {
+    func copyMarkdownLink(of tab: Tab? = nil, to board: NSPasteboard = .general) {
         guard let tab = tab ?? tabInFront, let url = tab.address else { return }
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(Browser.markdownLink(Browser.ownTitle(of: tab), url), forType: .string)
+        board.clearContents()
+        board.setString(Browser.markdownLink(Browser.ownTitle(of: tab), url), forType: .string)
         announce("Link copied")
     }
 
