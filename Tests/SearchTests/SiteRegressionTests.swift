@@ -51,4 +51,10 @@ final class SiteRegressionTests: XCTestCase {
         let data = Data(#"<OpenSearchDescription><Url type="Text/HTML; charset=UTF-8" template="https://shop.example/?q={searchTerms}"/></OpenSearchDescription>"#.utf8)
         XCTAssertEqual(OpenSearch.parse(data)?.template, "https://shop.example/?q=%s")
     }
+
+    func testDowngrade() throws {
+        defer { SiteSearch.forget() }
+        SiteSearch.adopt(host: "unsafe.example", template: "http://unsafe.example/?q=%s")
+        XCTAssertFalse(SiteSearch.learned.contains { $0.host == "unsafe.example" })
+    }
 }

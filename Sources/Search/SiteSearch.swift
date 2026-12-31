@@ -252,7 +252,7 @@ enum SiteSearch {
         if let loaded { return loaded }
         let read = (try? Data(contentsOf: file)).flatMap { try? JSONDecoder().decode([SearchSite].self, from: $0) } ?? []
         // Named by their address, whatever an earlier build wrote.
-        let kept = read.filter { Keyword.accepts($0.template) && sameSite($0.template, $0.host) }
+        let kept = read.filter { canLearn($0.template, for: $0.host) }
             .map { SearchSite(name: $0.host, host: $0.host, template: $0.template) }
         loaded = kept
         return kept
@@ -301,13 +301,17 @@ enum SiteSearch {
     /// choose for itself, so the row and the chip say where the words go.
     /// (Its description's own name is left unread for that reason.)
     static func adopt(host: String, template: String) {
-        guard Keyword.accepts(template), sameSite(template, host),
+        guard canLearn(template, for: host),
               !learned.contains(where: { $0.host == host }) else { return }
         var list = learned + [SearchSite(name: host, host: host, template: template)]
         if list.count > most { list.removeFirst(list.count - most) }
         loaded = list
         let snapshot = list
         Disk.write(file) { try? JSONEncoder().encode(snapshot) }
+    }
+
+    private static func canLearn(_ template: String, for host: String) -> Bool {
+        template.lowercased().hasPrefix("https://") && Keyword.accepts(template) && sameSite(template, host)
     }
 
     /// Forgotten, all of them: with the history (Browser.clearHistory).
