@@ -155,15 +155,11 @@ final class FoldIconsEdgeTests: XCTestCase {
         let (prefs, browser) = set(foldsToIcons: true, staysPut: false)
         prefs.listsPins = true
         prefs.splitView = true
-        prefs.bookmarksBar = true
-        prefs.bookmarksInSidebar = true
         defer {
             for tab in browser.tabs where tab.pin != nil { browser.unpin(tab) }
             for root in browser.bookmarks.roots { browser.bookmarks.remove(root.id) }
             prefs.listsPins = false
             prefs.splitView = false
-            prefs.bookmarksBar = false
-            prefs.bookmarksInSidebar = false
         }
         for word in ["one", "two", "three", "four"] {
             if browser.tabs.last?.isBlank == false { browser.newTab() }

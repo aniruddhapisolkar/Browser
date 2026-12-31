@@ -1556,20 +1556,9 @@ final class Preferences: ObservableObject {
     @Published var downloadsOpening: DownloadsOpening {
         didSet { store.set(downloadsOpening.rawValue, forKey: "downloads.open") }
     }
-    /// The bookmarks bar above the page (see BookmarksBar.swift). Off
-    /// unless asked for.
-    var bookmarksBar: Bool { get { true } set {} }
-    /// The bookmarks bar at the top of the column instead of above the page:
-    /// a row for each of its bookmarks and folders, in every space, before
-    /// the pinned rows. Off unless asked for; Settings › Appearance › Tabs.
-    var bookmarksInSidebar: Bool { get { true } set {} }
     /// A click on a bookmark in the sidebar goes to the tab already on it.
     /// Off unless asked for.
     var sideBookmarksReuse: Bool { get { true } set {} }
-    /// The bookmarks bar above the page only while the tab on screen is a
-    /// new one, as Chrome's and Edge's "Only on new tab" (idea 1082). Off
-    /// unless asked for.
-    var bookmarksNewTabOnly: Bool { get { false } set {} }
     /// Bookmark This Tab in a tab's right-click menu, and Bookmark This Page
     /// in the page's, beside ⇧⌘B. Off unless asked for.
     @Published var bookmarksFromMenu: Bool {
@@ -1583,17 +1572,6 @@ final class Preferences: ObservableObject {
     }
     @Published var offersOtherBrowsers: Bool {
         didSet { store.set(offersOtherBrowsers, forKey: "menu.otherBrowsers") }
-    }
-    /// Whether the bookmarks bar is in the column now: the bar shown, asked
-    /// for there, and the tabs down a side. With the bar hidden it is hidden
-    /// in the column too (Show Bookmarks Bar still says where it is); with
-    /// the tabs across the top it stays above the page, where it always was.
-    var sideBookmarks: Bool { sidebar && bookmarksBar && bookmarksInSidebar }
-    /// Every bookmark on the bar above the page as its icon alone, its name
-    /// on hover, as Edge's "Show icons only" and Vivaldi's "Icon only" do
-    /// (idea 980). Folders keep their names. Off unless asked for.
-    @Published var bookmarksIconsOnly: Bool {
-        didSet { store.set(bookmarksIconsOnly, forKey: "bookmarks.iconsOnly") }
     }
     /// Where a link goes, at the bottom of the page while the pointer is on
     /// it (see StatusLine.swift). On unless turned off.
@@ -2190,7 +2168,6 @@ final class Preferences: ObservableObject {
         panelOwnSites = (store.array(forKey: PanelSites.ownKey) ?? []).compactMap(PanelSites.Own.init(plist:))
         spaceForOtherLinks = store.string(forKey: SpaceRoutes.otherKey).flatMap(UUID.init)
         linkChoices = (store.array(forKey: "links.ask.last") ?? []).compactMap(LinkChooser.Choice.init(plist:))
-        bookmarksIconsOnly = store.bool(forKey: "bookmarks.iconsOnly")
         bookmarksFromMenu = store.bool(forKey: "bookmarks.fromMenu")
         goToSelection = store.object(forKey: "menu.goToSelection") as? Bool ?? true
         offersOtherBrowsers = store.bool(forKey: "menu.otherBrowsers")
@@ -2347,7 +2324,6 @@ final class Preferences: ObservableObject {
         take(\.tabsGive, Retired.off("tabs.give", store))
         take(\.tabClickAddressOnly, Retired.off("tabs.clickAddressOnly", store))
         take(\.clearKeepsFront, store.bool(forKey: "tabs.clearKeepsFront"))
-        take(\.bookmarksIconsOnly, store.bool(forKey: "bookmarks.iconsOnly"))
     }
 
     /// The setting as its line reads, or `fallback` where there's no line,

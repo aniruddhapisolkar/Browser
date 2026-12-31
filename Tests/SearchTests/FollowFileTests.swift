@@ -29,7 +29,7 @@ final class FollowFileTests: XCTestCase {
             "glass", "glassPages", "glassDark", "glassGrain", "glassClear", "glassStyle",
             "liquidTabs", "liquidPins", "bounces", "narrowed", "iconsTurnedByFold",
             "tabClickAddressOnly", "tabClickKeepsName", "tabClickRenames", "tabsOutPinless",
-            "bookmarksIconsOnly", "floatingAddressOnCommand", "floatingAddressOnClick",
+            "floatingAddressOnCommand", "floatingAddressOnClick",
             "tabRowDoubleClickLikeTitleBar", "clearKeepsFront", "roomySquares",
             "siteOnlyAddress", "paneToolbars", "panelToolbarBeside", "panelToolbar",
             "keepsPanelSite", "wheelZoom", "pinCorner", "pinSize",

@@ -103,6 +103,7 @@ final class SettingsIndexTests: XCTestCase {
             "tabs.click", "tabs.copySelectedAddresses", "tabs.clickKeepsName",
             "tabs.clickRenames", "tabs.doubleClickTitleBar",
             "tabs.mirror", "tabs.livePages", "tabs.outPinless",
+            "bookmarks.iconsOnly",
         ]
         for id in absent {
             XCTAssertNil(SettingsIndex.item(id), "\(id) should be absent")
@@ -126,8 +127,6 @@ final class SettingsIndexTests: XCTestCase {
         XCTAssertTrue(prefs.darkensPages)
         XCTAssertTrue(prefs.iconCrossInMiddle)
         XCTAssertTrue(prefs.iconCrossOnEvery)
-        XCTAssertTrue(prefs.bookmarksBar)
-        XCTAssertTrue(prefs.bookmarksInSidebar)
         XCTAssertTrue(prefs.sideBookmarksReuse)
         XCTAssertTrue(prefs.slidesColumn)
         XCTAssertTrue(prefs.liveReflow)
@@ -208,7 +207,7 @@ final class SettingsIndexTests: XCTestCase {
     func testKeptSettingsStayPresent() {
         for id in [
             "look", "tabs.layout", "sidebar.hides", "layout.cards", "address.shown",
-            "window.glass", "sidebar.roomy", "tabs.highContrast", "bookmarks.iconsOnly",
+            "window.glass", "sidebar.roomy", "tabs.highContrast",
             "tabs.sleep", "tabs.lazy", "tabs.clearKeepsFront",
             "search.engine", "search.keywords", "links.little", "float.own",
             "pageZoom", "pages.extras", "pages.120", "spaces", "pins.list", "newtab.floating",
@@ -218,7 +217,6 @@ final class SettingsIndexTests: XCTestCase {
         ] {
             XCTAssertNotNil(SettingsIndex.item(id), "\(id) should remain")
         }
-        XCTAssertNil(SettingsIndex.item("bookmarks.iconsOnly")?.within)
         XCTAssertNil(SettingsIndex.item("passwords.fill.prove")?.parent)
         XCTAssertNil(SettingsIndex.item("tabs.clearKeepsFront")?.within)
     }

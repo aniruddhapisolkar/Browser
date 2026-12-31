@@ -532,11 +532,6 @@ struct SearchApp: App {
                 }
                 Button("Show Bookmarks…") { browser.bookmarking = true }
                     .shortcut("bookmarks.show")
-                Toggle("Show Bookmarks Bar", isOn: Binding(
-                    get: { browser.prefs.bookmarksBar },
-                    set: { on in withAnimation(Motion.glide) { browser.prefs.bookmarksBar = on } }
-                ))
-                .shortcut("bookmarks.bar")
                 // The bookmarks themselves follow, put in by AppKit (see
                 // BookmarkMenu in Bookmarks.swift).
             }
@@ -848,21 +843,9 @@ struct ContentView: View {
                     .padding(.trailing, sideOnRight ? side - hiddenEdge : farGap + rowsPanelRoom)
                     .padding(.top, rowsInCard ? Metrics.cardGap : 0)
                     .transition(.opacity)
-                    // Over the bookmarks bar under it: the address's
-                    // suggestions hang across the bar, and its folders drew
-                    // over the first one and took its click (idea 1509).
+                    // Over the page under it: the address's suggestions hang
+                    // across the top edge.
                     .zIndex(1)
-            }
-
-            // The bookmarks bar, under the strip, the row above, or beside
-            // the column's top — there on the window's ground above the
-            // page's card, or in the card under the address, and no wider.
-            if barShown {
-                BookmarksBar(browser: browser, bookmarks: browser.bookmarks, ground: rowGround)
-                    .padding(.leading, sideOnRight ? farGap + rowsPanelRoom : side)
-                    .padding(.trailing, sideOnRight ? side : farGap + rowsPanelRoom)
-                    .padding(.top, (rowsInCard ? Metrics.cardGap : band) + toolbarHeight)
-                    .transition(.opacity)
             }
         }
         .ignoresSafeArea()
@@ -916,7 +899,7 @@ struct ContentView: View {
             withTransaction(still) {
                 if away, sidebar {
                     // Edge to edge once folded: the whole window, at once.
-                    room = CGSize(width: foldedWidth, height: cards && !barShown && !toolbarShown ? 0 : roomed.height)
+                    room = CGSize(width: foldedWidth, height: cards && !toolbarShown ? 0 : roomed.height)
                     farRoom = 0
                 } else {
                     room = chrome
@@ -984,7 +967,7 @@ struct ContentView: View {
     /// the page or the bookmarks bar is there: beside the card they take the
     /// gap's place, inside it (`rowsInCard`) they come after it.
     private var chrome: CGSize {
-        let top = toolbarHeight + (barShown ? BookmarksBar.height : 0)
+        let top = toolbarHeight
         if cards {
             // Folded away, edge to edge (see `edgeToEdge`).
             let gap = edgeToEdge ? 0 : Metrics.cardGap
@@ -1104,13 +1087,6 @@ struct ContentView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity,
                    alignment: sideOnRight ? .topLeading : .topTrailing)
             .transition(.opacity)
-    }
-
-    /// The top bar is up when the tab and fold allow it, there are bookmarks,
-    /// and the page isn't filling the screen.
-    private var barShown: Bool {
-        browser.bookmarksBarForTab && !browser.prefs.sideBookmarks && !browser.bookmarks.isEmpty
-            && fullscreenTab == nil
     }
 
     /// The row above the page is up (Preferences.toolbar): not while a page

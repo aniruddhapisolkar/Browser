@@ -68,7 +68,6 @@ struct SettingsTransfer: Codable, Equatable {
             "showsPinCounts": ("Unread counts on pins", \.showsPinCounts),
             "listsPins": ("Pins as a list", \.listsPins),
             "listedPinsTiles": ("Tiles for listed pins", \.listedPinsTiles),
-            "bookmarksIconsOnly": ("Bookmarks as icons", \.bookmarksIconsOnly),
 
             "floatingNewTab": ("Floating new tab", \.floatingNewTab),
             "fieldHidesPage": ("Hide the page behind the field", \.fieldHidesPage),
@@ -153,7 +152,7 @@ struct SettingsTransfer: Codable, Equatable {
         Self(look: prefs.look.rawValue, sidebar: prefs.sidebar, sidebarPosition: prefs.sidePosition.rawValue,
              sidebarHides: prefs.sideHides, roomyTabs: prefs.roomyTabs,
              showsGroupColourBelowTabs: prefs.showsGroupColourBelowTabs, compactTabStrip: prefs.compactStrip,
-             navigationOnLeft: prefs.navigationLeft, showsBookmarksBar: true,
+             navigationOnLeft: prefs.navigationLeft, showsBookmarksBar: false,
              newTabPosition: prefs.newTabPlace.rawValue,
              newTabAfterCurrent: prefs.newTabAfterCurrent, groupsCommandLinks: prefs.groupsCommandLinks,
              sleepsTabs: prefs.sleepsTabs,

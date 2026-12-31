@@ -83,17 +83,6 @@ final class Bench {
     static func count(_ name: String) {
         if counting { bodies[name, default: 0] += 1 }
     }
-    /// What each window's bookmarks bar has no room for, as last laid out:
-    /// what its » lists. For "bar".
-    static var barHidden: [ObjectIdentifier: [Bookmark.ID]] = [:]
-    /// Where each on a bar was laid out, from the window's top left.
-    static var barFrames: [Bookmark.ID: CGRect] = [:]
-    static func barLaid(_ id: Bookmark.ID, _ frame: CGRect) {
-        if counting { barFrames[id] = frame }
-    }
-    static func barHides(_ browser: Browser, _ hidden: [Bookmark]) {
-        if counting { barHidden[ObjectIdentifier(browser)] = hidden.map(\.id) }
-    }
     /// Each row in the column's own answer to the pointer coming and going,
     /// the very one its onHover gives (SideRow), for "hoversweep". Counted,
     /// since a row built anew can appear before the one it replaces has
@@ -3079,77 +3068,7 @@ final class Bench {
                     "opening": opening.count])
 
         case "bar":
-            // The bookmarks bar as laid out in this window, off every screen:
-            // its top level, which of them its » holds, and that menu, every
-            // folder in it opened. "width": the window that wide first (a
-            // hidden probe's, on no screen). "pick": the »'s item of that
-            // title chosen, as a click on it would. "iconsOnly": Settings'
-            // Show icons only switched first; the answer has each one's
-            // tooltip ("tips"). "path": a PNG of the bar as drawn there.
-            guard Store.testing else { answer(["error": "bar only works on a --test run — it would size your window"]); return }
-            guard let window = browser.window else { answer(["error": "no window"]); return }
-            if let on = request["iconsOnly"] as? Bool { browser.prefs.bookmarksIconsOnly = on }
-            if let on = request["newTabOnly"] as? Bool { browser.prefs.bookmarksNewTabOnly = on }
-            if let width = request["width"] as? Double {
-                var frame = window.frame
-                frame.size.width = width
-                window.setFrame(frame, display: false)
-            }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                window.contentView?.layoutSubtreeIfNeeded()
-                let hiddenIDs = Bench.barHidden[ObjectIdentifier(browser)] ?? []
-                let roots = browser.bookmarks.roots
-                let hidden = roots.filter { hiddenIDs.contains($0.id) }
-                let menu = BookmarkMenu.shared.overflow(hidden, title: "More Bookmarks")
-                func lines(_ items: [NSMenuItem], _ depth: Int) -> [[String: Any]] {
-                    items.flatMap { item -> [[String: Any]] in
-                        var out: [[String: Any]] = [["depth": depth, "title": item.title, "folder": item.submenu != nil]]
-                        if let sub = item.submenu {
-                            BookmarkMenu.shared.menuNeedsUpdate(sub)
-                            // A folder's Open All at its foot left out, as `marks` does.
-                            out += lines(sub.items.filter { !$0.isSeparatorItem && $0.tag != 0x5EAD }, depth + 1)
-                        }
-                        return out
-                    }
-                }
-                let before = browser.tabs.count
-                if let pick = request["pick"] as? String, let index = menu.items.firstIndex(where: { $0.title == pick }) {
-                    menu.performActionForItem(at: index)
-                }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-                    let frames = roots.map { node -> [Double] in
-                        let f = Bench.barFrames[node.id] ?? .zero
-                        return [Double(f.minX), Double(f.minY), Double(f.width), Double(f.height)]
-                    }
-                    let iconsOnly = browser.prefs.bookmarksIconsOnly
-                    var saved = ""
-                    if let path = request["path"] as? String, let view = window.contentView {
-                        let laid = roots.compactMap { Bench.barFrames[$0.id] }.filter { $0.height > 0 }
-                        let top = (laid.map(\.minY).min() ?? 0) - 4
-                        let strip = NSRect(x: 0, y: view.isFlipped ? top : view.bounds.height - top - BookmarksBar.height,
-                                           width: view.bounds.width, height: BookmarksBar.height)
-                        if let picture = view.bitmapImageRepForCachingDisplay(in: strip) {
-                            view.cacheDisplay(in: strip, to: picture)
-                            if (try? picture.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path))) != nil { saved = path }
-                        }
-                    }
-                    answer(["width": Double(window.frame.width), "roots": roots.map(\.label), "frames": frames,
-                            "iconsOnly": iconsOnly, "saved": saved,
-                            "tips": roots.map { BookmarksBar.Item.tip($0, iconsOnly: iconsOnly) },
-                            "bare": roots.map { BookmarksBar.Item.bare($0, iconsOnly: iconsOnly) },
-                            "hidden": hidden.map(\.label), "menu": lines(menu.items, 0),
-                            "tabsBefore": before, "tabsAfter": browser.tabs.count,
-                            "active": browser.active?.address?.absoluteString ?? "",
-                            // How far down the window the page on screen starts:
-                            // the bar's height more while the bar is up.
-                            "pageTop": browser.active?.built.flatMap { web -> Double? in
-                                guard web.window === window, let content = window.contentView else { return nil }
-                                let r = web.convert(web.bounds, to: nil)
-                                return Double(content.bounds.height - r.maxY)
-                            } ?? -1,
-                            "barForTab": browser.bookmarksBarForTab])
-                }
-            }
+            answer(["error": "bookmarks bar removed"])
 
         case "marks":
             // Each bookmark wherever it is shown, nothing drawn on a screen:
@@ -3181,11 +3100,7 @@ final class Bench {
             func line(_ depth: Int, _ item: NSMenuItem) -> [String: Any] {
                 ["depth": depth, "title": item.title, "folder": item.submenu != nil, "image": item.drawsImage]
             }
-            let bar = browser.bookmarks.roots.map { node -> [String: Any] in
-                let size = NSHostingView(rootView: BookmarksBar.Item(node: node, act: {})).fittingSize
-                return ["label": node.label, "title": node.title, "unnamed": node.unnamed,
-                        "width": Double(size.width), "height": Double(size.height)]
-            }
+            let bar: [[String: Any]] = []
             let folders = browser.bookmarks.roots.filter(\.isFolder).map { folder -> [String: Any] in
                 ["folder": folder.title, "items": BookmarkMenu.shared.walk(folder).map { line($0.depth, $0.item) }]
             }

@@ -132,13 +132,13 @@ final class AddressCommandTests: XCTestCase {
         _ = NSApplication.shared
         let browser = Browser(record: WindowRecord())
         let prefs = browser.prefs
-        let saved = (prefs.commandBar, prefs.splitView, prefs.ai, prefs.bookmarksBar)
-        defer { (prefs.commandBar, prefs.splitView, prefs.ai, prefs.bookmarksBar) = saved }
+        let saved = (prefs.commandBar, prefs.splitView, prefs.ai)
+        defer { (prefs.commandBar, prefs.splitView, prefs.ai) = saved }
         prefs.commandBar = true
 
         // By the words of the name, in any order, from their start.
         XCTAssertEqual(AddressCommand.listed("hide el", in: browser).first, .menu("view.hide"))
-        XCTAssertEqual(AddressCommand.listed("bar bookm", in: browser).first, .menu("bookmarks.bar"))
+        XCTAssertEqual(AddressCommand.listed("show bookm", in: browser).first, .menu("bookmarks.show"))
         XCTAssertEqual(AddressCommand.listed("priv tab", in: browser).first, .menu("file.newPrivateTab"))
         XCTAssertEqual(AddressCommand.listed("appear", in: browser).first, .page(.appearance))
         XCTAssertEqual(AddressCommand.listed("privacy", in: browser).first, .page(.privacy))
@@ -171,15 +171,15 @@ final class AddressCommandTests: XCTestCase {
         XCTAssertTrue(AddressCommand.listed("reader", in: browser).isEmpty, "no page to read")
 
         // Under the search, so Return still searches; the menu's action runs.
-        let offers = browser.placeOffers(for: "bookmarks bar").offers
+        let offers = browser.placeOffers(for: "show bookmarks").offers
         XCTAssertFalse(offers.first?.kind.isCommand ?? true)
-        XCTAssertEqual(offers.last?.kind, .command(.menu("bookmarks.bar")))
-        let before = prefs.bookmarksBar
-        AddressCommand.menu("bookmarks.bar").run(on: browser)
-        XCTAssertNotEqual(prefs.bookmarksBar, before, "the menu's own action")
+        XCTAssertEqual(offers.last?.kind, .command(.menu("bookmarks.show")))
+        AddressCommand.menu("bookmarks.show").run(on: browser)
+        XCTAssertTrue(browser.bookmarking, "the menu's own action")
+        browser.bookmarking = false
 
         prefs.commandBar = false
-        XCTAssertFalse(browser.placeOffers(for: "bookmarks bar").offers.contains { $0.kind.isCommand }, "off means off")
+        XCTAssertFalse(browser.placeOffers(for: "show bookmarks").offers.contains { $0.kind.isCommand }, "off means off")
     }
 
     func testABookmarkFoundOnlyThroughATypoGoesUnderHistory() throws {

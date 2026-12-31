@@ -2132,3 +2132,91 @@ final class BookmarkMenu: NSObject, NSMenuDelegate {
         override func forwardingTarget(for selector: Selector!) -> Any? { inner }
     }
 }
+
+/// What a right-click on a bookmark or a folder offers, in the list under the
+/// bookmark button and the manager (BookmarkOutline, #1802).
+struct BookmarkActions: View {
+    let browser: Browser
+    let bookmarks: Bookmarks
+    let node: Bookmark
+
+    /// Whether `node` sits in a folder rather than at the top level, so
+    /// Move to can take it out.
+    static func inFolder(_ node: Bookmark, _ roots: [Bookmark]) -> Bool {
+        !roots.contains { $0.id == node.id }
+    }
+
+    var body: some View {
+        if node.isFolder {
+            folderMenu(node)
+        } else if let url = node.url.flatMap(URL.init(string:)) {
+            bookmarkMenu(node, url)
+        }
+    }
+
+    @ViewBuilder
+    func bookmarkMenu(_ node: Bookmark, _ url: URL) -> some View {
+        Button("Open in New Tab") { browser.pickBookmark(url, inNewTab: true) }
+        Button("Open in New Window") { browser.openInNewWindow([url]) }
+        if browser.prefs.splitView {
+            Button("Open in Split View") { browser.openInSplit(url) }
+        }
+        Button("Open in Private Tab") { browser.openShy(url) }
+        if let browsers = OtherBrowsers(url, from: browser.tabInFront, enabled: browser.prefs.offersOtherBrowsers) {
+            browsers.menu
+        }
+        Divider()
+        Button("Rename…") { bookmarks.askRename(node) }
+        Button("Edit Address…") { bookmarks.askAddress(node) }
+        Button("Copy Link") {
+            NSPasteboard.general.clearContents()
+            NSPasteboard.general.setString(url.absoluteString, forType: .string)
+        }
+        Divider()
+        moveMenu(node)
+        Button("Remove", role: .destructive) { bookmarks.askRemove(node) }
+    }
+
+    @ViewBuilder
+    func folderMenu(_ node: Bookmark) -> some View {
+        let urls = (node.children ?? []).compactMap { $0.url.flatMap(URL.init(string:)) }
+        Button("Open All in New Tabs") { browser.openAll(node) }
+            .disabled(urls.isEmpty)
+        Button("Open All in New Window") { browser.openInNewWindow(urls) }
+            .disabled(urls.isEmpty)
+        if browser.prefs.usesTabGroups {
+            Button("Open All in Tab Group") { browser.openInTabGroup(urls, named: node.title) }
+                .disabled(urls.isEmpty)
+        }
+        Divider()
+        Button("Rename…") { bookmarks.askRename(node) }
+        Button("New Folder Inside…") { bookmarks.askNewFolder(in: node.id) }
+        // Its links as a space's pinned rows (SpaceFolders.swift).
+        if browser.convertsFolders {
+            Button("Convert to Space…") { browser.askSpaceFromFolder(node) }
+        }
+        Divider()
+        moveMenu(node)
+        Button("Remove", role: .destructive) { bookmarks.askRemove(node) }
+    }
+
+    @ViewBuilder
+    func moveMenu(_ node: Bookmark) -> some View {
+        let targets = Bookmarks.folders(bookmarks.roots).filter { !Bookmarks.holds($0.node.id, node) }
+        let inFolder = BookmarkActions.inFolder(node, bookmarks.roots)
+        if !targets.isEmpty || inFolder {
+            Menu("Move to") {
+                // Out of its folder, as the manager's menu always offered.
+                if inFolder {
+                    Button("Top Level") { bookmarks.move(node.id, into: nil) }
+                    if !targets.isEmpty { Divider() }
+                }
+                ForEach(targets, id: \.node.id) { target in
+                    Button(String(repeating: "   ", count: target.depth) + target.node.title) {
+                        bookmarks.move(node.id, into: target.node.id)
+                    }
+                }
+            }
+        }
+    }
+}

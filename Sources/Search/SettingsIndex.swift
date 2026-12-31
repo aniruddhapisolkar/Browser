@@ -284,10 +284,6 @@ enum SettingsIndex {
         .init(id: "tabs.pinCounts", group: "tablook", icon: "app.badge",
               title: "Show counts on pins", detail: "A pinned page's unread count, as a badge on its icon",
               keys: ["tabs.pinCounts"], words: ["badge", "unread", "count", "messages", "notifications", "pinned", "whatsapp"], kind: .note, findOnly: true),
-        .init(id: "bookmarks.iconsOnly", group: "tablook", icon: "square.grid.2x2",
-              title: "Show icons only on the bookmarks bar", detail: "Each bookmark as its site's icon, its name on hover",
-              more: "Folders keep their names. With the bookmarks in the sidebar, they sit side by side there as tiles. A bookmark you renamed to nothing already shows its icon alone.",
-              keys: ["bookmarks.iconsOnly"], words: ["favorites bar", "bookmarks toolbar", "favicons", "compact", "icon only", "names", "titles"], advanced: true),
         .init(id: "motion.light", group: "motion", icon: "leaf",
               title: "Save power in Low Power Mode", detail: "Less animation when the Mac saves power or runs hot; idle tabs sleep sooner",
               more: "In Low Power Mode, or while the Mac runs hot. Pages are left as they are.",
@@ -753,8 +749,6 @@ enum SettingsIndex {
         case "pins.folders", "pins.slash", "pins.listedTiles", "pins.folderKeepsOpen": return prefs.sidebar && prefs.listsPins
         case "sidebar.foldIcons", "sidebar.foldStays": return prefs.sidebar && !prefs.sideHides
         case "sidebar.icons.pills": return prefs.sidebar && !prefs.sideHides && prefs.foldsToIcons
-        // Icons only: on the bar above the page or in the column alike.
-        case "bookmarks.iconsOnly": return prefs.bookmarksBar
         case "passwords.fill.prove": return prefs.fillsPasswords
         case "toolbar.left", "tabs.compact": return !prefs.sidebar
             if #available(macOS 15.4, *) { return Profiles.shared.several }

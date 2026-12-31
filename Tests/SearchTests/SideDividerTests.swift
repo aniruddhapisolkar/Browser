@@ -36,16 +36,16 @@ final class SideDividerTests: XCTestCase {
         struct Case { let marks: Bool, squares: Int, rows: Int, groups: Bool, folder: Bool, lines: Int }
         let cases = [
             Case(marks: false, squares: 0, rows: 0, groups: false, folder: false, lines: 0),
-            Case(marks: true, squares: 0, rows: 0, groups: false, folder: false, lines: 1),
+            Case(marks: true, squares: 0, rows: 0, groups: false, folder: false, lines: 0),
             Case(marks: false, squares: 1, rows: 0, groups: false, folder: false, lines: 1),
-            Case(marks: true, squares: 1, rows: 0, groups: false, folder: false, lines: 1), // the report
+            Case(marks: true, squares: 1, rows: 0, groups: false, folder: false, lines: 1),
             Case(marks: true, squares: 2, rows: 0, groups: false, folder: false, lines: 1),
             Case(marks: false, squares: 0, rows: 1, groups: false, folder: false, lines: 1),
-            Case(marks: true, squares: 0, rows: 1, groups: false, folder: false, lines: 2),
-            Case(marks: true, squares: 1, rows: 1, groups: false, folder: false, lines: 2),
-            Case(marks: true, squares: 1, rows: 0, groups: true, folder: false, lines: 2),
-            Case(marks: true, squares: 1, rows: 0, groups: false, folder: true, lines: 2),
-            Case(marks: true, squares: 0, rows: 0, groups: false, folder: true, lines: 1),
+            Case(marks: true, squares: 0, rows: 1, groups: false, folder: false, lines: 1),
+            Case(marks: true, squares: 1, rows: 1, groups: false, folder: false, lines: 1),
+            Case(marks: true, squares: 1, rows: 0, groups: true, folder: false, lines: 1),
+            Case(marks: true, squares: 1, rows: 0, groups: false, folder: true, lines: 1),
+            Case(marks: true, squares: 0, rows: 0, groups: false, folder: true, lines: 0),
         ]
         for c in cases {
             let name = "marks\(c.marks ? 1 : 0)-sq\(c.squares)-rows\(c.rows)-groups\(c.groups ? 1 : 0)-folder\(c.folder ? 1 : 0)"
@@ -132,10 +132,10 @@ final class SideDividerTests: XCTestCase {
         _ = NSApplication.shared
         let prefs = Shared.prefs
         let previous = (prefs.sidebar, prefs.sideIcons, prefs.sidePosition, prefs.usesTabGroups, prefs.listsPins, prefs.usesSpaces,
-                        prefs.sharesPins, prefs.bookmarksBar, prefs.bookmarksInSidebar, prefs.pinFolders)
+                        prefs.sharesPins, prefs.pinFolders)
         restorePreferences = {
             (prefs.sidebar, prefs.sideIcons, prefs.sidePosition, prefs.usesTabGroups, prefs.listsPins, prefs.usesSpaces,
-             prefs.sharesPins, prefs.bookmarksBar, prefs.bookmarksInSidebar, prefs.pinFolders) = previous
+             prefs.sharesPins, prefs.pinFolders) = previous
         }
         Disk.drain()
         for name in (try? FileManager.default.contentsOfDirectory(atPath: Store.folder.path)) ?? []
@@ -149,8 +149,6 @@ final class SideDividerTests: XCTestCase {
         browser.prefs.listsPins = true
         browser.prefs.pinFolders = folder
         browser.prefs.sharesPins = false
-        browser.prefs.bookmarksBar = marks
-        browser.prefs.bookmarksInSidebar = marks
         if marks {
             browser.bookmarks.add(URL(string: "https://example.com/mark")!, title: "Mark")
         }

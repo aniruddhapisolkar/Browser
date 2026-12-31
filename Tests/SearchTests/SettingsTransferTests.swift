@@ -201,7 +201,6 @@ final class SettingsTransferLayoutTests: XCTestCase {
         prefs.pinCorner = .round
         prefs.glassGrain = 0.75
         prefs.floatingNewTab = true
-        prefs.bookmarksIconsOnly = true
         let sent = SettingsTransfer.capture(prefs, filters: .shared, includeFilters: false)
         XCTAssertNil(sent.usesCustomFilters)
         XCTAssertNil(sent.customFilters)
@@ -216,7 +215,6 @@ final class SettingsTransferLayoutTests: XCTestCase {
         prefs.pinCorner = .rounded
         prefs.glassGrain = 0
         prefs.floatingNewTab = false
-        prefs.bookmarksIconsOnly = false
         let received = try XCTUnwrap(SettingsTransfer.read(file))
         XCTAssertEqual(sent, received)
         // Apply just the layout, leaving the test world's filters untouched.
@@ -227,7 +225,6 @@ final class SettingsTransferLayoutTests: XCTestCase {
         XCTAssertEqual(restored.pinCorner, .round)
         XCTAssertEqual(restored.glassGrain, 0.75)
         XCTAssertTrue(restored.floatingNewTab)
-        XCTAssertTrue(restored.bookmarksIconsOnly)
     }
 
     func testLegacyAndUnsupportedChoicesLeaveLayoutAlone() throws {
