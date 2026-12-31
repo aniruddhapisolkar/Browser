@@ -55,4 +55,19 @@ final class DownloadRegressionTests: XCTestCase {
         XCTAssertEqual(Browser.fileName("report.pdf\u{FEFF}.app"), "report.pdf.app")
         XCTAssertEqual(Browser.fileName("team👩‍💻.png"), "team👩‍💻.png")
     }
+
+    func testReplacedDownload() throws {
+        let files = FileManager.default
+        let root = files.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try files.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? files.removeItem(at: root) }
+
+        let path = root.appendingPathComponent("file")
+        let keep = Keep(name: "file", from: "", path: path.path, date: Date())
+        try files.createDirectory(at: path, withIntermediateDirectories: false)
+        XCTAssertFalse(keep.stillThere)
+        try files.removeItem(at: path)
+        try files.createSymbolicLink(at: path, withDestinationURL: root)
+        XCTAssertNil(keep.dragged)
+    }
 }

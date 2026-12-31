@@ -18,7 +18,10 @@ struct Keep: Codable, Identifiable, Equatable {
     var id: String { path }
 
     var url: URL { URL(fileURLWithPath: path) }
-    var stillThere: Bool { FileManager.default.fileExists(atPath: path) }
+    var stillThere: Bool {
+        var info = stat()
+        return lstat(path, &info) == 0 && (info.st_mode & Darwin.S_IFMT) == Darwin.S_IFREG
+    }
 
     /// What the row carries when dragged out of the list (idea 566): the
     /// file itself, as a Finder file's drag does, so a page takes it as an
@@ -143,6 +146,7 @@ final class Loot: ObservableObject {
     }
 
     func open(_ keep: Keep) {
+        guard keep.stillThere else { return }
         NSWorkspace.shared.open(keep.url)
     }
 
