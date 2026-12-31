@@ -314,9 +314,11 @@ enum ImportFile {
                let url = Address.withoutCredentials(page),
                url.host()?.isEmpty == false, let scheme = url.scheme?.lowercased(),
                scheme == "http" || scheme == "https" {
-                let stamp = (entry["time_usec"] as? NSNumber)?.doubleValue ?? 0
-                let last = stamp > 0 ? Date(timeIntervalSince1970: stamp / 1_000_000) : Date()
-                let count = (entry["visits_count"] as? NSNumber)?.intValue ?? 1
+                let stamp = (entry["time_usec"] as? NSNumber)?.doubleValue
+                    ?? (entry["time_usec"] as? String).flatMap { Double($0) } ?? 0
+                let last = stamp.isFinite && stamp > 0 ? Date(timeIntervalSince1970: stamp / 1_000_000) : Date()
+                let count = (entry["visits_count"] as? NSNumber)?.intValue
+                    ?? (entry["visits_count"] as? String).flatMap { Int($0) } ?? 1
                 places.append(Chromium.Place(url: url, title: entry["title"] as? String ?? "", count: max(1, count), last: last))
             }
             if index % 64 == 63 || index == entries.count - 1 {

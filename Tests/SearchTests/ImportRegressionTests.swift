@@ -80,4 +80,14 @@ final class ImportRegressionTests: XCTestCase {
         let places = try ImportFile.read(file).places
         XCTAssertEqual(places.first?.url.absoluteString, "https://ok.example/")
     }
+
+    func testNumericText() throws {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID()).json")
+        defer { try? FileManager.default.removeItem(at: file) }
+        let data = Data(#"{"metadata":{"data_type":"history"},"history":[{"url":"https://ok.example/","time_usec":"1700000000000000","visits_count":"12"}]}"#.utf8)
+        try data.write(to: file)
+        let places = try ImportFile.read(file).places
+        XCTAssertEqual(places.first?.last.timeIntervalSince1970, 1700000000)
+        XCTAssertEqual(places.first?.count, 12)
+    }
 }
