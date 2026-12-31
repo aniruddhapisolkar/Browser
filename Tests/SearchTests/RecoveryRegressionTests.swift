@@ -80,4 +80,16 @@ final class RecoveryRegressionTests: XCTestCase {
         Disk.drain()
         XCTAssertFalse(FileManager.default.fileExists(atPath: file.path))
     }
+
+    func testEquivalentDiskPaths() throws {
+        let file = Store.file("alias-\(UUID()).json")
+        defer { Disk.remove(file) }
+        let gate = DispatchSemaphore(value: 0)
+        Disk.write(Store.file("test-disk-gate")) { _ = gate.wait(timeout: .now() + 3); return nil }
+        Disk.remove(file.deletingLastPathComponent().appendingPathComponent("./" + file.lastPathComponent))
+        Disk.write(file, now: true) { Data("new".utf8) }
+        gate.signal()
+        Disk.drain()
+        XCTAssertEqual(try Data(contentsOf: file), Data("new".utf8))
+    }
 }

@@ -639,6 +639,7 @@ enum Disk {
     /// The file gone, after any write of it already asked for — and none
     /// asked for before this lands it again.
     static func remove(_ file: URL) {
+        let file = file.standardizedFileURL
         lock.lock()
         count += 1
         let turn = count
