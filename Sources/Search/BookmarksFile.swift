@@ -130,7 +130,7 @@ enum BookmarksFile {
 
     /// The scheme is case-insensitive. Keep the path and query as exported.
     private static func webAddress(_ text: String) -> URL? {
-        guard let url = URL(string: text), let scheme = url.scheme else { return nil }
+        guard let url = URL(string: text), let scheme = url.scheme, url.host()?.isEmpty == false else { return nil }
         let lower = scheme.lowercased()
         guard lower == "http" || lower == "https" else { return nil }
         if lower == scheme { return url }
