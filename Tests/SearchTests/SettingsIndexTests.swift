@@ -103,7 +103,7 @@ final class SettingsIndexTests: XCTestCase {
             "tabs.click", "tabs.copySelectedAddresses", "tabs.clickKeepsName",
             "tabs.clickRenames", "tabs.doubleClickTitleBar",
             "tabs.mirror", "tabs.livePages", "tabs.outPinless",
-            "bookmarks.iconsOnly",
+            "bookmarks.iconsOnly", "window.glass.pages",
         ]
         for id in absent {
             XCTAssertNil(SettingsIndex.item(id), "\(id) should be absent")
@@ -185,6 +185,7 @@ final class SettingsIndexTests: XCTestCase {
         XCTAssertFalse(prefs.returnTakesTop)
         XCTAssertFalse(prefs.keepsWindow)
         XCTAssertFalse(prefs.escapeTwice)
+        XCTAssertFalse(prefs.glassPages)
         // Appearance & Tabs pass 2
         XCTAssertFalse(prefs.floatingAddressOnCommand)
         XCTAssertFalse(prefs.floatingAddressOnClick)

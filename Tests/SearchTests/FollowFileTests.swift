@@ -26,7 +26,7 @@ final class FollowFileTests: XCTestCase {
             "look", "navigationLeft", "sidebar", "sidePosition", "sideHides", "roomyTabs", "sideIcons", "sideWidth",
             "sidePanelWidth", "cards", "glyph", "tabsGive", "copiesSelectedTabAddresses",
             "compactStrip", "addressLine", "addressWidth", "addressPlace",
-            "glass", "glassPages", "glassDark", "glassGrain", "glassClear", "glassStyle",
+            "glass", "glassDark", "glassGrain", "glassClear", "glassStyle",
             "liquidTabs", "liquidPins", "bounces", "narrowed", "iconsTurnedByFold",
             "tabClickAddressOnly", "tabClickKeepsName", "tabClickRenames", "tabsOutPinless",
             "floatingAddressOnCommand", "floatingAddressOnClick",

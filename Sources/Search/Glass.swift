@@ -30,9 +30,8 @@ extension Browser {
     /// Whether this window is glass right now.
     var glassy: Bool { prefs.glass && !fullScreen }
 
-    /// Settings › Glass › Pages on the glass, and the glass on now: the
-    /// stage under the pages is left clear, as for a Home background.
-    var pagesOnGlass: Bool { glassy && prefs.glassPages }
+    /// Viewed pages never obey Glass / Liquid Glass; they always draw an opaque ground.
+    var pagesOnGlass: Bool { false }
 
     /// Whether the column lies on the glass, and so leaves out a ground of
     /// its own: not while it is folded, when it is out over the page
@@ -92,25 +91,24 @@ extension Browser {
         if window.isOpaque != opaque { window.isOpaque = opaque }
         let color = glassy ? NSColor.clear : (asCards ? Palette.NS.frame : Palette.NS.ground)
         if window.backgroundColor != color { window.backgroundColor = color }
-        // Off and staying off, the pages are left as they are: Dusk keeps
-        // the shade it gave under them.
-        let clear = pagesOnGlass
-        guard clear || ClearPages.on else { return }
-        ClearPages.on = clear
-        for tab in tabs { if let web = tab.built { ClearPages.apply(web) } }
+        // Pages never use transparent Glass backing; restore any cleared web view.
+        for tab in tabs {
+            if let web = tab.built, web.responds(to: NSSelectorFromString("_setDrawsBackground:")),
+               web.value(forKey: "drawsBackground") as? Bool == false {
+                ClearPages.apply(web)
+            }
+        }
     }
 }
 
-/// Settings › Appearance › Glass › Pages on the glass: every page leaves
-/// out the ground WebKit draws under it, so the glass shows wherever the
-/// site itself paints nothing.
+/// Web pages always draw an opaque background rather than letting Glass show through.
 enum ClearPages {
-    static var on = false
+    static let on = false
 
     static func apply(_ web: WKWebView) {
         guard web.responds(to: NSSelectorFromString("_setDrawsBackground:")) else { return }
-        web.setValue(!on, forKey: "drawsBackground")
-        web.underPageBackgroundColor = on ? .clear : nil
+        web.setValue(true, forKey: "drawsBackground")
+        web.underPageBackgroundColor = nil
     }
 }
 

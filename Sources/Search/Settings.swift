@@ -841,7 +841,6 @@ struct SettingsPanel: View {
                                         selection: Binding(get: { prefs.addressPlace },
                                                            set: { place in withAnimation(Motion.glide) { prefs.addressPlace = place } }))
         case "window.glass": Switch(on: $prefs.glass)
-        case "window.glass.pages": Switch(on: $prefs.glassPages)
         case "window.glass.dark": PercentSlider(value: $prefs.glassDark)
         case "window.glass.style": Segmented(options: GlassStyle.allCases.map { ($0, $0.title) }, selection: $prefs.glassStyle)
         case "window.glass.clear": Slider(value: $prefs.glassClear, in: 0...1).controlSize(.small).frame(width: 160)

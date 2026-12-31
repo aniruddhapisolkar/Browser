@@ -52,7 +52,6 @@ struct SettingsTransfer: Codable, Equatable {
 
             "cards": ("Page cards", \.cards),
             "glass": ("Glass", \.glass),
-            "glassPages": ("Pages on the glass", \.glassPages),
             "liquidTabs": ("Liquid Glass tab", \.liquidTabs),
             "liquidPins": ("Glass on pinned squares", \.liquidPins),
 
