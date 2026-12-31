@@ -18,4 +18,9 @@ final class ImportRegressionTests: XCTestCase {
         let input = #"<DL><DT><A data-href="https://wrong.example/" title=" href=elsewhere " HREF="https://ok.example/">Test</A></DL>"#
         XCTAssertEqual(BookmarksFile.parse(input).first?.url, "https://ok.example/")
     }
+
+    func testQuotedDelimiter() throws {
+        let input = #"<DL><DT><A title="A > B" href="https://ok.example/">Title</A></DL>"#
+        XCTAssertEqual(BookmarksFile.parse(input).first?.title, "Title")
+    }
 }

@@ -140,7 +140,7 @@ enum BookmarksFile {
     }
 
     private static let tagExpression = try! NSRegularExpression(
-        pattern: #"<(H3|A)\b([^>]*)>(.*?)</\1\s*>|<(/?)DL\b[^>]*>"#, options: [.caseInsensitive, .dotMatchesLineSeparators])
+        pattern: #"<(H3|A)\b((?:[^>"']|"[^"]*"|'[^']*')*)>(.*?)</\1\s*>|<(/?)DL\b[^>]*>"#, options: [.caseInsensitive, .dotMatchesLineSeparators])
     private static let hrefExpression = attributeExpression("HREF")
     private static let toolbarExpression = attributeExpression("PERSONAL_TOOLBAR_FOLDER")
     private static let numberedEntityExpression = try! NSRegularExpression(pattern: #"&#(x?)([0-9a-fA-F]+);"#)
