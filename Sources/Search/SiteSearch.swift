@@ -373,7 +373,8 @@ enum OpenSearch {
             let local = element.split(separator: ":").last.map(String.init) ?? element
             if local == "ShortName" { inName = true }
             if local == "Url", template == nil,
-               (attributes["type"] ?? "").lowercased() == "text/html",
+               attributes["type"]?.components(separatedBy: ";").first?
+                .trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == "text/html",
                (attributes["method"] ?? "get").lowercased() == "get",
                let found = attributes["template"] {
                 template = OpenSearch.resultURL(found)
