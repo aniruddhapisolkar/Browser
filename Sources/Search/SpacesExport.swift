@@ -106,12 +106,17 @@ enum SpacesExport {
         return Bundle(profiles: profiles.filter { !$0.spaces.isEmpty || !$0.everySpace.isEmpty })
     }
 
+    private static func exportedAddress(_ raw: String) -> String {
+        guard let url = URL(string: raw) else { return "" }
+        return Address.withoutCredentials(url)?.absoluteString ?? ""
+    }
+
     @MainActor
     static func gather(_ space: SearchSpace, rows: [Session.Shape]) -> Space {
         let folders = PinFolders.folders(space.id).map { folder in
             Folder(id: folder.id.uuidString, name: folder.name, parent: folder.parent?.uuidString, color: folder.color,
-                   feed: folder.feed?.absoluteString,
-                   items: folder.feed == nil ? nil : (folder.items ?? []).map { Link(title: $0.title, url: $0.link.absoluteString) })
+                   feed: folder.feed.map { exportedAddress($0.absoluteString) },
+                   items: folder.feed == nil ? nil : (folder.items ?? []).map { Link(title: $0.title, url: exportedAddress($0.link.absoluteString)) })
         }
         let known = Set(folders.map(\.id))
         let pins = Pins.defs(space.id).map { def -> Pin in
@@ -130,7 +135,7 @@ enum SpacesExport {
             guard entry.pin == nil, kept(entry.url) else { return nil }
             if let id = entry.twinID, !twins.insert(id).inserted { return nil }
             let group = entry.groupID.flatMap { grouped.contains($0) ? $0.uuidString : nil }
-            return Tab(title: entry.name ?? entry.title, url: entry.url, group: group)
+            return Tab(title: entry.name ?? entry.title, url: exportedAddress(entry.url), group: group)
         }
         let used = Set(tabs.compactMap(\.group))
         return Space(name: space.name, colour: space.colour, icon: space.icon, gradient: space.gradient,
@@ -139,7 +144,7 @@ enum SpacesExport {
 
     private static func pin(_ def: PinDef) -> Pin {
         let name = def.name?.trimmingCharacters(in: .whitespacesAndNewlines)
-        return Pin(title: name.flatMap { $0.isEmpty ? nil : $0 } ?? def.title, url: def.home, listed: def.listed == true)
+        return Pin(title: name.flatMap { $0.isEmpty ? nil : $0 } ?? def.title, url: exportedAddress(def.home), listed: def.listed == true)
     }
 
     /// An address worth a bookmark: one with a scheme, not an empty tab.

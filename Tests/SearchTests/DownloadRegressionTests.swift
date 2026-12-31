@@ -152,4 +152,11 @@ final class DownloadRegressionTests: XCTestCase {
         let bundle = SpacesExport.Bundle(profiles: [.init(name: "P", spaces: [space])])
         XCTAssertEqual(SpacesExport.html(bundle).components(separatedBy: "https://example.org/").count, 2)
     }
+
+    func testSpaceCredentials() throws {
+        let tab = Session.Entry(url: "https://u:pass@example.org/", title: "Example")
+        let source = Space(id: UUID(), name: "Work", colour: 0)
+        let space = SpacesExport.gather(source, rows: [.init(tabs: [tab], active: 0)])
+        XCTAssertEqual(space.tabs.first?.url, "https://example.org/")
+    }
 }
