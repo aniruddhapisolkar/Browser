@@ -81,4 +81,18 @@ final class DownloadRegressionTests: XCTestCase {
         Disk.drain()
         XCTAssertFalse(FileManager.default.fileExists(atPath: file.path))
     }
+
+    func testRestoredDuplicates() throws {
+        let files = FileManager.default
+        let root = files.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try files.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? files.removeItem(at: root) }
+        let file = root.appendingPathComponent("downloads.json")
+        defer { Disk.drain() }
+
+        let now = Keep(name: "new", from: "", path: "/tmp/item", date: Date())
+        let old = Keep(name: "old", from: "", path: now.path, date: .distantPast)
+        try JSONEncoder().encode([now, old]).write(to: file)
+        XCTAssertEqual(Loot(file: file).kept, [now])
+    }
 }
