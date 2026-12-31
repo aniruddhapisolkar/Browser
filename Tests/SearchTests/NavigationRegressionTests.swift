@@ -85,4 +85,9 @@ final class NavigationRegressionTests: XCTestCase {
         request.httpBodyStream = InputStream(data: Data("value".utf8))
         XCTAssertNil(Address.rewriteForGET(request))
     }
+
+    func testRewriteCredentials() throws {
+        XCTAssertNil(Address.canonical(try XCTUnwrap(URL(string: "https://user:pass@youtube.com/a"))))
+        XCTAssertNil(Address.reachable(try XCTUnwrap(URL(string: "http://user:pass@0.0.0.0:8080/"))))
+    }
 }

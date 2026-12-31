@@ -131,7 +131,8 @@ enum Address {
     /// there and shows nothing at all, where Chrome opens this Mac, so it is
     /// opened as localhost, the same server.
     static func reachable(_ url: URL) -> URL? {
-        guard url.host() == "0.0.0.0", ["http", "https"].contains(url.scheme?.lowercased() ?? ""),
+        guard url.user == nil, url.password == nil,
+              url.host() == "0.0.0.0", ["http", "https"].contains(url.scheme?.lowercased() ?? ""),
               var parts = URLComponents(url: url, resolvingAgainstBaseURL: false)
         else { return nil }
         parts.host = "localhost"
@@ -156,6 +157,7 @@ enum Address {
     static func canonical(_ url: URL) -> URL? {
         guard let scheme = url.scheme?.lowercased(), ["http", "https"].contains(scheme),
               url.host()?.lowercased() == "youtube.com", url.port == nil,
+              url.user == nil, url.password == nil,
               var parts = URLComponents(url: url, resolvingAgainstBaseURL: false)
         else { return nil }
         parts.scheme = "https"
