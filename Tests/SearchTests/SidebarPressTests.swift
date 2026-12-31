@@ -149,7 +149,8 @@ final class SidebarPressTests: XCTestCase {
         let window = makeWindow(browser)
         try await settle()
         for index in [0, 1] {
-            let point = NSPoint(x: 70, y: window.frame.height - Metrics.strip - 14 - CGFloat(index) * 28)
+            let point = NSPoint(x: window.frame.width * (index == 0 ? 0.25 : 0.75),
+                                y: rowPoint(0, in: window).y)
             try await send(.leftMouseDown, at: point, in: window)
             XCTAssertEqual(browser.activeID, tabs[index].id)
             try await send(.leftMouseUp, at: point, in: window)
@@ -346,7 +347,7 @@ final class SidebarPressTests: XCTestCase {
         XCTAssertNotEqual(browser.tabs.first?.id, first.id, "A pill carried past the next one still moves")
     }
 
-    func testLooseRowMeasuresOnlyTheHoveredPreview() async throws {
+    func testRetiredPreviewSettingDoesNotCreateHoverAnchors() async throws {
         let browser = makeBrowser()
         let prefs = browser.prefs
         let was = (prefs.pinPreviews, prefs.tabPreviews)
@@ -371,20 +372,21 @@ final class SidebarPressTests: XCTestCase {
         XCTAssertNil(anchor(first))
         enterFirst(true)
         try await settle()
-        XCTAssertTrue(try XCTUnwrap(anchor(first)).contains(rowPoint(0, in: window)))
+        XCTAssertFalse(prefs.tabPreviews)
+        XCTAssertNil(anchor(first))
         XCTAssertNil(anchor(second))
 
         enterFirst(false)
         enterSecond(true)
         try await settle()
         XCTAssertNil(anchor(first))
-        XCTAssertTrue(try XCTUnwrap(anchor(second)).contains(rowPoint(1, in: window)))
+        XCTAssertNil(anchor(second))
         prefs.tabPreviews = false
         try await settle()
         XCTAssertNil(anchor(second))
         prefs.tabPreviews = true
         try await settle()
-        XCTAssertNotNil(anchor(second))
+        XCTAssertNil(anchor(second))
         enterSecond(false)
         try await settle()
         XCTAssertNil(anchor(second))

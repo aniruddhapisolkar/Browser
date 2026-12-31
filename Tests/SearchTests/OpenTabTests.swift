@@ -51,7 +51,12 @@ final class OpenTabTests: XCTestCase {
         withWindow { browser in
             let other = browser.newTab()
             other.restore(url: address("https://example.com/other"), title: "Other")
-            browser.newShyTab().restore(url: page, title: "Private")
+            // Build the mixed row directly. newShyTab now opens a separate
+            // window and would not exercise the lookup in this row.
+            let privateTab = Tab(shy: true, configuration: Web.configuration(shy: true, space: browser.spaceID))
+            browser.prepare(privateTab)
+            browser.insert(privateTab, at: browser.tabs.count)
+            privateTab.restore(url: page, title: "Private")
             browser.benchOpen(page)
             browser.select(other)
             XCTAssertNil(browser.openTab(for: page))
@@ -317,6 +322,7 @@ final class OpenTabTests: XCTestCase {
             Session.write(now: true, space: browser.spaceID, Session.Shape(tabs: [], active: -1))
             Browsers.discard(browser)
             browser.window = nil
+            window.close()
             (prefs.linksFindTabs, prefs.littleLinks, prefs.asksSpaceForLinks, prefs.privateTabsInSeparateWindow) = saved
         }
         prefs.linksFindTabs = links
