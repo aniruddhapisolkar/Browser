@@ -16,4 +16,12 @@ final class RecoveryRegressionTests: XCTestCase {
         XCTAssertEqual(shape.tabs.count, 1)
         XCTAssertEqual(shape.active, 0)
     }
+
+    func testMissingTitle() throws {
+        let raw = Data(#"{"tabs":[{"url":"https://one.example/"}],"active":0}"#.utf8)
+        let shape = try JSONDecoder().decode(Session.Shape.self, from: raw)
+
+        XCTAssertEqual(shape.tabs.first?.url, "https://one.example/")
+        XCTAssertEqual(shape.tabs.first?.title, "")
+    }
 }
