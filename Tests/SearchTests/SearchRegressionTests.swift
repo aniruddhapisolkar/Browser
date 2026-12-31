@@ -60,4 +60,10 @@ final class SearchRegressionTests: XCTestCase {
         XCTAssertFalse(EngineSuggest.sendable("my number 555 123 4567"))
         XCTAssertTrue(EngineSuggest.sendable("iphone 15 pro"))
     }
+
+    func testPartialEmail() throws {
+        XCTAssertFalse(EngineSuggest.sendable("applicant@school"))
+        XCTAssertFalse(EngineSuggest.sendable("write to person@"))
+        XCTAssertTrue(EngineSuggest.sendable("@weather"))
+    }
 }
