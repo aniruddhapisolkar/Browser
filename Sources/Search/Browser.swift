@@ -2637,6 +2637,7 @@ final class Browser: NSObject, ObservableObject {
     @Published var historyCleared = 0
     /// Test-only downloads folder override (used while Store.testing is true).
     var testDownloadsFolder: URL?
+    private(set) var replacementDownloadsFolder: URL?
     /// History, inside the Settings tab under Privacy (no separate History tab).
     var recalling: Bool {
         get { (pageTab(.settings) != nil && settingsPage == .history) || pageTab(.history) != nil }
@@ -14304,6 +14305,11 @@ extension Browser: WKDownloadDelegate {
     private func moveAfterRefusal(_ entry: FetchEntry) {
         guard entry.state == .failed, let refused = entry.destination?.deletingLastPathComponent() else { return }
         let target: URL
+        var waiting: [(Browser, FetchEntry)] = []
+        defer {
+            // Reserve this destination before another retry chooses a name.
+            for (browser, other) in waiting { browser.moveAfterRefusal(other) }
+        }
         if downloadsFolder.standardizedFileURL != refused.standardizedFileURL, Browser.canWrite(in: downloadsFolder) {
             // Not a name another download is about to write: refused together,
             // they all come here at once, before any file is made.
@@ -14328,15 +14334,15 @@ extension Browser: WKDownloadDelegate {
             }
             Browser.waitingAfterRefusal = []
             let picked = askWhere(entry.retryName)
-            let waiting = Browser.waitingAfterRefusal ?? []
+            waiting = Browser.waitingAfterRefusal ?? []
             Browser.waitingAfterRefusal = nil
             guard let picked else {
+                waiting.removeAll()
                 announce("Download failed")
                 return
             }
             keepDownloadsFolder(picked.deletingLastPathComponent(), for: refused)
             target = picked
-            for (browser, other) in waiting { browser.moveAfterRefusal(other) }
         }
         entry.retryName = target.lastPathComponent
         guard let operation = fetches.beginRetry(entry, destination: { target }),
@@ -14346,9 +14352,14 @@ extension Browser: WKDownloadDelegate {
         }
     }
 
-    /// The folder you picked in place of one that refused (Settings are
-    /// browser-wide across all Spaces).
-    private func keepDownloadsFolder(_ folder: URL, for refused: URL) {}
+    /// A replacement for a refused default lasts for this window only.
+    /// A one-off Save As choice must never change the default.
+    private func keepDownloadsFolder(_ folder: URL, for refused: URL) {
+        guard refused.standardizedFileURL == downloadsFolder.standardizedFileURL,
+              folder.standardizedFileURL != refused.standardizedFileURL,
+              Browser.canWrite(in: folder) else { return }
+        replacementDownloadsFolder = folder
+    }
 
     /// Whether a file can be made in `folder`, made first if missing: tried
     /// for real with an empty file taken away at once, since a folder macOS

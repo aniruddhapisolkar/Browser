@@ -560,9 +560,9 @@ extension Browser {
     /// Every tab of the spaces not on screen, for the sleep timer.
     var parkedTabs: [Tab] { parked.values.flatMap(\.tabs) }
 
-    /// Where a download lands: always the browser-wide Downloads folder
-    /// (Settings are shared across all Spaces).
+    /// Use the window's replacement if macOS refused the normal folder.
     var downloadsFolder: URL {
+        if let replacementDownloadsFolder { return replacementDownloadsFolder }
         if Store.testing, let testDownloadsFolder { return testDownloadsFolder }
         return profileDownloads
     }
