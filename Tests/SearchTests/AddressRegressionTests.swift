@@ -48,4 +48,9 @@ final class AddressRegressionTests: XCTestCase {
         XCTAssertEqual(Address.url(from: "[::1]:3000")?.scheme, "http")
         XCTAssertNil(Address.url(from: "[not-a-host]"))
     }
+
+    func testTabPort() throws {
+        XCTAssertEqual(Address.pretty(try XCTUnwrap(URL(string: "http://localhost:5173/a"))), "localhost:5173/a")
+        XCTAssertEqual(Address.pretty(try XCTUnwrap(URL(string: "https://www.example.com:443/"))), "example.com")
+    }
 }
