@@ -18,6 +18,7 @@ final class AppInfo {
     }
 
     nonisolated static func developerID(team: String, identifier: String?) -> SecRequirement? {
+        guard !team.isEmpty else { return nil }
         let text = "anchor apple generic" + (identifier.map { " and identifier \"\($0)\"" } ?? "")
             + " and certificate 1[field.1.2.840.113635.100.6.2.6]"
             + " and certificate leaf[field.1.2.840.113635.100.6.1.13]"
