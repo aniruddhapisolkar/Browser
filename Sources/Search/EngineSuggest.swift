@@ -97,7 +97,7 @@ enum EngineSuggest {
         }
         for token in tokens {
             // Host-like (a dot and no space within it) or a path (a slash).
-            if tokens.count == 1, token.contains(".") || token.contains("/") { return false }
+            if token.contains("/") || (tokens.count == 1 && token.contains(".")) { return false }
             // An email address, anywhere in it.
             if token.contains("@"), token.contains(".") { return false }
             if secretLike(token) { return false }

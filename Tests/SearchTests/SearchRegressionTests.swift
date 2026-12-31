@@ -47,4 +47,11 @@ final class SearchRegressionTests: XCTestCase {
             XCTAssertEqual(Keyword.match(typed, in: [key])?.1, "to do")
         }
     }
+
+    func testEmbeddedPaths() throws {
+        for words in ["open /Users/demo/file", "check https://internal.example/orders", "locate ~/notes", "find src/main.swift"] {
+            XCTAssertFalse(EngineSuggest.sendable(words), words)
+        }
+        XCTAssertTrue(EngineSuggest.sendable("what is node.js"))
+    }
 }
