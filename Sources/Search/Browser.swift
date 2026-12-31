@@ -14384,9 +14384,11 @@ extension Browser: WKDownloadDelegate {
     /// WebKit refuses to write over a file that is already there, so the name
     /// gains a number rather than the download quietly failing.
     nonisolated static func free(_ name: String, in folder: URL) -> URL {
-        let stem = (name as NSString).deletingPathExtension
-        let ext = (name as NSString).pathExtension
-        var candidate = folder.appendingPathComponent(name)
+        // Leave room for the counter only when a second name is needed.
+        let base = shortened(name)
+        let stem = (base as NSString).deletingPathExtension
+        let ext = (base as NSString).pathExtension
+        var candidate = folder.appendingPathComponent(name.utf16.count > 255 ? base : name)
         var n = 2
         // A dangling symlink also occupies the name, even though fileExists
         // follows it and would report the missing target.
