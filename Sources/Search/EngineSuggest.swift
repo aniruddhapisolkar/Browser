@@ -135,6 +135,8 @@ enum EngineSuggest {
               top.count >= 2, let words = top[1] as? [Any]
         else { return [] }
         let typed = asked.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard let echoed = top[0] as? String,
+              echoed.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == typed else { return [] }
         var seen: Set<String> = [typed]
         var out: [String] = []
         for case let word as String in words {

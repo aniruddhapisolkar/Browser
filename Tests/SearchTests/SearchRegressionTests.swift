@@ -71,4 +71,10 @@ final class SearchRegressionTests: XCTestCase {
         XCTAssertFalse(EngineSuggest.sendable("user\tsecret"))
         XCTAssertTrue(EngineSuggest.sendable("user guide"))
     }
+
+    func testResponseQuery() throws {
+        let data = Data(#"["previous", ["unrelated"]]"#.utf8)
+        XCTAssertTrue(EngineSuggest.parse(data, asked: "current").isEmpty)
+        XCTAssertEqual(EngineSuggest.parse(data, asked: " Previous "), ["unrelated"])
+    }
 }
