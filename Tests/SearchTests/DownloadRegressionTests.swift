@@ -49,4 +49,10 @@ final class DownloadRegressionTests: XCTestCase {
             XCTAssertNotEqual(target.lastPathComponent, item.lastPathComponent)
         }
     }
+
+    func testInvisibleName() throws {
+        XCTAssertEqual(Browser.fileName("\u{200B}.hidden"), "download.hidden")
+        XCTAssertEqual(Browser.fileName("report.pdf\u{FEFF}.app"), "report.pdf.app")
+        XCTAssertEqual(Browser.fileName("team👩‍💻.png"), "team👩‍💻.png")
+    }
 }
