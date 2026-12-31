@@ -257,7 +257,7 @@ final class History: ObservableObject {
         return parts.url
     }
 
-    private static func isWeb(_ url: URL) -> Bool {
+    nonisolated private static func isWeb(_ url: URL) -> Bool {
         url.host()?.isEmpty == false && ["http", "https"].contains(url.scheme?.lowercased() ?? "")
     }
 
@@ -894,20 +894,20 @@ final class History: ObservableObject {
         }
         // Keys written by an older Search can meet under the new rule:
         // they are merged, never trusted to be unique.
-        var loaded = Dictionary(list.map { saved in
+        var loaded = Dictionary(list.compactMap { saved -> (String, Visit)? in
+            guard let url = URL(string: saved.url), isWeb(url), let clean = kept(url) else {
+                result.cleaned = true
+                return nil
+            }
             var visit = saved
             // A count from a file edited by hand is held to a sane range,
             // so adding to it can't overflow.
             visit.count = min(max(visit.count, 0), mostVisits)
-            if let url = URL(string: visit.url) {
-                // An address kept with a name and password in it, by a Search
-                // from before they were taken off, loses them here.
-                if let clean = History.kept(url), clean.absoluteString != visit.url {
-                    visit.url = clean.absoluteString
-                    result.cleaned = true
-                }
-                visit.key = History.identity(for: url)
+            if clean.absoluteString != visit.url {
+                visit.url = clean.absoluteString
+                result.cleaned = true
             }
+            visit.key = History.identity(for: clean)
             return (visit.key, visit)
         }, uniquingKeysWith: { History.merged($0, $1, mostVisits: mostVisits) })
         History.rehomeCredits(&loaded, mostVisits: mostVisits)

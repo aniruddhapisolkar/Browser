@@ -94,4 +94,12 @@ final class HistoryRegressionTests: XCTestCase {
         history.take(url, title: "Broken", count: 1, last: time)
         XCTAssertTrue(history.everything().isEmpty)
     }
+
+    func testOldHistory() throws {
+        let rows = Data(#"[{"url":"file:///tmp/private","key":"local","title":"File","last":0,"count":1},{"url":"https://ok.example/a","key":"valid","title":"OK","last":0,"count":1}]"#.utf8)
+        let history = History(file: "regression-\(UUID()).json", read: { _ in rows })
+        defer { history.retire() }
+        history.settleLoad()
+        XCTAssertEqual(history.everything().map(\.title), ["OK"])
+    }
 }
