@@ -33,4 +33,11 @@ final class ImportRegressionTests: XCTestCase {
         let input = #"<DL><DT><A href="https://ok.example/">caf&#XE9;</A></DL>"#
         XCTAssertEqual(BookmarksFile.parse(input).first?.title, "café")
     }
+
+    func testLiteralReference() throws {
+        let input = #"<DL><A href="https://ok.example/">&#38;amp;</A></DL>"#
+        XCTAssertEqual(BookmarksFile.parse(input).first?.title, "&amp;")
+        let node = Bookmark(title: "Example &#42;", url: "https://example.org/", children: nil)
+        XCTAssertEqual(BookmarksFile.parse(BookmarksFile.html([node])).first?.title, node.title)
+    }
 }

@@ -146,7 +146,7 @@ enum BookmarksFile {
         pattern: #"<!--.*?-->|<(H3|A)\b((?:[^>"']|"[^"]*"|'[^']*')*)>(.*?)</\1\s*>|<(/?)DL\b[^>]*>"#, options: [.caseInsensitive, .dotMatchesLineSeparators])
     private static let hrefExpression = attributeExpression("HREF")
     private static let toolbarExpression = attributeExpression("PERSONAL_TOOLBAR_FOLDER")
-    private static let numberedEntityExpression = try! NSRegularExpression(pattern: #"&#([xX]?)([0-9a-fA-F]+);"#)
+    private static let numberedEntityExpression = try! NSRegularExpression(pattern: #"&#([xX]?)([0-9a-fA-F]+);|&amp;"#, options: .caseInsensitive)
 
     private static func attributeExpression(_ name: String) -> NSRegularExpression {
         // Skip values of unrelated attributes so embedded attribute-like
@@ -178,16 +178,26 @@ enum BookmarksFile {
         for (entity, character) in [("&lt;", "<"), ("&gt;", ">"), ("&quot;", "\""), ("&#39;", "'"), ("&apos;", "'"), ("&nbsp;", " ")] {
             out = out.replacingOccurrences(of: entity, with: character, options: .caseInsensitive)
         }
-        // Numbered ones, then the ampersand itself last, so "&amp;lt;" stays "&lt;".
+        // Decode numeric references and ampersands in one pass.
         let ns = out as NSString
-        for match in numberedEntityExpression.matches(in: out, range: NSRange(location: 0, length: ns.length)).reversed() {
-            let hex = match.range(at: 1).length != 0
-            let digits = ns.substring(with: match.range(at: 2))
-            if let code = UInt32(digits, radix: hex ? 16 : 10), let scalar = Unicode.Scalar(code) {
-                out = (out as NSString).replacingCharacters(in: match.range, with: String(Character(scalar)))
+        var decoded = ""
+        var cursor = 0
+        for match in numberedEntityExpression.matches(in: out, range: NSRange(location: 0, length: ns.length)) {
+            decoded += ns.substring(with: NSRange(location: cursor, length: match.range.location - cursor))
+            if match.range(at: 2).location == NSNotFound {
+                decoded += "&"
+            } else {
+                let digits = ns.substring(with: match.range(at: 2))
+                let radix = match.range(at: 1).length == 0 ? 10 : 16
+                if let code = UInt32(digits, radix: radix), let scalar = Unicode.Scalar(code) {
+                    decoded.unicodeScalars.append(scalar)
+                } else {
+                    decoded += ns.substring(with: match.range)
+                }
             }
+            cursor = NSMaxRange(match.range)
         }
-        return out.replacingOccurrences(of: "&amp;", with: "&", options: .caseInsensitive)
+        return decoded + ns.substring(from: cursor)
     }
 
     // MARK: - writing one
