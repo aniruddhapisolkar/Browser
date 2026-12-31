@@ -883,18 +883,6 @@ struct SettingsPanel: View {
     @ViewBuilder
     private func tabsControl(_ id: String) -> some View {
         switch id {
-        case "tabs.newPlace":
-            Picker("New tab position", selection: $prefs.newTabPlace) {
-                Text("After current").tag(NewTabPlace.next)
-                Text(prefs.sidebar ? "Top" : "Leftmost").tag(NewTabPlace.top)
-                Text(prefs.sidebar ? "Bottom" : "Rightmost").tag(NewTabPlace.end)
-            }
-            .labelsHidden()
-            .pickerStyle(.menu)
-            .fixedSize()
-        case "tabs.outPinless": Switch(on: $prefs.tabsOutPinless)
-        case "tabs.mirror": Switch(on: $prefs.mirrorsTabs)
-        case "tabs.livePages": Switch(on: $prefs.movesLivePages)
         case "tabs.lazy": Switch(on: $prefs.lazyTabs)
         case "tabs.sleep":
             VStack(alignment: .leading, spacing: 7) {
@@ -905,21 +893,6 @@ struct SettingsPanel: View {
                     .foregroundStyle(Palette.muted)
             }
         case PageLimit.key: PageLimitPicker(prefs: prefs)
-        case "tabs.sleep.selfSaving": Switch(on: $prefs.sleepsSelfSaving)
-        case "panel.keeps": Switch(on: $prefs.keepsPanelSite)
-        case "tabs.close.after":
-            Picker("", selection: $prefs.tabLife) {
-                ForEach(TabLife.allCases) { life in
-                    Text(life.title).tag(life)
-                }
-            }
-            .labelsHidden()
-            .pickerStyle(.menu)
-            .fixedSize()
-        case "tabs.copySelectedAddresses": Switch(on: $prefs.copiesSelectedTabAddresses)
-        case "tabs.clickKeepsName": Switch(on: $prefs.tabClickKeepsName)
-        case "tabs.clickRenames": Switch(on: $prefs.tabClickRenames)
-        case "tabs.doubleClickTitleBar": Switch(on: $prefs.tabRowDoubleClickLikeTitleBar)
         case "tabs.clearKeepsFront": Switch(on: $prefs.clearKeepsFront)
         case "note.groups", "note.awake": Always()
         default: EmptyView()

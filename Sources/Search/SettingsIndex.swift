@@ -294,10 +294,6 @@ enum SettingsIndex {
               keys: [Motion.lightKey], words: ["battery", "animations", "motion"], kind: .note, findOnly: true),
 
         // Tabs
-        .init(id: "tabs.newPlace", group: "newtabs", icon: "arrow.right.to.line",
-              title: "New tab position", detail: "Where a link or ⌘T's new tab goes in the row",
-              more: "After current puts a link you ⌘-click right after its page; ⌘T's new tab goes at the end unless ⌘T opens after current too is on. Pins stay first; a link from a group stays in it. With the tabs down the side, Top also puts the New tab row above the tabs, under any groups; New tab row on top puts the row there without moving new tabs.",
-              keys: ["tabs.newPlace"], words: ["new tab", "order"]),
         .init(id: "tabs.frontBeside", group: "newtabs", icon: "arrow.turn.down.right",
               title: "Links opened in front go beside their page", detail: "A link that opens a new tab lands right after the tab it came from",
               more: "In the order you click them, as ⌘-clicks do, while you go back and forth between the page and the tabs it opened. Going to any other tab starts again right after the page.",
@@ -334,64 +330,10 @@ enum SettingsIndex {
               more: "Pinned tabs in the space you're in sleep too, in their place. The page you're on, tabs used in the last five minutes, sound, calls, downloads, anything typed, sites kept awake and pins that may notify stay awake, so the total can still go over.",
               keys: [PageLimit.key], words: ["memory saver", "ram", "budget", "cap", "maximum", "least recently used", "pins", "sleep", "awake"],
               within: "tabs.sleep"),
-        .init(id: "tabs.sleep.selfSaving", group: "memory", icon: "doc.text",
-              title: "Sleep pages that save by themselves, like Google Docs",
-              detail: "Docs, Sheets and Slides sleep even with something typed in them",
-              more: "Off, anything typed keeps a tab awake. Put Tab to Sleep asks first either way.",
-              keys: ["tabs.sleep.selfSaving"], words: ["google docs", "sheets", "slides", "autosave", "typed", "sleep", "awake"],
-              within: "tabs.sleep"),
-        .init(id: "panel.keeps", group: "memory", icon: "sidebar.right",
-              title: "Keep the Side Panel's website when it closes",
-              detail: "It opens again at once, as you left it. Off, it starts over",
-              more: "The last website you closed in each window stays in memory. After a relaunch, or when memory runs short, it loads again on the page you were on.",
-              keys: ["panel.keeps"], words: ["side panel", "claude", "chatgpt", "reset", "keep", "state", "chat", "faster"],
-              within: "tabs.sleep"),
-        .init(id: "tabs.close.after", group: "memory", icon: "timer",
-              title: "Close tabs you leave alone", detail: "Pinned, named and grouped tabs stay. ⇧⌘T brings one back",
-              more: "Counted from when you last left the tab, while Search is quit too. Private tabs, sound, calls and anything typed stay.",
-              keys: ["tabs.close.after"], words: ["auto close", "archive", "clean up"]),
-        .init(id: "tabs.click", group: "tabbar", icon: "cursorarrow.click",
-              title: "Clicks on and beside the tabs", detail: "Rename tabs, copy selected addresses, or zoom from beside the tabs",
-              kind: .wide, advanced: true),
-        .init(id: "tabs.copySelectedAddresses", group: "tabbar", icon: "link",
-              title: "Copy selected tab addresses", detail: "Copy Address puts each selected tab's URL on its own line",
-              more: "Select tabs with ⌘- or ⇧-click, then use Tab › Copy Address (⇧⌘C by default). If fewer than two selected tabs have an address, Copy Address still copies the page in front.",
-              keys: ["tabs.copySelectedAddresses"], words: ["clipboard", "copy links", "multiple tabs", "cmd shift c"],
-              advanced: true, within: "tabs.click"),
-        .init(id: "tabs.clickKeepsName", group: "tabbar", icon: "character.textbox",
-              title: "Clicking the tab you're on keeps its name", detail: "Its address is edited in the address bar above, or with ⌘L",
-              more: "With Always show the address bar on, in Settings › Appearance › Window: a click on the tab you're on leaves its title as it is, so the tabs stay a list of names. Rename is still in the tab's right-click menu, and Site Information… still shows the site card.",
-              keys: ["tabs.clickKeepsName"],
-              words: ["click", "tab name", "title", "keep name", "address bar", "edit address", "url", "sidebar", "rename", "arc"], advanced: true, within: "tabs.click"),
-        .init(id: "tabs.clickRenames", group: "tabbar", icon: "pencil",
-              title: "Double click to rename", detail: "A double-click on a tab opens its name to type over",
-              more: "A double-click on a tab opens its name to type over, as Rename in its right-click menu does. A click on the tab you're on still opens its address, a moment later, once it can't be the start of a double-click.",
-              keys: ["tabs.clickRenames"],
-              words: ["rename", "name", "title", "double click", "click", "tab name"], advanced: true, within: "tabs.click"),
-        .init(id: "tabs.doubleClickTitleBar", group: "tabbar", icon: "macwindow",
-              title: "Double-click beside the tabs acts as the title bar", detail: "Zoom, minimise or nothing, as macOS says, instead of a new tab",
-              more: "A double-click in the empty space beside the tabs, or below them in the column, does what System Settings › Desktop & Dock says for a window's title bar: zoom, minimise or nothing. Off, it opens a new tab, as in Safari. Above and below the tabs it always acts as the title bar.",
-              keys: ["tabs.doubleClickTitleBar"],
-              words: ["double click", "double-click", "title bar", "titlebar", "zoom", "maximise", "maximize", "minimise", "minimize", "empty space", "new tab", "tab bar"], advanced: true, within: "tabs.click"),
         .init(id: "tabs.clearKeepsFront", group: "tabbar", icon: "trash.slash",
               title: "Clear keeps the tab you're on", detail: "The first click keeps the tab on screen and any tabs you've picked",
               more: "Clear, on the line over your tabs, leaves the tab on screen, both halves of a split, and tabs picked with ⌘- or ⇧-click. Click Clear again to close the remaining loose tabs. ⇧⌘T brings back what a click closed.",
-              keys: ["tabs.clearKeepsFront"], words: ["clear", "close tabs", "keep active tab", "arc", "zen", "loose tabs"], advanced: true, within: "tabs.click"),
-        .init(id: "tabs.mirror", group: "tabwindows", icon: "rectangle.on.rectangle",
-              title: "Same tabs in every window", detail: "Every window shows the same open tabs in a space",
-              more: "A tab opened, closed, moved, grouped or renamed in one window is so in the others. Each window shows the page on its own, so the same tab can be open in two windows at once. Private tabs stay in their window, and closing a window leaves its tabs in the others.",
-              keys: ["tabs.mirror"], words: ["mirror", "arc", "sync tabs", "shared tabs", "every window", "all windows", "same tabs", "windows"], advanced: true),
-        .init(id: "tabs.livePages", group: "tabwindows", icon: "macwindow.and.cursorarrow",
-              title: "Move the page to the window you're using", detail: "One live page for each tab, as in Arc, not one in each window",
-              more: "Pick a tab in another window and its page comes over as it was, without loading again: what you typed, where you'd scrolled, a video, a call or a peek over it. The window it left shows Showing in another window, with Bring here. Closing the window that has the page leaves it in another window on the same space. Pins too, between windows on the same space; a private pin stays in its window.",
-              keys: ["tabs.livePages"], words: ["arc", "live", "move page", "reload", "load again", "same page", "one page", "every window", "windows", "bring here", "call", "pin", "pinned"],
-              parent: "tabs.mirror", advanced: true, within: "tabs.mirror"),
-        .init(id: "tabs.outPinless", group: "tabwindows", icon: "pin.slash",
-              title: "Tabs dragged out open in a window without pins", detail: "A clean window with only its own open tabs, as in Arc",
-              more: "A tab dragged to another screen, or Move to New Window, opens a window that leaves the pinned squares, rows and folders out, and the column's spaces, bookmarks and downloads with them: back, forward and reload, the address, the space's name, its open tabs, New tab and the extensions are what it shows. Pins stay as they are in your other windows. Window › Hide Pins in This Window or Show Pins in This Window changes any window, the first one too, and each window keeps its choice.",
-              keys: ["tabs.outPinless"],
-              words: ["arc", "clean window", "no pins", "without pins", "hide pins", "drag out", "second screen", "new window", "move to new window", "windows"],
-              advanced: true, within: "tabs.mirror"),
+              keys: ["tabs.clearKeepsFront"], words: ["clear", "close tabs", "keep active tab", "arc", "zen", "loose tabs"], advanced: true),
 
         // Browsing
         .init(id: "search.engine", group: "search", icon: "magnifyingglass",
@@ -792,7 +734,7 @@ enum SettingsIndex {
         case "sidebar.evenHelm": return prefs.sidebar && !prefs.sideIcons && !prefs.toolbar && prefs.helmDoors >= 2
         case "sidebar.roomy.squares": return prefs.sidebar && !prefs.sideIcons && prefs.roomyTabs
         case "pins.corner", "pins.size": return prefs.sidebar && !prefs.sideIcons
-        case "tabs.sleep.selfSaving", PageLimit.key: return prefs.sleepsTabs
+        case PageLimit.key: return prefs.sleepsTabs
         case "downloads.twice": return !prefs.asksWhereToSave
         case "sidebar.hides", "sidebar.slides", "sidebar.liveReflow", "layout.cards", "pins.list", "pins.meetings": return prefs.sidebar
         case "extensions.atAddress": return prefs.sidebar && !prefs.iconColumn && prefs.addressLine && !prefs.toolbar
@@ -802,10 +744,6 @@ enum SettingsIndex {
         case "sidebar.icons.crossMiddle", "sidebar.icons.crossEvery": return prefs.sidebar && (prefs.sideIcons || prefs.narrowsToIcons)
         case "address.width": return prefs.addressLine && !prefs.sidebar
         case "address.place": return prefs.addressLine && prefs.sidebar
-        case "tabs.livePages": return prefs.mirrorsTabs
-        case "tabs.clickKeepsName": return prefs.addressLine && !prefs.iconColumn
-        // A click that edits nothing, or edits the name, has no card to leave out.
-        case "tabs.clickRenames": return !prefs.iconColumn
         case "tabs.liquid": return LiquidTab.available && !(prefs.sidebar && prefs.sideIcons)
         case "tabs.liquid.pins": return LiquidTab.available && prefs.liquidTabs && !(prefs.sidebar && prefs.sideIcons)
         case "window.glass.style": return prefs.glass && GlassStyle.liquidAvailable
@@ -864,14 +802,12 @@ enum SettingsIndex {
     static func needs(_ item: SettingsItem) -> String {
         switch item.id {
         case "toolbar.left", "tabs.compact", "address.width", "window.top": return "Only with the tabs across the top"
-        case "tabs.click": return "Only with titles in the column or tabs across the top"
         case "sidebar.roomy", "sidebar.doorsUp", "sidebar.foldButton", "sidebar.narrowIcons", "sidebar.arc": return "Only with titles in the column"
         case "sidebar.narrowIcons.helm": return "Only with Narrow to icons on and back, forward or reload beside the tabs"
         case "sidebar.evenHelm": return "Only with titles in the column and two or more of back, forward and reload in it"
         case "sidebar.roomy.squares": return "Only with Roomier tabs on and titles in the column"
         case "pins.corner", "pins.size": return "Only with titles in the column"
         case "extensions.atAddress": return "Only with the address in the column"
-        case "tabs.livePages": return "Only with Same tabs in every window on"
         case "tabs.liquid": return LiquidTab.available ? "Only with titles in the column, or the tabs across the top" : "Liquid Glass needs macOS 26"
         case "window.glass.style": return GlassStyle.liquidAvailable ? "Only with Glass on" : "Liquid Glass needs macOS 26"
         case "window.glass.clear", "window.glass.grain": return "With spaces on, in the space's menu › Colour…"
@@ -879,8 +815,6 @@ enum SettingsIndex {
         case "sidebar.icons.pills": return "Only with ⌘S makes the column icons only on"
         case "layout.cardsFullScreen": return "Only with the tabs down a side and The page as a card on"
         case "sidebar.floating": return "Only with the tabs down a side and Edge to edge"
-        case "tabs.clickKeepsName": return "Only with the address bar always shown, and titles in the column or tabs across the top"
-        case "tabs.clickRenames": return "Only with titles in the column or tabs across the top"
         case "spaces.links", "links.ask", "spaces.buttons", "spaces.spread", "spaces.wrap", "spaces.heading", "pins.sameTab": return "Only with Spaces on"
         case "spaces.dots", "spaces.plus": return "Only with One button per space on"
         case "sidebar.player", "sidebar.expandPlayers", "sidebar.spotify", SpotifyRowStyle.key: return "Only with titles in the sidebar"

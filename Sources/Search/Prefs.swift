@@ -869,11 +869,8 @@ final class Preferences: ObservableObject {
         }
     }
     /// Pages that save by themselves (Google Docs, Sheets, Slides) sleep
-    /// with the others even while holding something typed (idea 1654). Off
-    /// unless chosen: anything typed keeps a tab awake.
-    @Published var sleepsSelfSaving: Bool {
-        didSet { store.set(sleepsSelfSaving, forKey: "tabs.sleep.selfSaving") }
-    }
+    /// with the others even while holding something typed (idea 1654). Locked on.
+    var sleepsSelfSaving: Bool { get { true } set {} }
     /// A resting tab's title and icon fade until you go to it. Off unless chosen.
     var dimsSleepingTabs: Bool { get { true } set {} }
     /// Pins not opened since launch look asleep too, as they did before
@@ -908,11 +905,8 @@ final class Preferences: ObservableObject {
     var newTabRowOnTop: Bool { get { false } set {} }
     /// The profile's badge is drawn: several profiles, and not hidden.
     var showsProfileDoor: Bool { Profiles.shared.several && !hidesProfileDoor }
-    /// Tabs you haven't pinned, named or grouped close once left alone this
-    /// long, as in Arc. Never unless asked for.
-    @Published var tabLife: TabLife {
-        didSet { store.set(tabLife.rawValue, forKey: "tabs.close.after") }
-    }
+    /// Removed: tabs never auto-close.
+    var tabLife: TabLife { get { .never } set {} }
     /// How soon they do (see SleepPace). Normal unless chosen.
     @Published var sleepPace: SleepPace {
         didSet { store.set(sleepPace.rawValue, forKey: SleepPace.key) }
@@ -995,10 +989,8 @@ final class Preferences: ObservableObject {
     /// unless asked for: ⌘T's tab goes at the end.
     var newTabAfterCurrent: Bool { get { false } set {} }
     var groupsCommandLinks: Bool { get { false } set {} }
-    /// Where a new tab goes in the row. Next unless asked for.
-    @Published var newTabPlace: NewTabPlace {
-        didSet { store.set(newTabPlace.rawValue, forKey: "tabs.newPlace") }
-    }
+    /// Where a new tab goes in the row. Locked to After current (.next).
+    var newTabPlace: NewTabPlace { get { .next } set {} }
     /// With After current, a page a link opens in front goes right after
     /// the page it came from, as a ⌘-click's does, rather than to the end
     /// of the row (see Browser.frontLinksBeside). On unless turned off.
@@ -1012,18 +1004,9 @@ final class Preferences: ObservableObject {
     @Published var swipeBackCloses: Bool {
         didSet { store.set(swipeBackCloses, forKey: "tabs.swipeBackCloses") }
     }
-    /// Every window of a profile lists the same open tabs in each space, as
-    /// it lists the same pins: opened, closed, moved, grouped or renamed in
-    /// one, so in the others (see Twins.swift). Off unless asked for.
-    @Published var mirrorsTabs: Bool {
-        didSet { store.set(mirrorsTabs, forKey: "tabs.mirror") }
-    }
-    /// A tab every window lists, or a pin, is one page, not one in each:
-    /// picked in a window, its page goes there from the window that had it
-    /// (see Twins.takeLivePage). Off unless asked for.
-    @Published var movesLivePages: Bool {
-        didSet { store.set(movesLivePages, forKey: "tabs.livePages") }
-    }
+    /// Removed: windows keep independent tab lists.
+    var mirrorsTabs: Bool { get { false } set {} }
+    var movesLivePages: Bool { get { false } set {} }
     /// What a launch opens on, as Settings › When Search opens offers it:
     /// read from and written to start.fresh alone, so a choice made with
     /// the old switch stands, and the launch (App, SessionCookies), which
@@ -1060,11 +1043,8 @@ final class Preferences: ObservableObject {
     var engineSuggests: Bool { get { false } set {} }
     /// Numbers beside tabs while Command is held. Off unless asked for.
     var showsTabShortcuts: Bool { get { false } set {} }
-    /// Copy Address uses the tab selection when it contains several addresses.
-    /// Off unless asked for.
-    @Published var copiesSelectedTabAddresses: Bool {
-        didSet { store.set(copiesSelectedTabAddresses, forKey: "tabs.copySelectedAddresses") }
-    }
+    /// Copy Address uses the tab selection when it contains several addresses. Locked on.
+    var copiesSelectedTabAddresses: Bool { get { true } set {} }
     var showsPullRequestStatus: Bool { get { false } set {} }
     /// A tab's page process shown in place of its title once the pointer has
     /// rested on the tab (Settings › Tabs › Memory). Off unless turned on.
@@ -1106,34 +1086,13 @@ final class Preferences: ObservableObject {
         didSet { store.set(tabClickAddressOnly, forKey: "tabs.clickAddressOnly") }
     }
     /// With the address bar always shown, a click on the tab you're on
-    /// leaves it as it is, its name in the row: the address is edited in
-    /// the bar, or with ⌘L. Only while that bar is in sight, so the address
-    /// is always one click away (see Browser.clickKeepsTabName). Off unless
-    /// turned on (idea 1076).
-    @Published var tabClickKeepsName: Bool {
-        didSet { store.set(tabClickKeepsName, forKey: "tabs.clickKeepsName") }
-    }
+    /// leaves it as it is, its name in the row. Locked on.
+    var tabClickKeepsName: Bool { get { true } set {} }
     var tidiesTitles: Bool { get { true } set {} }
-    /// A double-click on a tab renames it, as Rename in its menu does; a
-    /// click on the tab you're on still opens its address. Not in the column
-    /// of icons, which has no title to type over (see
-    /// Browser.clickedTabOnScreen). Off unless turned on.
-    @Published var tabClickRenames: Bool {
-        didSet { store.set(tabClickRenames, forKey: "tabs.clickRenames") }
-    }
-    /// A tab dragged out to a window of its own, or Move to New Window,
-    /// opens a window that leaves its pins out, as in Arc (see
-    /// Pinless.swift). Off unless turned on.
-    @Published var tabsOutPinless: Bool {
-        didSet { store.set(tabsOutPinless, forKey: "tabs.outPinless") }
-    }
-    /// A double-click on the empty space beside or below the tabs does what
-    /// a title bar's does (System Settings › Desktop & Dock: zoom, minimise
-    /// or nothing) instead of opening a new tab (idea 1447). Off unless
-    /// turned on.
-    @Published var tabRowDoubleClickLikeTitleBar: Bool {
-        didSet { store.set(tabRowDoubleClickLikeTitleBar, forKey: "tabs.doubleClickTitleBar") }
-    }
+    /// Removed: double-click to rename, pinless drag-out windows, and title-bar double-click.
+    var tabClickRenames: Bool { get { false } set {} }
+    var tabsOutPinless: Bool { get { false } set {} }
+    var tabRowDoubleClickLikeTitleBar: Bool { get { false } set {} }
     /// Clear over the loose tabs leaves the one on screen at the first click
     /// and takes it at the second (#1976). Off unless turned on.
     @Published var clearKeepsFront: Bool {
@@ -1718,14 +1677,8 @@ final class Preferences: ObservableObject {
     @Published var panelSite: String {
         didSet { store.set(panelSite, forKey: "panel.site") }
     }
-    /// A website in the side panel is kept as it is when the panel closes,
-    /// rather than starting over. Off unless chosen.
-    @Published var keepsPanelSite: Bool {
-        didSet {
-            store.set(keepsPanelSite, forKey: "panel.keeps")
-            if !keepsPanelSite { SidePanelPages.shared.forgetKept() }
-        }
-    }
+    /// Removed: closing the Side Panel always forgets its website.
+    var keepsPanelSite: Bool { get { false } set {} }
     /// Where it was as the panel closed ("url"), and the profile and space
     /// it was in ("place").
     var panelLast: [String: String] {
@@ -2100,8 +2053,6 @@ final class Preferences: ObservableObject {
             .mapValues { Set($0) }.filter { !$0.value.isEmpty } ?? [:]
         sleepsTabs = store.object(forKey: "tabs.sleep") as? Bool ?? true
         pageLimit = PageLimit.chosen
-        sleepsSelfSaving = store.bool(forKey: "tabs.sleep.selfSaving")
-        tabLife = TabLife(rawValue: store.integer(forKey: "tabs.close.after")) ?? .never
         sleepPace = SleepPace.chosen
         lazyTabs = store.bool(forKey: "tabs.lazy")
         // Built in, with no switch since 27 Nov 2026; a choice made before stands (see Retired).
@@ -2114,12 +2065,8 @@ final class Preferences: ObservableObject {
         frontLinksBeside = Retired.on("tabs.frontBeside", store)
         // Built in, with no switch since 27 Nov 2026; a choice made before stands (see Retired).
         swipeBackCloses = Retired.on("tabs.swipeBackCloses", store)
-        mirrorsTabs = store.bool(forKey: "tabs.mirror")
-        movesLivePages = store.bool(forKey: "tabs.livePages")
-        newTabPlace = store.string(forKey: "tabs.newPlace").flatMap(NewTabPlace.init(rawValue:)) ?? .next
         findCenters = store.bool(forKey: Preferences.findCenterKey)
         siteNotifications = store.object(forKey: "notifications.ask") as? Bool ?? true
-        copiesSelectedTabAddresses = store.bool(forKey: "tabs.copySelectedAddresses")
         showsReading = Retired.off("tabs.reading", store)
         // Built in, with no switch since 27 Nov 2026; a choice made before stands (see Retired).
         showsPinCounts = Retired.on("tabs.pinCounts", store)
@@ -2131,10 +2078,6 @@ final class Preferences: ObservableObject {
         // On for everyone who never touched it (Drice, 24 Oct 2026, on
         // Security's advice); a choice made before stands.
         tabClickAddressOnly = Retired.off("tabs.clickAddressOnly", store)
-        tabClickKeepsName = store.bool(forKey: "tabs.clickKeepsName")
-        tabClickRenames = store.bool(forKey: "tabs.clickRenames")
-        tabsOutPinless = store.bool(forKey: "tabs.outPinless")
-        tabRowDoubleClickLikeTitleBar = store.bool(forKey: "tabs.doubleClickTitleBar")
         clearKeepsFront = store.bool(forKey: "tabs.clearKeepsFront")
         let keeps = store.object(forKey: "sites.keep") as? Bool ?? true
         // Before the first page is loaded into the store.
@@ -2221,7 +2164,6 @@ final class Preferences: ObservableObject {
         floatsScrolled = store.bool(forKey: ScrolledPast.key)
         floatsOnLeave = store.object(forKey: "float.leave") as? Bool ?? true
         panelSite = store.string(forKey: "panel.site") ?? ""
-        keepsPanelSite = store.bool(forKey: "panel.keeps")
         fullScreenInWindow = store.bool(forKey: InWindowFullScreen.key)
         let rules = store.stringArray(forKey: PageTranslator.alwaysKey) ?? []
         translateAlways = Set(rules)
@@ -2389,7 +2331,6 @@ final class Preferences: ObservableObject {
         take(\.cards, "layout.cards", store.object(forKey: "layout.cards") as? Bool, or: true)
         take(\.addressLine, store.bool(forKey: "address.shown"))
         take(\.siteOnlyAddress, store.bool(forKey: "address.siteOnly"))
-        take(\.keepsPanelSite, store.bool(forKey: "panel.keeps"))
         take(\.addressWidth, "address.width", store.string(forKey: "address.width").flatMap(AddressWidth.init), or: .small)
         take(\.addressPlace, "address.place", store.string(forKey: "address.place").flatMap(AddressPlace.init), or: .side)
         take(\.glass, store.bool(forKey: "window.glass"))
@@ -2405,12 +2346,7 @@ final class Preferences: ObservableObject {
         take(\.glyph, "glyph", store.string(forKey: "glyph").flatMap(Glyph.init), or: Glyph.standard)
         take(\.tabsGive, Retired.off("tabs.give", store))
         take(\.tabClickAddressOnly, Retired.off("tabs.clickAddressOnly", store))
-        take(\.tabClickKeepsName, store.bool(forKey: "tabs.clickKeepsName"))
-        take(\.tabClickRenames, store.bool(forKey: "tabs.clickRenames"))
-        take(\.tabsOutPinless, store.bool(forKey: "tabs.outPinless"))
-        take(\.tabRowDoubleClickLikeTitleBar, store.bool(forKey: "tabs.doubleClickTitleBar"))
         take(\.clearKeepsFront, store.bool(forKey: "tabs.clearKeepsFront"))
-        take(\.copiesSelectedTabAddresses, store.bool(forKey: "tabs.copySelectedAddresses"))
         take(\.bookmarksIconsOnly, store.bool(forKey: "bookmarks.iconsOnly"))
     }
 
