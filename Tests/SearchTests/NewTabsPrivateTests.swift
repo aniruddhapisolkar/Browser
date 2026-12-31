@@ -2,9 +2,7 @@ import AppKit
 import XCTest
 @testable import Search
 
-/// Settings › Tabs › New tabs are private (#1889): ⌘T, the + button and a
-/// double-click on the row open a private tab; the blank tab left when the
-/// last one closes stays a regular one. No window is shown.
+/// Private windows are separate. A stale setting cannot turn a regular tab private.
 @MainActor
 final class NewTabsPrivateTests: XCTestCase {
     override class func setUp() {
@@ -32,23 +30,23 @@ final class NewTabsPrivateTests: XCTestCase {
         XCTAssertFalse(Preferences().newTabsArePrivate)
     }
 
-    func testCommandTOpensAPrivateTab() throws {
+    func testCommandTStaysInTheRegularWindowDespiteLegacySettings() throws {
         let (browser, done) = try window()
         defer { done() }
         browser.launch()
-        XCTAssertEqual(browser.active?.shy, true)
-        XCTAssertEqual(browser.newTabByHand().shy, true)
+        XCTAssertEqual(browser.active?.shy, false)
+        XCTAssertEqual(browser.newTabByHand().shy, false)
     }
 
-    func testTheFloatingFieldGivesWayToAPrivateTab() throws {
+    func testFloatingFieldStaysInRegularWindow() throws {
         let (browser, done) = try window(floating: true)
         defer { done() }
         browser.newTab()
         browser.active?.go(to: URL(string: "about:blank")!)
         XCTAssertEqual(browser.active?.shy, false)
         browser.launch()
-        XCTAssertFalse(browser.launching, "Return there would make a regular tab")
-        XCTAssertEqual(browser.active?.shy, true)
+        XCTAssertTrue(browser.launching)
+        XCTAssertEqual(browser.active?.shy, false)
     }
 
     func testCommandTOnARegularBlankLeavesOneBlank() throws {
@@ -57,10 +55,10 @@ final class NewTabsPrivateTests: XCTestCase {
         browser.newTab()
         browser.launch()
         let loose = browser.tabs.filter { $0.pin == nil }
-        XCTAssertEqual(loose.map(\.shy), [true])
+        XCTAssertEqual(loose.map(\.shy), [false])
     }
 
-    func testCommandTTakesTheWordsTypedInCommandL() throws {
+    func testNewRegularTabDoesNotInheritAddressEdits() throws {
         let (browser, done) = try window()
         defer { done() }
         browser.newTab()
@@ -68,8 +66,8 @@ final class NewTabsPrivateTests: XCTestCase {
         browser.edit()
         browser.typed = "weather berlin"
         browser.launch()
-        XCTAssertEqual(browser.active?.shy, true)
-        XCTAssertEqual(browser.typed, "weather berlin")
+        XCTAssertEqual(browser.active?.shy, false)
+        XCTAssertTrue(browser.typed.isEmpty)
     }
 
     func testNewTabInGroupStaysRegularAndSingle() throws {

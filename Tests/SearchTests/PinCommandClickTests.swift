@@ -155,7 +155,7 @@ final class PinCommandClickTests: XCTestCase {
         XCTAssertNil(looseTab.name)
     }
 
-    func testExtendTabSelectionRespectsPinCommandOpensTabSetting() {
+    func testLegacyPinCommandOptionCannotMoveATabDuringSelection() {
         let tab = pin(home: home, current: article)
         let other = Tab(configuration: Web.configuration(space: browser.spaceID))
         other.setAddressOptimistically(URL(string: "https://other.example/")!)
@@ -172,13 +172,15 @@ final class PinCommandClickTests: XCTestCase {
         XCTAssertTrue(browser.selectedTabIDs.contains(tab.id))
         XCTAssertTrue(browser.selectedTabIDs.contains(other.id))
 
-        // Turned on: ⌘-click moves wandered pin to loose tabs and resets pin at home.
+        // A stale setting must not turn selection into a move or reset the pinned page.
         browser.clearTabSelection()
         browser.prefs.pinCommandOpensTab = true
         browser.extendTabSelection(to: tab, modifiers: [.command])
 
-        XCTAssertEqual(browser.tabs.count, 3)
+        XCTAssertEqual(browser.tabs.count, 2)
         XCTAssertEqual(browser.pinnedCount, 1)
-        XCTAssertEqual(browser.tabs[0].address, home)
+        XCTAssertEqual(browser.tabs[0].address, article)
+        XCTAssertTrue(browser.selectedTabIDs.contains(tab.id))
+        XCTAssertTrue(browser.selectedTabIDs.contains(other.id))
     }
 }

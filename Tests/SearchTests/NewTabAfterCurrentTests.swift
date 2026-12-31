@@ -2,11 +2,7 @@ import AppKit
 import XCTest
 @testable import Search
 
-/// Settings › Tabs › New tab position › ⌘T opens after current too: off,
-/// ⌘T's tab goes at the end as it always did; on, with After current, right
-/// after the tab you're on, as a ⌘-clicked link does — after the pins from a
-/// pin, after the split from a split, and never into a group. No window is
-/// shown.
+/// Legacy placement settings must not move new blank tabs away from the end.
 @MainActor
 final class NewTabAfterCurrentTests: XCTestCase {
     override class func setUp() {
@@ -52,7 +48,7 @@ final class NewTabAfterCurrentTests: XCTestCase {
         Store.settings.removeObject(forKey: "tabs.newAfterCurrent")
         XCTAssertFalse(Preferences().newTabAfterCurrent)
         let item = SettingsIndex.items.first { $0.id == "tabs.newAfterCurrent" }
-        XCTAssertEqual(item?.within, "tabs.newPlace", "a line of New tab position, not a row of its own")
+        XCTAssertNil(item)
     }
 
     func testOffCommandTStillGoesAtTheEnd() {
@@ -63,12 +59,13 @@ final class NewTabAfterCurrentTests: XCTestCase {
         }
     }
 
-    func testOnCommandTGoesRightAfterTheTabYouAreOn() {
+    func testLegacyChoiceCannotMoveCommandT() {
         withBrowser(afterCurrent: true) { browser, tabs in
             browser.select(tabs[1])
             browser.launch()
-            XCTAssertEqual(index(of: browser.activeID, in: browser), 2)
-            XCTAssertEqual(browser.tabs.last?.id, tabs.last?.id)
+            XCTAssertFalse(browser.prefs.newTabAfterCurrent)
+            XCTAssertEqual(index(of: browser.activeID, in: browser), tabs.count)
+            XCTAssertEqual(browser.tabs.dropLast().map(\.id), tabs.map(\.id))
         }
     }
 
@@ -80,7 +77,7 @@ final class NewTabAfterCurrentTests: XCTestCase {
         }
     }
 
-    func testAnEmptyNewTabIsBroughtBesideTheTabYouAreOn() {
+    func testReusedBlankStaysAtTheEnd() {
         withBrowser(afterCurrent: true) { browser, tabs in
             // An empty tab at the end, then back to the second tab: ⌘T goes
             // back to that empty one, brought right after it.
@@ -92,15 +89,15 @@ final class NewTabAfterCurrentTests: XCTestCase {
             browser.select(tabs[1])
             browser.launch()
             XCTAssertEqual(browser.activeID, blank.id, "no second empty tab")
-            XCTAssertEqual(index(of: blank.id, in: browser), 2)
+            XCTAssertEqual(index(of: blank.id, in: browser), browser.tabs.count - 1)
             // ⌘T again on it: it stays where it is.
             browser.launch()
-            XCTAssertEqual(index(of: blank.id, in: browser), 2)
+            XCTAssertEqual(index(of: blank.id, in: browser), browser.tabs.count - 1)
             XCTAssertEqual(browser.tabs.filter(\.isBlank).count, 1)
         }
     }
 
-    func testFromAPinItGoesFirstAfterThePins() {
+    func testNewTabFromPinGoesToTheEnd() {
         withBrowser(afterCurrent: true) { browser, tabs in
             let pin = Tab()
             pin.pin = "P"
@@ -109,7 +106,7 @@ final class NewTabAfterCurrentTests: XCTestCase {
             pin.restore(url: URL(string: "https://pin.example")!, title: "Pin")
             browser.select(pin)
             browser.launch()
-            XCTAssertEqual(index(of: browser.activeID, in: browser), browser.pinnedCount)
+            XCTAssertEqual(index(of: browser.activeID, in: browser), browser.tabs.count - 1)
             XCTAssertNil(browser.active?.pin)
         }
     }
@@ -123,7 +120,8 @@ final class NewTabAfterCurrentTests: XCTestCase {
             browser.select(tabs[0])
             browser.launch()
             let new = try XCTUnwrap(index(of: browser.activeID, in: browser))
-            XCTAssertEqual(new, last + 1, "after the split, not inside it")
+            XCTAssertGreaterThan(new, last)
+            XCTAssertEqual(new, browser.tabs.count - 1)
             XCTAssertNil(browser.split(for: try XCTUnwrap(browser.active)))
             XCTAssertNotNil(browser.split(for: tabs[0]), "the split stays whole")
         }
@@ -141,12 +139,16 @@ final class NewTabAfterCurrentTests: XCTestCase {
         }
     }
 
-    func testAPrivateNewTabFollowsItToo() {
+    func testPrivateBlankStaysInItsOwnWindow() {
         withBrowser(afterCurrent: true) { browser, tabs in
             browser.select(tabs[1])
-            let shy = browser.newShyTab()
-            guard browser.tabs.contains(where: { $0.id == shy.id }) else { return } // a private window of its own
-            XCTAssertEqual(index(of: shy.id, in: browser), 2)
+            let other = Browser(record: WindowRecord(), privateWindow: true)
+            defer { other.closeAll() }
+            let shy = other.newShyTab()
+            XCTAssertTrue(shy.shy)
+            XCTAssertEqual(other.activeID, shy.id)
+            XCTAssertEqual(browser.activeID, tabs[1].id)
+            XCTAssertNil(index(of: shy.id, in: browser))
         }
     }
 }

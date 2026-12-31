@@ -69,18 +69,16 @@ final class NewTabAndEscapeTests: XCTestCase {
         XCTAssertEqual(browser.typed, "weather in hel")
     }
 
-    func testEveryTimeOpensAnotherTabBesideAnEmptyOne() {
+    func testLegacyEveryTimeChoiceCannotDuplicateEmptyTabs() {
         let (browser, done) = window(everyTime: true)
         defer { done() }
-        // A window opens with an empty tab of its own: each ⌘T adds one
-        // beside it, none is reused.
-        let before = blanks(browser).count
-        var seen = Set(blanks(browser).map(\.id))
+        let original = browser.activeID
+        XCTAssertNotNil(original)
         for _ in 0..<3 {
             browser.launch()
-            XCTAssertTrue(seen.insert(browser.activeID ?? UUID()).inserted, "⌘T opened another tab")
+            XCTAssertEqual(browser.activeID, original)
+            XCTAssertEqual(blanks(browser).count, 1)
         }
-        XCTAssertEqual(blanks(browser).count, before + 3)
     }
 
     func testEscapeLeavesALoadingPageAloneUnlessAskedFor() throws {

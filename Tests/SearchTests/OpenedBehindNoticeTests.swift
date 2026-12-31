@@ -36,8 +36,7 @@ final class OpenedBehindNoticeTests: XCTestCase {
         }
     }
 
-    /// Settings › Appearance › The column: off, the line says nothing (#1897).
-    func testSwitchedOffSaysNothing() {
+    func testFoldedColumnStillAnnouncesWithLegacySwitchOff() {
         withBrowser { browser, tab in
             let was = browser.prefs.saysOpenedBehind
             defer { browser.prefs.saysOpenedBehind = was }
@@ -45,7 +44,7 @@ final class OpenedBehindNoticeTests: XCTestCase {
             browser.folded = true
             tab.onLinkClick?(tab, URL(string: "https://example.com/behind")!, .middle)
             XCTAssertEqual(browser.tabs.count, 2)
-            XCTAssertNil(browser.announcement)
+            XCTAssertEqual(browser.announcement, "Opened in a new tab")
         }
     }
 

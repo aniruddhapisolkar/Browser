@@ -78,6 +78,7 @@ final class PinLinkWayTests: XCTestCase {
         browser.prefs.pinLinksOpenTabs = false
         XCTAssertTrue(browser.peeksFromPin(article, in: pin, on: x))
         browser.prefs.pinLinksOpenTabs = true
-        XCTAssertFalse(browser.peeksFromPin(article, in: pin, on: x), "the new tab wins over the peek")
+        XCTAssertFalse(browser.prefs.pinLinksOpenTabs)
+        XCTAssertTrue(browser.peeksFromPin(article, in: pin, on: x))
     }
 }
