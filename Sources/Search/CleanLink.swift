@@ -53,8 +53,9 @@ enum CleanLink {
 
     /// Into the clipboard, as Copy Address puts one there.
     static func copy(_ url: URL, to board: NSPasteboard = .general) {
+        guard let address = Address.withoutCredentials(clean(url)) else { return }
         board.clearContents()
-        board.setString(clean(url).absoluteString, forType: .string)
+        board.setString(address.absoluteString, forType: .string)
     }
 
     /// What WebKit's own Copy Link just put in the clipboard, cleaned. Its

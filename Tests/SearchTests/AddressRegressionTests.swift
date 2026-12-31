@@ -62,4 +62,11 @@ final class AddressRegressionTests: XCTestCase {
         XCTAssertEqual(Address.copied(editable, selection: NSRange(location: 0, length: editable.utf16.count), from: url),
                        "https://example.org/news")
     }
+
+    func testCleanCredentials() throws {
+        let board = NSPasteboard.withUniqueName()
+        defer { board.releaseGlobally() }
+        CleanLink.copy(try XCTUnwrap(URL(string: "https://user:pass@example.org/x?q=a&utm_source=x")), to: board)
+        XCTAssertEqual(board.string(forType: .string), "https://example.org/x?q=a")
+    }
 }
