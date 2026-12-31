@@ -12,6 +12,8 @@ struct ShortcutsPage: View {
     @State private var hunt = ""
     @FocusState private var hunting: Bool
 
+    private var searching: Bool { !hunt.trimmingCharacters(in: .whitespaces).isEmpty }
+
     /// By name, or by key as the menus write it: "tab" and "⌘T" both find New Tab.
     private func shown(_ command: Command) -> Bool {
         if command.section == .spaces, !prefs.usesSpaces { return false }
@@ -49,26 +51,26 @@ struct ShortcutsPage: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
+        VStack(alignment: .leading, spacing: 10) {
             Hunt(text: $hunt, prompt: "Search commands or keys", focus: $hunting)
+                .padding(.bottom, 4)
             let singleKeys = singleKeys(matching: hunt)
             if !singleKeys.isEmpty {
-                VStack(alignment: .leading, spacing: 6) {
-                    Caption("Added single-key shortcuts")
-                    let tabKey = store.key(for: "file.newTab")?.display ?? "None"
-                    let windowKey = store.key(for: "file.newWindow")?.display ?? "None"
-                    Text("Press Space or / to search in a new tab. New Tab (\(tabKey)) and New Window (\(windowKey)) are menu shortcuts.")
-                        .font(.callout)
-                        .foregroundStyle(Palette.muted)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Card {
-                        ForEach(Array(singleKeys.enumerated()), id: \.element.keys) { index, binding in
-                            if index > 0 { Rule() }
-                            Line(binding.title) {
-                                FixedKey(text: binding.keys.joined(separator: " or "))
-                            }
-                            .accessibilityElement(children: .combine)
+                let tabKey = store.key(for: "file.newTab")?.display ?? "None"
+                let windowKey = store.key(for: "file.newWindow")?.display ?? "None"
+                ShortcutCategory(
+                    title: "Added single-key shortcuts",
+                    count: singleKeys.count,
+                    note: "Press Space or / to search in a new tab. New Tab (\(tabKey)) and New Window (\(windowKey)) are menu shortcuts.",
+                    store: store,
+                    forceOpen: searching
+                ) {
+                    ForEach(Array(singleKeys.enumerated()), id: \.element.keys) { index, binding in
+                        if index > 0 { Rule() }
+                        Line(binding.title) {
+                            FixedKey(text: binding.keys.joined(separator: " or "))
                         }
+                        .accessibilityElement(children: .combine)
                     }
                 }
             }
@@ -79,9 +81,12 @@ struct ShortcutsPage: View {
                 let commands = found.filter { $0.section == section }
                 let numbered = section == .tabs && numbers
                 if !commands.isEmpty || numbered {
-                VStack(alignment: .leading, spacing: 6) {
-                    Caption(section.rawValue)
-                    Card {
+                    ShortcutCategory(
+                        title: section.rawValue,
+                        count: commands.count + (numbered ? 1 : 0),
+                        store: store,
+                        forceOpen: searching
+                    ) {
                         ForEach(Array(commands.enumerated()), id: \.element.id) { index, command in
                             if index > 0 { Rule() }
                             Line(command.title) {
@@ -102,7 +107,6 @@ struct ShortcutsPage: View {
                         }
                     }
                 }
-                }
             }
             if #available(macOS 15.4, *) { extensionCommands }
             if store.anyChanged || prefs.peekClick != .shift, hunt.isEmpty {
@@ -110,6 +114,7 @@ struct ShortcutsPage: View {
                     store.resetAll()
                     prefs.peekClick = .shift
                 }
+                .padding(.top, 4)
             }
         }
     }
@@ -127,24 +132,99 @@ extension ShortcutsPage {
                 || (store.key(for: item.id)?.display ?? "").localizedCaseInsensitiveContains(words.replacingOccurrences(of: " ", with: ""))
         }
         if !commands.isEmpty {
-            VStack(alignment: .leading, spacing: 6) {
-                Caption("Extensions")
-                Card {
-                    ForEach(Array(commands.enumerated()), id: \.element.id) { index, item in
-                        if index > 0 { Rule() }
-                        Line(item.command.title, item.extensionName) {
-                            KeyBox(browser: browser, store: store, id: item.id)
-                        }
-                        .contextMenu {
-                            Button("Clear Shortcut") { store.clear(item.id) }
-                                .disabled(store.key(for: item.id) == nil)
-                            Button("Reset to Default") { store.reset(item.id) }
-                                .disabled(!store.isChanged(item.id))
-                        }
+            ShortcutCategory(
+                title: "Extensions",
+                count: commands.count,
+                store: store,
+                forceOpen: searching
+            ) {
+                ForEach(Array(commands.enumerated()), id: \.element.id) { index, item in
+                    if index > 0 { Rule() }
+                    Line(item.command.title, item.extensionName) {
+                        KeyBox(browser: browser, store: store, id: item.id)
+                    }
+                    .contextMenu {
+                        Button("Clear Shortcut") { store.clear(item.id) }
+                            .disabled(store.key(for: item.id) == nil)
+                        Button("Reset to Default") { store.reset(item.id) }
+                            .disabled(!store.isChanged(item.id))
                     }
                 }
             }
         }
+    }
+}
+
+/// Collapsible shortcut category card: expands while the mouse hovers over
+/// it (or while searching / actively recording a shortcut inside it), and
+/// collapses when the pointer leaves.
+private struct ShortcutCategory<Content: View>: View {
+    let title: String
+    let count: Int
+    var note: String? = nil
+    @ObservedObject var store: ShortcutStore
+    var forceOpen = false
+    @ViewBuilder let content: () -> Content
+
+    @State private var hovering = false
+    @State private var holdOpen = false
+
+    private var expanded: Bool { forceOpen || hovering || holdOpen }
+
+    var body: some View {
+        Card {
+            VStack(spacing: 0) {
+                HStack(spacing: 8) {
+                    Image(systemName: expanded ? "chevron.down" : "chevron.right")
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(Palette.muted)
+                        .frame(width: 12)
+                    Text(title)
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(Palette.ink)
+                    Spacer(minLength: 8)
+                    Text("\(count)")
+                        .font(.system(size: 11, weight: .medium).monospacedDigit())
+                        .foregroundStyle(Palette.muted)
+                        .padding(.horizontal, 7)
+                        .frame(height: 18)
+                        .background(Palette.wash, in: Capsule())
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 11)
+                .contentShape(Rectangle())
+
+                if expanded {
+                    Rule()
+                    if let note {
+                        Text(note)
+                            .font(.system(size: 11.5))
+                            .foregroundStyle(Palette.muted)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 9)
+                        Rule()
+                    }
+                    content()
+                }
+            }
+        }
+        .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .onHover { over in
+            hovering = over
+            if !over && !store.recording {
+                holdOpen = false
+            }
+        }
+        .onChange(of: store.recording) { _, recording in
+            if recording && hovering {
+                holdOpen = true
+            } else if !recording {
+                holdOpen = false
+            }
+        }
+        .animation(Motion.quick, value: expanded)
     }
 }
 
