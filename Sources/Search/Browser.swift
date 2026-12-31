@@ -3821,7 +3821,7 @@ final class Browser: NSObject, ObservableObject {
     /// the ones added next aren't doubled; then both brackets, either of
     /// which would end or break the link's text.
     static func markdownLink(_ title: String, _ url: URL) -> String {
-        let text = title
+        let text = title.split(whereSeparator: \.isNewline).joined(separator: " ")
             .replacingOccurrences(of: "\\", with: "\\\\")
             .replacingOccurrences(of: "[", with: "\\[")
             .replacingOccurrences(of: "]", with: "\\]")
