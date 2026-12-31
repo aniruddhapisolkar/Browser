@@ -69,4 +69,14 @@ final class AddressRegressionTests: XCTestCase {
         CleanLink.copy(try XCTUnwrap(URL(string: "https://user:pass@example.org/x?q=a&utm_source=x")), to: board)
         XCTAssertEqual(board.string(forType: .string), "https://example.org/x?q=a")
     }
+
+    func testPasteboardRace() throws {
+        let board = NSPasteboard.withUniqueName()
+        defer { board.releaseGlobally() }
+        let previous = board.changeCount
+        board.clearContents()
+        board.setString("a note with spaces", forType: .string)
+        CleanLink.rewrite(board, since: previous)
+        XCTAssertEqual(board.string(forType: .string), "a note with spaces")
+    }
 }
