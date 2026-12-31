@@ -51,9 +51,6 @@ extension Browser {
     /// Search's own in their room.
     func showInSpread(_ place: SpreadPlace) {
         guard spreadShows != place else { return }
-        // History comes up on its list, not its clearing controls, as a
-        // History tab opening afresh does (Browser.show).
-        if place == .history { recallMode = .history }
         withAnimation(Motion.glide) { spreadShows = place }
     }
 

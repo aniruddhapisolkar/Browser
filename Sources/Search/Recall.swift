@@ -47,16 +47,8 @@ struct HistoryPanel: View {
     /// The list as drawn: each day's name, then its pages. Worked out when
     /// the history or the search changes, not each time the panel is drawn.
     @State private var lines: [Listed] = []
-    /// Which history Clear takes: nil for every space's, as Safari's All
-    /// Profiles; shown only when a signed-out space keeps one of its own.
-    @State private var clearsIn: UUID?
-    /// How far back Clear History reaches (History.Span — #1835).
-    @State private var clearsSpan: History.Span = .all
-    /// The date and time Custom… clears from, initially the start of today.
-    @State private var customStart = Calendar.current.startOfDay(for: Date())
     @State private var picked = Set<String>()
     @State private var pickAnchor: String?
-    private var clearing: Bool { browser.recallMode == .clearing }
 
     var body: some View {
         // The row reads the click's keys (TabClick); watched from here too,
@@ -132,9 +124,7 @@ struct HistoryPanel: View {
                 }
             }
         } foot: {
-            if clearing {
-                sweeps
-            } else if !picked.isEmpty {
+            if !picked.isEmpty {
                 HStack {
                     Text(picked.count == 1 ? "1 selected" : "\(picked.count) selected")
                         .font(.system(size: 12))
@@ -153,11 +143,14 @@ struct HistoryPanel: View {
                         .foregroundStyle(Palette.muted)
                     Spacer()
                     Pill("Export…") { browser.exportHistory() }
-                    Pill("Clear…") { withAnimation(Motion.settle) { browser.recallMode = .clearing } }
+                    Pill("Clear") {
+                        browser.clearHistory()
+                        clearSelection()
+                        refresh()
+                    }
                 }
             }
         }
-        .animation(Motion.settle, value: clearing)
         .onAppear {
             hunting = true
             refresh()
@@ -168,10 +161,6 @@ struct HistoryPanel: View {
         .onChange(of: browser.recallHunt) { _, _ in refresh() }
         // Another space may keep a history of its own (Spaces.history).
         .onChange(of: browser.spaceID) { _, _ in refresh() }
-        .onChange(of: clearing) { _, clearing in
-            if clearing { clearSelection() }
-            syncPickKeys()
-        }
         .onChange(of: picked) { _, _ in syncPickKeys() }
         .onChange(of: traces.count) { _, _ in syncPickKeys() }
         .onChange(of: hunting) { _, _ in syncPickKeys() }
@@ -179,7 +168,7 @@ struct HistoryPanel: View {
 
     private func syncPickKeys() {
         HistoryPickKeys.handlers = HistoryPickKeys.Handlers(
-            active: { !clearing && !traces.isEmpty },
+            active: { !traces.isEmpty },
             window: { [weak browser] in browser?.window },
             picked: { !picked.isEmpty },
             searchFocused: { hunting },
@@ -215,83 +204,6 @@ struct HistoryPanel: View {
         browser.history.forget(keys: keys)
         clearSelection()
         refresh()
-    }
-
-    /// Three separate things, worded so nobody has to guess which one signs
-    /// them out of their bank.
-    private var sweeps: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Card {
-                Line("History", historyDetail) {
-                    let scopes = browser.historyScopes
-                    VStack(alignment: .trailing, spacing: 8) {
-                        HStack {
-                            if !scopes.isEmpty {
-                                Picker("History scope", selection: $clearsIn) {
-                                    Text("All Spaces").tag(UUID?.none)
-                                    ForEach(scopes, id: \.space) { Text($0.name).tag(UUID?.some($0.space)) }
-                                }
-                                .labelsHidden()
-                                .pickerStyle(.menu)
-                                .fixedSize()
-                            }
-                            Picker("Time range", selection: $clearsSpan) {
-                                ForEach(History.Span.allCases) { span in
-                                    Text(span.title).tag(span)
-                                }
-                            }
-                            .labelsHidden()
-                            .pickerStyle(.menu)
-                            .fixedSize()
-                        }
-                        if clearsSpan == .custom {
-                            DatePicker("Start date and time", selection: $customStart, in: ...Date(),
-                                       displayedComponents: [.date, .hourAndMinute])
-                                .labelsHidden()
-                                .fixedSize()
-                        }
-                    }
-                    Pill("Clear") {
-                        browser.clearHistory(in: scopes.contains { $0.space == clearsIn } ? clearsIn : nil,
-                                             span: clearsSpan, since: clearsSpan == .custom ? customStart : nil)
-                        clearsIn = nil
-                        refresh()
-                        withAnimation(Motion.settle) { browser.recallMode = .history }
-                    }
-                }
-                Rule()
-                Line("Cookies and sign-ins", "Signs you out of every site") {
-                    Pill("Sign out of everything") { browser.clearSites() }
-                }
-                Rule()
-                Line("Cache", "Only what was fetched to draw pages") {
-                    Pill("Clear") { browser.clearCache() }
-                }
-            }
-            HStack {
-                Spacer()
-                Pill("Back") { withAnimation(Motion.settle) { browser.recallMode = .history } }
-            }
-        }
-        .transition(.opacity)
-    }
-
-    private var historyDetail: String {
-        let scope = clearsIn.flatMap { id in browser.historyScopes.first(where: { $0.space == id })?.name }
-        let place = scope.map { " in \($0)" } ?? ""
-        let period: String
-        switch clearsSpan {
-        case .lastHour: period = "in the last hour"
-        case .today: period = "today"
-        case .todayAndYesterday: period = "today and yesterday"
-        case .lastDay: period = "in the last 24 hours"
-        case .lastWeek: period = "in the last 7 days"
-        case .lastMonth: period = "in the last 30 days"
-        case .all: return scope == nil ? "Everywhere you have been" : "Where you have been\(place)"
-        case .custom: period = "since \(customStart.formatted(date: .abbreviated, time: .shortened))"
-        }
-        // History keeps one record per page: a page visited again in the range goes whole.
-        return "Pages visited\(place) \(period), and their earlier visits"
     }
 
     private func refresh() {

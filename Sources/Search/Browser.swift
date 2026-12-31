@@ -2640,12 +2640,6 @@ final class Browser: NSObject, ObservableObject {
 
     // MARK: - what is kept, and getting rid of it
 
-    enum RecallMode {
-        case history, clearing
-    }
-
-    // One state keeps closing History from leaving its clearing controls open.
-    @Published var recallMode: RecallMode?
     /// History, in a tab.
     var recalling: Bool {
         get { pageTab(.history) != nil }
@@ -2709,7 +2703,6 @@ final class Browser: NSObject, ObservableObject {
             return
         }
         recalling = true
-        recallMode = .clearing
     }
 
     /// Cookies, caches, local storage — everything a site left on this Mac,
@@ -2761,64 +2754,44 @@ final class Browser: NSObject, ObservableObject {
         announce("Cache cleared")
     }
 
-    /// `space`: nil for everywhere you have been, or a space for the
-    /// history it keeps alone, chosen in History's Clear… (see historyScopes).
-    /// `span`: how far back to clear (#1835), with a start date for Custom….
-    func clearHistory(in space: UUID? = nil, span: History.Span = .all, since custom: Date? = nil,
-                      now: Date = Date(), calendar: Calendar = .current) {
-        let cutoff = span.cutoff(now: now, calendar: calendar, custom: custom)
-        if span == .custom {
-            guard let cutoff, cutoff <= now else { return }
-        }
+    /// Permanently wipes all history (or a single space's history when `space`
+    /// is given), along with archived tabs, closed tabs and windows, link
+    /// choices, favicons, learned site searches, download addresses, and backups.
+    func clearHistory(in space: UUID? = nil) {
         SidePanelPages.shared.forgetKept()
         let all = Spaces.read(profile: profileID).map(\.id)
         let forgotten: [UUID]
         if let space {
-            Spaces.history(for: space).forget(since: cutoff)
+            Spaces.history(for: space).forget()
             // The spaces that write to that history: it alone, or the ones signed in together.
             forgotten = Spaces.ownsStore(space) ? [space] : all.filter { !Spaces.ownsStore($0) }
         } else {
             forgotten = all
             // Everywhere you have been: the signed-out spaces' own histories too.
-            for history in Spaces.histories(of: profileID) { history.forget(since: cutoff) }
+            for history in Spaces.histories(of: profileID) { history.forget() }
             // The tabs Search closed by itself are pages you have been to.
-            archive.clear(since: cutoff)
+            archive.clear()
             // And so are the tabs and windows you closed (#749): this
             // profile's windows, another profile being another browser.
             for browser in Browsers.all where browser.profileID == profileID {
-                browser.forgetClosed(since: cutoff)
+                browser.forgetClosed(since: nil)
             }
-            Browsers.forgetClosed(spaces: Set(all), since: cutoff)
-            ClosedWindows.forgetClosed(spaces: Set(all), since: cutoff)
+            Browsers.forgetClosed(spaces: Set(all), since: nil)
+            ClosedWindows.forgetClosed(spaces: Set(all), since: nil)
         }
-        if let cutoff {
-            // A partial clear: where files came from in the range, and the
-            // copies Backups kept of the rows of tabs from that day on.
-            Shared.forgetDownloadAddresses(of: profileID, since: cutoff)
-            Backups.wipe(since: cutoff, calendar: calendar)
-        } else {
-            // Where links went is a list of where you have been, too.
-            let choices = LinkChooser.cleared(prefs.linkChoices, spaces: Set(forgotten))
-            if choices != prefs.linkChoices { prefs.linkChoices = choices }
-            // The sites' icons are a list of where you have been, too, and so
-            // are the searches learned from sites visited (SiteSearch.swift).
-            // Every space shares them, so they go whichever history does.
-            Favicons.shared.forgetAll()
-            SiteSearch.forget()
-            Shared.forgetDownloadAddresses(of: profileID)
-            // The copies Backups keeps of every row of tabs are where you have
-            // been too: all of them go, whichever history was cleared.
-            Backups.wipe()
-        }
-        switch span {
-        case .lastHour: announce("Cleared the last hour")
-        case .today: announce("Cleared today's history")
-        case .todayAndYesterday: announce("Cleared today and yesterday")
-        case .lastDay: announce("Cleared the last 24 hours")
-        case .lastWeek: announce("Cleared the last 7 days")
-        case .lastMonth: announce("Cleared the last 30 days")
-        case .all, .custom: announce("History cleared")
-        }
+        // Where links went is a list of where you have been, too.
+        let choices = LinkChooser.cleared(prefs.linkChoices, spaces: Set(forgotten))
+        if choices != prefs.linkChoices { prefs.linkChoices = choices }
+        // The sites' icons are a list of where you have been, too, and so
+        // are the searches learned from sites visited (SiteSearch.swift).
+        // Every space shares them, so they go whichever history does.
+        Favicons.shared.forgetAll()
+        SiteSearch.forget()
+        Shared.forgetDownloadAddresses(of: profileID)
+        // The copies Backups keeps of every row of tabs are where you have
+        // been too: all of them go, whichever history was cleared.
+        Backups.wipe()
+        announce("History cleared")
     }
 
     /// The histories this window's spaces keep, for Clear…'s choice: the one
@@ -14617,7 +14590,6 @@ extension Browser {
             settingsPage = section
         }
         if page.kind == .passwords { relist() }
-        if page.kind == .history, pageTab(.history) == nil { recallMode = .history }
         let tab: Tab
         if let open = pageTab(page.kind) {
             tab = open

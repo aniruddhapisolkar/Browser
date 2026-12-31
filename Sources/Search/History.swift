@@ -487,56 +487,6 @@ final class History: ObservableObject {
         if first { save() } else { owed = true }
     }
 
-    /// How far back Clear History reaches: Safari's choices (#1835), then Brave's, and a custom start.
-    enum Span: String, CaseIterable, Identifiable {
-        case lastHour
-        case today
-        case todayAndYesterday
-        case lastDay
-        case lastWeek
-        case lastMonth
-        case all
-        case custom
-
-        var id: String { rawValue }
-
-        var title: String {
-            switch self {
-            case .lastHour: return "The last hour"
-            case .today: return "Today"
-            case .todayAndYesterday: return "Today and yesterday"
-            case .lastDay: return "Last 24 hours"
-            case .lastWeek: return "Last 7 days"
-            case .lastMonth: return "Last 30 days"
-            case .all: return "All history"
-            case .custom: return "Custom…"
-            }
-        }
-
-        /// The earliest moment cleared, or nil for all history or an unset custom date.
-        func cutoff(now: Date = Date(), calendar: Calendar = .current, custom: Date? = nil) -> Date? {
-            switch self {
-            case .lastHour:
-                return now.addingTimeInterval(-3600)
-            case .today:
-                return calendar.startOfDay(for: now)
-            case .todayAndYesterday:
-                let startOfToday = calendar.startOfDay(for: now)
-                return calendar.date(byAdding: .day, value: -1, to: startOfToday) ?? startOfToday.addingTimeInterval(-86_400)
-            case .lastDay:
-                return now.addingTimeInterval(-86_400)
-            case .lastWeek:
-                return calendar.date(byAdding: .day, value: -7, to: now) ?? now.addingTimeInterval(-7 * 86_400)
-            case .lastMonth:
-                return calendar.date(byAdding: .day, value: -30, to: now) ?? now.addingTimeInterval(-30 * 86_400)
-            case .all:
-                return nil
-            case .custom:
-                return custom
-            }
-        }
-    }
-
     func forget() {
         if loading != nil { duringLoad.append { $0.forget() } }
         visits = [:]

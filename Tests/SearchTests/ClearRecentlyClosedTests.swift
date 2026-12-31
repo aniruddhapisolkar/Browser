@@ -30,25 +30,6 @@ final class ClearRecentlyClosedTests: XCTestCase {
         }
     }
 
-    func testClearingARangeKeepsWhatWasClosedBefore() throws {
-        try withBrowser { browser, tabs in
-            let kept = try XCTUnwrap(tabs[1].address)
-            browser.close(tabs[1])
-            Thread.sleep(forTimeInterval: 0.02)
-            let cutoff = Date()
-            Thread.sleep(forTimeInterval: 0.02)
-            // A bulk close in the range goes whole.
-            browser.closeTabsBelow(browser.tabs[0])
-            XCTAssertEqual(browser.recentlyClosed.count, 2)
-
-            browser.clearHistory(span: .custom, since: cutoff, now: Date().addingTimeInterval(1))
-
-            XCTAssertEqual(browser.ghosts.map(\.url), [kept], "only the tab closed before the range stays")
-            browser.reopen()
-            XCTAssertTrue(browser.tabs.contains { $0.address == kept }, "⇧⌘T still brings back what wasn't cleared")
-        }
-    }
-
     func testClearingOneSpacesHistoryLeavesRecentlyClosed() throws {
         try withBrowser { browser, tabs in
             browser.close(tabs[1])

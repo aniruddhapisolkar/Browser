@@ -48,131 +48,32 @@ final class ClearHistorySpanTests: XCTestCase {
         try await super.tearDown()
     }
 
-    func testClearHistoryRangesRemoveOnlyMatchingVisitsAndArchivedTabs() throws {
+    func testClearHistoryWipesAllVisitsArchivedTabsAndBackups() throws {
         _ = NSApplication.shared
         let browser = Browser(record: WindowRecord())
         browsers.append(browser)
         browser.clearHistory()
 
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(secondsFromGMT: 0)!
-        // Today at 15:00 UTC: the archive keeps a month by the real clock,
-        // so a fixed day stops passing once it is a month old.
-        let today = calendar.startOfDay(for: Date())
-        let now = today.addingTimeInterval(15 * 3600)
-
-        let thirtyMinAgo = now.addingTimeInterval(-1800)          // 14:30 today (inside last hour)
-        let earlierToday = now.addingTimeInterval(-3 * 3600)      // 12:00 today (outside last hour, inside today)
-        let yesterday = today.addingTimeInterval(-6 * 3600)              // 18:00
-        let threeDaysAgo = today.addingTimeInterval((-3 * 24 + 10) * 3600)
-
+        let now = Date()
+        let old = now.addingTimeInterval(-3 * 86_400)
         let recentURL = URL(string: "https://recent.example/")!
-        let todayURL = URL(string: "https://today.example/")!
-        let yesterdayURL = URL(string: "https://yesterday.example/")!
         let olderURL = URL(string: "https://older.example/")!
 
-        browser.history.record(olderURL, title: "Older", at: threeDaysAgo)
-        browser.history.record(yesterdayURL, title: "Yesterday", at: yesterday)
-        browser.history.record(todayURL, title: "Today", at: earlierToday)
-        browser.history.record(recentURL, title: "Recent", at: thirtyMinAgo)
+        browser.history.record(olderURL, title: "Older", at: old)
+        browser.history.record(recentURL, title: "Recent", at: now)
+        browser.archive.add(olderURL, title: "Older", at: old)
+        browser.archive.add(recentURL, title: "Recent", at: now)
 
-        browser.archive.add(olderURL, title: "Older", at: threeDaysAgo)
-        browser.archive.add(yesterdayURL, title: "Yesterday", at: yesterday)
-        browser.archive.add(todayURL, title: "Today", at: earlierToday)
-        browser.archive.add(recentURL, title: "Recent", at: thirtyMinAgo)
+        let today = Backups.folder.appendingPathComponent(Backups.day(of: now), isDirectory: true)
+        let oldDay = Backups.folder.appendingPathComponent("2001-01-01", isDirectory: true)
+        for dir in [today, oldDay] { try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true) }
 
-        XCTAssertEqual(browser.history.everything().count, 4)
+        browser.clearHistory()
 
-        // 1. Clear "The last hour" — only 14:30 goes.
-        browser.clearHistory(span: .lastHour, now: now, calendar: calendar)
-        XCTAssertEqual(Set(browser.history.everything().map(\.url)), [todayURL, yesterdayURL, olderURL])
-        XCTAssertEqual(Set(browser.archive.listed(now: now).map(\.url)), [todayURL, yesterdayURL, olderURL])
-
-        // 2. Clear "Today" — 12:00 today goes, yesterday and 3 days ago stay.
-        browser.clearHistory(span: .today, now: now, calendar: calendar)
-        XCTAssertEqual(Set(browser.history.everything().map(\.url)), [yesterdayURL, olderURL])
-        XCTAssertEqual(Set(browser.archive.listed(now: now).map(\.url)), [yesterdayURL, olderURL])
-
-        // 3. Clear "Today and yesterday" — yesterday goes, 3 days ago stays.
-        browser.clearHistory(span: .todayAndYesterday, now: now, calendar: calendar)
-        XCTAssertEqual(Set(browser.history.everything().map(\.url)), [olderURL])
-        XCTAssertEqual(Set(browser.archive.listed(now: now).map(\.url)), [olderURL])
-
-        // 4. Clear "All history" — everything goes.
-        browser.clearHistory(span: .all, now: now, calendar: calendar)
         XCTAssertTrue(browser.history.everything().isEmpty)
         XCTAssertTrue(browser.archive.listed(now: now).isEmpty)
-    }
-
-    func testSpanCutoffsMatchSafariSemantics() throws {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(secondsFromGMT: 0)!
-        let now = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 11, day: 30, hour: 15, minute: 30)))
-
-        XCTAssertEqual(History.Span.lastHour.cutoff(now: now, calendar: calendar), now.addingTimeInterval(-3600))
-        XCTAssertEqual(History.Span.today.cutoff(now: now, calendar: calendar),
-                       calendar.date(from: DateComponents(year: 2026, month: 11, day: 30, hour: 0, minute: 0)))
-        XCTAssertEqual(History.Span.todayAndYesterday.cutoff(now: now, calendar: calendar),
-                       calendar.date(from: DateComponents(year: 2026, month: 11, day: 29, hour: 0, minute: 0)))
-        XCTAssertNil(History.Span.all.cutoff(now: now, calendar: calendar))
-    }
-
-    func testSpanTitlesMatchMenuOrder() {
-        XCTAssertEqual(History.Span.allCases.map(\.title), [
-            "The last hour", "Today", "Today and yesterday", "Last 24 hours",
-            "Last 7 days", "Last 30 days", "All history", "Custom…",
-        ])
-    }
-
-    func testDayWeekAndMonthCutoffsAcrossDaylightSavingTime() throws {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "America/Los_Angeles"))
-        // The clock advanced on March 8, between both calendar cutoffs and now.
-        let now = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 3, day: 9, hour: 15)))
-        let weekAgo = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 3, day: 2, hour: 15)))
-        let monthAgo = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 2, day: 7, hour: 15)))
-
-        XCTAssertEqual(History.Span.lastDay.cutoff(now: now, calendar: calendar), now.addingTimeInterval(-86_400))
-        XCTAssertEqual(History.Span.lastWeek.cutoff(now: now, calendar: calendar), weekAgo)
-        XCTAssertEqual(History.Span.lastMonth.cutoff(now: now, calendar: calendar), monthAgo)
-    }
-
-    func testCustomRangeClearsFromTheChosenStart() throws {
-        _ = NSApplication.shared
-        let browser = Browser(record: WindowRecord())
-        browsers.append(browser)
-        browser.clearHistory()
-        let now = Date(timeIntervalSince1970: 1_796_049_000)
-        let start = now.addingTimeInterval(-3600)
-        let older = try XCTUnwrap(URL(string: "https://older.example/"))
-        let atStart = try XCTUnwrap(URL(string: "https://at-start.example/"))
-        let recent = try XCTUnwrap(URL(string: "https://recent.example/"))
-        browser.history.record(older, title: "Older", at: start.addingTimeInterval(-1))
-        browser.history.record(atStart, title: "At start", at: start)
-        browser.history.record(recent, title: "Recent", at: now)
-
-        browser.clearHistory(span: .custom, since: start, now: now)
-
-        XCTAssertEqual(browser.history.everything().map(\.url), [older])
-    }
-
-    func testFutureOrMissingCustomStartClearsNothing() throws {
-        _ = NSApplication.shared
-        let browser = Browser(record: WindowRecord())
-        browsers.append(browser)
-        browser.clearHistory()
-        let now = Date(timeIntervalSince1970: 1_796_049_000)
-        let future = now.addingTimeInterval(60)
-        let recent = try XCTUnwrap(URL(string: "https://recent.example/"))
-        let clockAhead = try XCTUnwrap(URL(string: "https://clock-ahead.example/"))
-        browser.history.record(recent, title: "Recent", at: now)
-        browser.history.record(clockAhead, title: "Clock ahead", at: future)
-
-        browser.clearHistory(span: .custom, since: future, now: now)
-        XCTAssertEqual(Set(browser.history.everything().map(\.url)), [recent, clockAhead])
-
-        browser.clearHistory(span: .custom, now: now)
-        XCTAssertEqual(Set(browser.history.everything().map(\.url)), [recent, clockAhead])
+        XCTAssertFalse(FileManager.default.fileExists(atPath: today.path))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: oldDay.path))
     }
 
     /// A partial clear takes the Backups day folders from the cutoff's day
@@ -190,30 +91,13 @@ final class ClearHistorySpanTests: XCTestCase {
             try files.createDirectory(at: dir, withIntermediateDirectories: true)
             try Data("[]".utf8).write(to: dir.appendingPathComponent("windows.json"))
         }
-        let cutoff = try XCTUnwrap(History.Span.todayAndYesterday.cutoff(now: now, calendar: calendar))
+        let cutoff = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 11, day: 29, hour: 0)))
         Backups.wipe(since: cutoff, calendar: calendar)
         let left = try files.contentsOfDirectory(atPath: Backups.folder.path).sorted()
         XCTAssertEqual(left, ["2026-11-27", "2026-11-28", "deleted"])
 
         Backups.wipe(since: now.addingTimeInterval(-3600), calendar: calendar)
         XCTAssertEqual(try files.contentsOfDirectory(atPath: Backups.folder.path).sorted(), ["2026-11-27", "2026-11-28", "deleted"])
-    }
-
-    /// Clearing the last hour through the browser takes today's copies too.
-    func testClearingTheLastHourTakesTodaysBackups() throws {
-        _ = NSApplication.shared
-        let browser = Browser(record: WindowRecord())
-        browsers.append(browser)
-        let files = FileManager.default
-        let today = Backups.folder.appendingPathComponent(Backups.day(of: Date()), isDirectory: true)
-        let old = Backups.folder.appendingPathComponent("2001-01-01", isDirectory: true)
-        let latest = Backups.folder.appendingPathComponent("latest", isDirectory: true)
-        for dir in [today, old, latest] { try files.createDirectory(at: dir, withIntermediateDirectories: true) }
-        defer { try? files.removeItem(at: old) }
-        browser.clearHistory(span: .lastHour)
-        XCTAssertFalse(files.fileExists(atPath: today.path))
-        XCTAssertFalse(files.fileExists(atPath: latest.path))
-        XCTAssertTrue(files.fileExists(atPath: old.path))
     }
 
     /// A partial clear forgets where the files fetched since the cutoff came
