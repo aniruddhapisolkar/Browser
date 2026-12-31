@@ -83,12 +83,12 @@ final class PeekAddressTests: XCTestCase {
         XCTAssertTrue(browser.fieldOverPeek)
     }
 
-    func testCommandLOverAPeekWithTheFieldOnTheWindow() throws {
+    func testCommandLOverAPeekIgnoresRetiredWindowLayout() throws {
         let (browser, _, _, done) = try peeking(fieldOnWindow: true)
         defer { done() }
         browser.edit()
         XCTAssertEqual(browser.typed, peeked.absoluteString)
-        XCTAssertTrue(browser.fieldOnWindow)
+        XCTAssertFalse(browser.fieldOnWindow)
         XCTAssertTrue(browser.fieldOverPeek)
     }
 
