@@ -33,4 +33,20 @@ final class DownloadRegressionTests: XCTestCase {
         XCTAssertLessThanOrEqual(result.lastPathComponent.utf16.count, 255)
         XCTAssertTrue(result.lastPathComponent.hasSuffix(" 2.pdf"))
     }
+
+    func testReplaceNonfile() throws {
+        let files = FileManager.default
+        let root = files.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try files.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? files.removeItem(at: root) }
+
+        let link = root.appendingPathComponent("link")
+        let folder = root.appendingPathComponent("data", isDirectory: true)
+        try files.createSymbolicLink(at: link, withDestinationURL: root.appendingPathComponent("missing"))
+        try files.createDirectory(at: folder, withIntermediateDirectories: false)
+        for item in [link, folder] {
+            let target = Browser.clearing(item) { _ in XCTFail("Only a regular file may be removed") }
+            XCTAssertNotEqual(target.lastPathComponent, item.lastPathComponent)
+        }
+    }
 }

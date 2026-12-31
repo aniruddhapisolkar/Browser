@@ -14141,8 +14141,10 @@ extension Browser: WKDownloadDelegate {
         _ file: URL,
         remove: (URL) throws -> Void = { try FileManager.default.trashItem(at: $0, resultingItemURL: nil) }
     ) -> URL {
-        guard FileManager.default.fileExists(atPath: file.path) else { return file }
-        if (try? remove(file)) != nil, !FileManager.default.fileExists(atPath: file.path) { return file }
+        var info = stat()
+        guard lstat(file.path, &info) == 0 else { return file }
+        if (info.st_mode & Darwin.S_IFMT) == Darwin.S_IFREG, (try? remove(file)) != nil,
+           lstat(file.path, &info) != 0, errno == ENOENT { return file }
         return free(file.lastPathComponent, in: file.deletingLastPathComponent())
     }
 
