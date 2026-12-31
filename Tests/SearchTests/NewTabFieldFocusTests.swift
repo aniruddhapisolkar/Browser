@@ -520,7 +520,7 @@ final class NewTabFieldFocusTests: XCTestCase {
 
         prefs.splitView = true
         prefs.fieldOnWindow = false
-        prefs.newTabEveryTime = true
+        prefs.newTabEveryTime = false
         prefs.addressLine = false
 
         let window = NSWindow(
@@ -588,9 +588,10 @@ final class NewTabFieldFocusTests: XCTestCase {
                 try await Task.sleep(for: .milliseconds(300))
                 assertFieldFocused("[\(tag)] select existing blank while fieldShowing stayed true")
 
-                // 3. Switch from unfocused blank tab (focus handed off to another view) to another blank tab.
+                // 3. A reused blank must take focus even when the active ID stays the same.
                 prefs.floatingNewTab = false
                 let blank2 = browser.newTab()
+                XCTAssertTrue(blank2 === blank1)
                 try await Task.sleep(for: .milliseconds(300))
                 for current in findFields(in: content) { current.handedOff = true }
                 window.makeFirstResponder(otherControl)
@@ -598,7 +599,7 @@ final class NewTabFieldFocusTests: XCTestCase {
                 XCTAssertTrue(window.firstResponder === otherControl)
                 browser.select(blank1)
                 try await Task.sleep(for: .milliseconds(300))
-                assertFieldFocused("[\(tag)] select blank1 from unfocused blank2")
+                assertFieldFocused("[\(tag)] reselect unfocused blank")
 
                 // 4. Dismiss inline address-bar editing back to a blank tab's own field.
                 prefs.addressLine = true
@@ -612,7 +613,6 @@ final class NewTabFieldFocusTests: XCTestCase {
                 prefs.addressLine = false
 
                 // Clean up created blank tabs before next combo.
-                browser.close(blank2)
                 browser.close(blank1)
             }
         }

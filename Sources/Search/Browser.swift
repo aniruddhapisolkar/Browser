@@ -6989,7 +6989,12 @@ final class Browser: NSObject, ObservableObject {
         if suggesting != nil { suggesting = nil }
         // Back on a tab with the caret still in a box, the list may come again.
         looked = nil
-        guard tab.id != activeID else { return }
+        guard tab.id != activeID else {
+            // A blank can be reused without changing activeID. Explicitly
+            // selecting it again should restore the caret and keep the draft.
+            if tab.isBlank && !editing { focusRequest += 1 }
+            return
+        }
         // The AI panel is about the page it was opened on.
         if assisting != nil { closeAssistant() }
         // An extension's panel opened for one tab goes and comes with it.
