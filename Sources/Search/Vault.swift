@@ -472,7 +472,7 @@ enum Vault {
 
     static func host(of text: String) -> String {
         var value = text.trimmingCharacters(in: .whitespaces)
-        if !value.contains("://") { value = "https://" + value }
+        if !Engine.hasScheme(value) { value = "https://" + value }
         // A website's, and nothing else: an Android app's login in an export
         // (android://…@com.vendor.app/) names a package, which can read as a
         // domain somebody else owns — com.vendor.app, .shopping… — and would

@@ -99,4 +99,9 @@ final class ImportRegressionTests: XCTestCase {
         try Data(html.utf8).write(to: folder.appendingPathComponent("bookmarks.html"))
         XCTAssertEqual(try ImportFile.read(folder).bookmarks.first?.title, "Page")
     }
+
+    func testCallbackHost() throws {
+        XCTAssertEqual(Vault.host(of: "example.org/login?to=https://other.example/home"), "example.org")
+        XCTAssertEqual(Vault.host(of: "android://app.example"), "")
+    }
 }
