@@ -28,4 +28,12 @@ final class SiteRegressionTests: XCTestCase {
         let url = try XCTUnwrap(URL(string: "https://shop.example/find?ref=SEARCHWORDS&q=cat"))
         XCTAssertEqual(SiteSearch.words(in: url, searchedOn: site), "cat")
     }
+
+    func testZeroLimit() throws {
+        let site = SearchSite(name: "Shop", host: "shop.example", template: "https://shop.example/find?q=%s")
+
+        let url = try XCTUnwrap(URL(string: "https://shop.example/find?q=test"))
+        let row = History.Trace(key: "k", address: "", title: "", url: url, last: Date(), count: 1)
+        XCTAssertEqual(SiteSearch.pastSearches(on: site, in: [row], most: 0), [])
+    }
 }

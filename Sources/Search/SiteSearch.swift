@@ -176,7 +176,7 @@ enum SiteSearch {
     /// suggestions of its own (Reddit, GitHub) still has what you searched
     /// it for.
     static func pastSearches(on site: SearchSite, in traces: [History.Trace], most: Int = 50) -> [String] {
-        guard let shape = Shape(site.template) else { return [] }
+        guard most > 0, let shape = Shape(site.template) else { return [] }
         var seen: Set<String> = []
         var out: [String] = []
         for trace in traces {
