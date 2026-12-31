@@ -2209,7 +2209,7 @@ final class Preferences: ObservableObject {
     /// bool as launch reads them: any line, or none, is off, and that is
     /// written back.
     func reread() {
-        take(\.look, Look.saved)
+        take(\.look, "look", store.string(forKey: "look").flatMap(Look.init(rawValue:)), or: .dark)
         take(\.navigationLeft, store.bool(forKey: "toolbar.left"))
         take(\.compactStrip, store.bool(forKey: "tabs.compact"))
         take(\.sidebar, "sidebar", store.object(forKey: "sidebar") as? Bool,

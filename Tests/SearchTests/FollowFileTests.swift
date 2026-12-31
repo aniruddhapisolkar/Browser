@@ -66,14 +66,14 @@ final class FollowFileTests: XCTestCase {
         let prefs = Preferences()
         defer { ["sidebar.position", "look"].forEach(Store.settings.removeObject) }
         Store.settings.set("left", forKey: "sidebar.position")
-        Store.settings.set("dark", forKey: "look")
+        Store.settings.set("light", forKey: "look")
         prefs.reread()
         // A place a newer build offers, and a typo.
         Store.settings.set("middle", forKey: "sidebar.position")
         Store.settings.set("Dark", forKey: "look")
         prefs.reread()
         XCTAssertEqual(prefs.sidePosition, .left)
-        XCTAssertEqual(prefs.look, .dark)
+        XCTAssertEqual(prefs.look, .light)
         XCTAssertEqual(Store.settings.string(forKey: "sidebar.position"), "middle")
         XCTAssertEqual(Store.settings.string(forKey: "look"), "Dark")
     }
