@@ -755,15 +755,45 @@ struct SideBar: View {
 
     private var alignsGrid: Bool { arc && prefs.pinSize == .compact }
 
+    /// Vertical inset and corner fade for the hover rail so it aligns with
+    /// rounded page/card edges in both Glass and non-Glass views.
+    private var railBounds: (top: CGFloat, bottom: CGFloat, fade: CGFloat) {
+        if corner > 0 {
+            return (0, 0, corner + 14)
+        }
+        if onFrame {
+            let barShown = browser.bookmarksBarForTab && !prefs.sideBookmarks && !browser.bookmarks.isEmpty
+            let barHeight = barShown ? BookmarksBar.height : 0
+            let toolbarShown = prefs.toolbar && !browser.paneToolbarsShown
+            let top: CGFloat
+            if toolbarShown {
+                // On Glass, CardHead is clear so the page card begins below the
+                // toolbar (and bookmarks bar) with rounded top corners; without
+                // Glass, CardHead begins at cardGap with rounded top corners.
+                top = browser.glassy ? Metrics.cardGap + Toolbar.inCard + barHeight : Metrics.cardGap
+            } else {
+                top = barHeight > 0 ? barHeight : Metrics.cardGap
+            }
+            return (top, Metrics.cardGap, Metrics.cardRadius + 14)
+        }
+        return (0, 0, 0)
+    }
+
     /// The column's edge: pull it to make the column wider or narrower,
     /// double-click it to put it back. The whole edge takes the pointer; on
-    /// it, a small pill shows in the middle (see Grip) so the edge says it
-    /// can be taken before it is. Edge to edge, the pill sits on the page's
-    /// hairline; as cards, in the gap before the page.
+    /// it, a small pill shows in the middle (see Grip) alongside a subtle
+    /// thin rail so the edge says it can be taken before it is. Edge to
+    /// edge, the pill sits on the page's hairline; as cards, in the gap
+    /// before the page.
     private var edge: some View {
         let pulling = alignsGrid && grabbed != nil
         let accented = pulling && (arcDetent?.accented ?? false)
-        return EdgeGrip(lit: !pulling && (onEdge || grabbed != nil))
+        let lit = !pulling && (onEdge || grabbed != nil)
+        let rail = railBounds
+        return ZStack {
+            EdgeRail(lit: lit, top: rail.top, bottom: rail.bottom, fade: rail.fade, dark: colourScheme == .dark)
+            EdgeGrip(lit: lit)
+        }
             .frame(maxHeight: .infinity)
             .overlay {
                 if pulling {
@@ -4729,5 +4759,49 @@ extension SpaceButtons {
         let free = width - 2 * 10 + 2 - CGFloat(doors) * (26 + 2) - (20 + 2)
         let each = (prefs.spaceDots ? dotSlot : 20) + 2
         return max(1, 1 + Int((max(0, free) / each).rounded(.down)))
+    }
+}
+
+/// A subtle 1pt vertical rail that lights up along the sidebar edge
+/// alongside EdgeGrip on hover or drag. Where the edge meets rounded
+/// corners (cards in Glass or non-Glass view, or a floating sidebar), it
+/// fades out smoothly at both ends instead of cutting off past the curve.
+private struct EdgeRail: View {
+    let lit: Bool
+    let top: CGFloat
+    let bottom: CGFloat
+    let fade: CGFloat
+    let dark: Bool
+
+    var body: some View {
+        GeometryReader { geo in
+            let height = max(0, geo.size.height - top - bottom)
+            let end = height > 0 ? min(0.5, fade / height) : 0
+            Rectangle()
+                .fill(Palette.ink.opacity(dark ? 0.24 : 0.18))
+                .frame(width: 1, height: height)
+                .mask {
+                    if fade > 0, end > 0 {
+                        LinearGradient(
+                            stops: [
+                                .init(color: .clear, location: 0),
+                                .init(color: .white, location: end),
+                                .init(color: .white, location: 1 - end),
+                                .init(color: .clear, location: 1),
+                            ],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                    } else {
+                        Color.white
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                .padding(.top, top)
+        }
+        .opacity(lit ? 1 : 0)
+        .animation(Motion.quick, value: lit)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }
