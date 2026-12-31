@@ -40,7 +40,7 @@ struct Keep: Codable, Identifiable, Equatable {
     /// clipboard.
     static func address(of url: URL?) -> String? {
         guard let url, let scheme = url.scheme?.lowercased(), scheme == "http" || scheme == "https",
-              var parts = URLComponents(url: url, resolvingAgainstBaseURL: false)
+              url.host()?.isEmpty == false, var parts = URLComponents(url: url, resolvingAgainstBaseURL: false)
         else { return nil }
         parts.user = nil
         parts.password = nil
@@ -155,7 +155,12 @@ final class Loot: ObservableObject {
               let list = try? JSONDecoder().decode([Keep].self, from: data)
         else { return }
         var paths = Set<String>()
-        kept = Array(list.filter { paths.insert($0.path).inserted }.prefix(50))
+        kept = Array(list.filter { paths.insert($0.path).inserted }.prefix(50)).map { entry in
+            var row = entry
+            row.address = Keep.address(of: row.address.flatMap { URL(string: $0) })
+            return row
+        }
+        if kept != list { save() }
     }
 
     private func save() {

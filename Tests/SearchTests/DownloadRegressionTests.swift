@@ -108,4 +108,21 @@ final class DownloadRegressionTests: XCTestCase {
         try JSONEncoder().encode(rows).write(to: file)
         XCTAssertEqual(Loot(file: file).kept.count, 50)
     }
+
+    func testOldAddress() throws {
+        let files = FileManager.default
+        let root = files.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try files.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? files.removeItem(at: root) }
+        let file = root.appendingPathComponent("downloads.json")
+        defer { Disk.drain() }
+
+        let rows = ["https://u:p@example.org/x", "data:text/plain,test", "https:/invalid"].enumerated().map {
+            Keep(name: "file", from: "", path: "/tmp/" + String($0.offset), date: Date(), address: $0.element)
+        }
+        try JSONEncoder().encode(rows).write(to: file)
+        XCTAssertEqual(Loot(file: file).kept.compactMap { $0.address }, ["https://example.org/x"])
+        Disk.drain()
+        XCTAssertFalse(try String(contentsOf: file, encoding: .utf8).contains("u:p"))
+    }
 }
