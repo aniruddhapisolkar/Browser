@@ -97,4 +97,18 @@ final class RecoveryRegressionTests: XCTestCase {
         XCTAssertFalse(Backups.keeps("session-cookies-personal.json"))
         XCTAssertTrue(Backups.keeps("session-" + UUID().uuidString + ".json"))
     }
+
+    func testRepeatedQuarantine() throws {
+        let files = FileManager.default
+        let root = files.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try files.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? files.removeItem(at: root) }
+        let file = root.appendingPathComponent("tabs.json")
+        for n in 1...4 {
+            try Data(String(n).utf8).write(to: file)
+            Store.quarantine(file)
+        }
+        XCTAssertFalse(files.fileExists(atPath: file.path))
+        XCTAssertEqual(try files.contentsOfDirectory(atPath: root.path).count, 4)
+    }
 }

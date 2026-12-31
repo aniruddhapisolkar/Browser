@@ -224,9 +224,16 @@ enum Store {
     static func quarantine(_ file: URL) {
         guard FileManager.default.fileExists(atPath: file.path) else { return }
         let stamp = Int(Date().timeIntervalSince1970)
-        let aside = file.deletingLastPathComponent()
-            .appendingPathComponent("\(file.deletingPathExtension().lastPathComponent).unreadable-\(stamp).json")
-        try? FileManager.default.moveItem(at: file, to: aside)
+        let prefix = "\(file.deletingPathExtension().lastPathComponent).unreadable-\(stamp)"
+        let folder = file.deletingLastPathComponent()
+        let aside = folder.appendingPathComponent(prefix + ".json")
+        do {
+            try FileManager.default.moveItem(at: file, to: aside)
+        } catch CocoaError.fileWriteFileExists {
+            try? FileManager.default.moveItem(at: file, to: folder.appendingPathComponent("\(prefix)-\(UUID()).json"))
+        } catch {
+            return
+        }
     }
 
     /// What a file that holds the shape of somebody's browser — spaces,
