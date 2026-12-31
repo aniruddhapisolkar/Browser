@@ -40,4 +40,11 @@ final class ImportRegressionTests: XCTestCase {
         let node = Bookmark(title: "Example &#42;", url: "https://example.org/", children: nil)
         XCTAssertEqual(BookmarksFile.parse(BookmarksFile.html([node])).first?.title, node.title)
     }
+
+    func testBookmarkExportCredentials() throws {
+        let node = Bookmark(title: "Example", url: "https://me:secret@example.org/", children: nil)
+        let html = BookmarksFile.html([node])
+        XCTAssertFalse(html.contains("secret"))
+        XCTAssertEqual(BookmarksFile.parse(html).first?.url, "https://example.org/")
+    }
 }

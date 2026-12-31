@@ -225,7 +225,8 @@ enum BookmarksFile {
         func line(_ depth: Int, _ text: String) { out += String(repeating: "    ", count: depth) + text + "\n" }
         func write(_ nodes: [Bookmark], _ depth: Int) {
             for node in nodes {
-                if let url = node.url {
+                if let raw = node.url {
+                    guard let page = URL(string: raw), let url = Address.withoutCredentials(page)?.absoluteString else { continue }
                     line(depth, "<DT><A HREF=\"\(SpacesExport.escape(url))\">\(SpacesExport.escape(node.title))</A>")
                 } else {
                     line(depth, "<DT><H3>\(SpacesExport.escape(node.title))</H3>")
