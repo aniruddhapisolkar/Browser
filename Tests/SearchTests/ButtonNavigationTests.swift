@@ -11,7 +11,8 @@ final class ButtonNavigationTests: XCTestCase {
         super.setUp()
     }
 
-    private func click(_ markup: String, privateTab: Bool = false, opens: Bool = true) async throws {
+    private func click(_ markup: String, privateTab: Bool = false, opens: Bool = true,
+                       checkMedia: Bool = false) async throws {
         _ = NSApplication.shared
         let server = try LocalPageServer([
             "/page": .init(type: "text/html", body: """
@@ -40,6 +41,7 @@ final class ButtonNavigationTests: XCTestCase {
         XCTAssertEqual(opener.web.url, server.url("/page"))
         XCTAssertTrue(PopUnders.on(for: opener.web.url))
         let count = browser.tabs.count
+        if checkMedia { opener.stilled = true }
         XCTAssertTrue(PageHands.click(opener.web, at: [40, 40]))
         for _ in 0..<250 {
             if opens && browser.active?.web.url?.path == "/opened" && server.requests.contains("/opened") { break }
@@ -47,6 +49,7 @@ final class ButtonNavigationTests: XCTestCase {
             try await Task.sleep(for: .milliseconds(20))
         }
         XCTAssertEqual(opener.web.url, server.url("/page"))
+        if checkMedia { XCTAssertTrue(opener.stilled, "Opening a tab must preserve the opener's media state") }
         if opens {
             XCTAssertTrue(opener.blockedPopups.isEmpty, "Blocked: \(opener.blockedPopups)")
             XCTAssertEqual(browser.tabs.count, count + 1)
@@ -98,5 +101,9 @@ final class ButtonNavigationTests: XCTestCase {
         XCTAssertFalse(gesture.pressedControl(in: "page"))
         gesture.record(origin: "frame", kind: "input", pointer: true)
         XCTAssertFalse(gesture.pressedControl(in: "frame"))
+    }
+
+    func testNewTabLeavesSourceMediaPaused() async throws {
+        try await click(#"<a id="control" href="/opened" target="_blank">Open</a>"#, checkMedia: true)
     }
 }

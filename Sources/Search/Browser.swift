@@ -12265,7 +12265,9 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
         // A peek's or a small window's page as well, which is in no row:
         // tab(for:) left it without them, and without the blocker's say
         // for the site, until something else re-armed it (idea 1142).
-        if action.targetFrame?.isMainFrame ?? true, let tab = popupTab(for: webView) {
+        // A nil target requests a different view. Its own navigation will
+        // configure it. The opener keeps its scripts, blocker and media.
+        if action.targetFrame?.isMainFrame == true, let tab = popupTab(for: webView) {
             let host = curtain.host(of: url)
             tab.arm(hiding: curtain.css(on: host), to: url)
             // And the blocker, on or off for where it is going.
