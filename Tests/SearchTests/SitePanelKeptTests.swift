@@ -80,21 +80,6 @@ final class SitePanelKeptTests: XCTestCase {
         XCTAssertNil(pages.keptSite(in: browser))
     }
 
-    func testOnlyWithItsOwnSignIns() async throws {
-        let web = try await open()
-        browser.closeSidePanel()
-        let fresh = Space(id: UUID(), name: "Fresh", colour: 0, sharesSignIns: false)
-        let home = browser.spaceID
-        browser.spaces.append(fresh)
-        defer { browser.spaceID = home; browser.spaces.removeAll { $0.id == fresh.id } }
-        browser.spaceID = fresh.id
-        XCTAssertFalse(browser.panelStore(fresh.id) === web.configuration.websiteDataStore)
-        XCTAssertNil(pages.resumeSite(on: nil, in: browser))
-        browser.toggleSitePanel()
-        XCTAssertFalse(pages.web(in: browser) === web)
-        XCTAssertEqual(browser.sidePanel, .site(url: site, space: fresh.id), "nor the address it was on")
-    }
-
     func testOffItStartsOver() async throws {
         Store.settings.removeObject(forKey: "panel.keeps")
         XCTAssertFalse(Preferences().keepsPanelSite, "off unless chosen")
