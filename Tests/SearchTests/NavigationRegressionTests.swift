@@ -114,4 +114,13 @@ final class NavigationRegressionTests: XCTestCase {
         XCTAssertNil(History.finishedPlace("example.org/name?q=x", among: [option]))
         XCTAssertEqual(History.finishedPlace("EXAMPLE.org/Name?q=X", among: [option]), url)
     }
+
+    func testHistoryFilter() throws {
+        let history = History(file: "more-\(UUID()).json", read: { _ in nil })
+        defer { history.retire() }
+        history.settleLoad()
+
+        history.record(try XCTUnwrap(URL(string: "https://example.org/a")), title: "Example")
+        XCTAssertEqual(history.everything(matching: "\nExample\n").count, 1)
+    }
 }

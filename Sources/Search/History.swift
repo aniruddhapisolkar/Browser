@@ -560,7 +560,7 @@ final class History: ObservableObject {
     }
 
     func everything(matching typed: String = "") -> [Trace] {
-        let needle = typed.trimmingCharacters(in: .whitespaces).lowercased()
+        let needle = typed.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         return visits.values
             // Every visit to a page also credits its domain, so the address
             // field can offer the front door. Those credits have no title of
