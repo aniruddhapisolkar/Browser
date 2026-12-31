@@ -205,7 +205,7 @@ enum Arc {
 
     /// A web address, with any password in it left behind.
     static func page(_ text: String?) -> URL? {
-        guard let text, var parts = URLComponents(string: text),
+        guard let text, var parts = URLComponents(string: text), parts.host?.isEmpty == false,
               let scheme = parts.scheme?.lowercased(), scheme == "http" || scheme == "https"
         else { return nil }
         parts.user = nil

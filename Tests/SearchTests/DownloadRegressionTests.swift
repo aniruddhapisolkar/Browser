@@ -125,4 +125,9 @@ final class DownloadRegressionTests: XCTestCase {
         Disk.drain()
         XCTAssertFalse(try String(contentsOf: file, encoding: .utf8).contains("u:p"))
     }
+
+    func testArcHost() throws {
+        XCTAssertNil(Arc.page("https:/missing"))
+        XCTAssertEqual(Arc.page("HTTPS://example.org/path")?.host(), "example.org")
+    }
 }
