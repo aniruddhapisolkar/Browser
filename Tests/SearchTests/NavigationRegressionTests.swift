@@ -55,4 +55,16 @@ final class NavigationRegressionTests: XCTestCase {
             XCTAssertNil(Address.otherApp(from: text) { _ in XCTFail("Invalid link"); return nil })
         }
     }
+
+    func testEmptyAuthority() throws {
+        _ = NSApplication.shared
+        let browser = Browser(record: WindowRecord())
+        defer { browser.closeAll() }
+
+        for text in ["https:///private", "http://?q=private", "https://"] {
+            XCTAssertNil(Address.url(from: text))
+            XCTAssertNil(browser.destination(for: text))
+        }
+        XCTAssertNotNil(Address.url(from: "file:///tmp/file"))
+    }
 }

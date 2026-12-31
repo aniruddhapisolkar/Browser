@@ -523,6 +523,8 @@ final class Browser: NSObject, ObservableObject {
         if let site { return site.url(for: typed) }
         guard !Address.mixedWebAddress(typed) else { return nil }
         if let url = Address.file(from: typed) ?? Address.url(from: typed) { return url }
+        let prefix = typed.trimmingCharacters(in: .whitespacesAndNewlines).prefix(8).lowercased()
+        guard !prefix.hasPrefix("https://"), !prefix.hasPrefix("http://") else { return nil }
         if let (keyword, rest) = Keyword.match(typed, in: prefs.keywords),
            let url = Engine.url(for: rest, template: keyword.template) {
             return url

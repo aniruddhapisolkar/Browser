@@ -66,8 +66,11 @@ enum Address {
         if let split = text.range(of: "://"),
            !text[..<split.lowerBound].contains(where: { "/?#".contains($0) }) {
             let scheme = text[..<split.lowerBound].lowercased()
-            guard ours.contains(scheme) else { return nil }
-            return URL(string: text)
+            guard ours.contains(scheme), let page = URL(string: text) else { return nil }
+            if scheme == "http" || scheme == "https" {
+                guard page.host()?.isEmpty == false else { return nil }
+            }
+            return page
         }
         if text.lowercased().hasPrefix("about:") || text.lowercased().hasPrefix("data:") {
             return URL(string: text)
