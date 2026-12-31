@@ -98,6 +98,8 @@ final class HistoryClickTests: XCTestCase {
         NSApp.setActivationPolicy(.prohibited)
         let browser = Browser(record: WindowRecord())
         browsers.append(browser)
+        // Earlier web tests may have added visits to the temporary profile.
+        browser.history.forget()
         browser.recalling = true
         browser.select(try XCTUnwrap(browser.pageTab(.settings), "History, inside the Settings tab"))
         let first = URL(string: "https://example.invalid/alpha")!

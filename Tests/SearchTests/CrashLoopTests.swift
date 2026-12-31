@@ -114,6 +114,8 @@ final class CrashLoopTests: XCTestCase {
         let (server, browser) = try start()
         defer { server.stop(); browser.closeAll() }
         let source = browser.benchOpen(server.url("/"))
+        // benchOpen does not select its page. A background peek defers recovery.
+        browser.activeID = source.id
         browser.peek(server.url("/"), from: source)
         let peek = try XCTUnwrap(browser.peekTab)
         defer { browser.closePeek() }
@@ -143,6 +145,8 @@ final class CrashLoopTests: XCTestCase {
         browser.prefs.peekStays = true
         defer { browser.prefs.peekStays = peekStays }
         let source = browser.benchOpen(server.url("/"))
+        // benchOpen does not select its page. A background peek defers recovery.
+        browser.activeID = source.id
         browser.peek(server.url("/"), from: source)
         let peek = try XCTUnwrap(browser.peekTab)
         defer { browser.closePeek() }

@@ -110,7 +110,16 @@ final class ClosedWindowsHistoryTests: XCTestCase {
         guard let entry = ClosedWindows.all(profileID: profile).first else {
             return XCTFail("expected a closed window to restore")
         }
+        // Pin definitions belong to the space. A row alone may refer to
+        // a pin that has since been unpinned in another window.
+        let owner = Browser(record: WindowRecord(), websitePopup: true)
+        defer { owner.closeAll() }
+        let oldPins = Pins.defs(entry.record.space)
+        let pins = [PinDef(id: UUID(), letter: "p", home: "https://pinned.example", title: "Pinned", name: nil)]
+        Pins.set(entry.record.space, pins, from: owner)
+        defer { Pins.set(entry.record.space, oldPins, from: owner) }
         let restored = Browser(record: entry.record)
+        defer { restored.closeAll() }
         XCTAssertEqual(restored.tabs.filter { $0.address?.absoluteString == "https://pinned.example" }.count, 1,
                         "the pinned tab comes back once, pinned — not again as a plain tab")
         XCTAssertEqual(restored.tabs.first { $0.address?.absoluteString == "https://pinned.example" }?.pin, "p")
