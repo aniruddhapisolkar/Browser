@@ -39,4 +39,20 @@ final class HistoryRegressionTests: XCTestCase {
         let url = try XCTUnwrap(URL(string: "https://example.org/"))
         XCTAssertEqual(Browser.markdownLink("A\r\n\r\nB", url), "[A B](https://example.org/)")
     }
+
+    func testNewestVisit() throws {
+        let history = History(file: "regression-\(UUID()).json", read: { _ in nil })
+        defer { history.retire() }
+        history.settleLoad()
+        let url = try XCTUnwrap(URL(string: "https://example.org/a"))
+        let time = Date()
+
+        let new = try XCTUnwrap(URL(string: "https://example.org/a#chapter"))
+        history.take(url, title: "Old", count: 4, last: time)
+        history.take(new, title: "New", count: 1, last: time.addingTimeInterval(15))
+        history.take(url, title: "Old", count: 3, last: time)
+        XCTAssertEqual(history.everything().first?.url, new)
+        XCTAssertEqual(history.everything().first?.title, "New")
+        XCTAssertEqual(history.everything().first?.count, 4)
+    }
 }

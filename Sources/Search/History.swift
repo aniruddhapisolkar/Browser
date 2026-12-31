@@ -426,10 +426,14 @@ final class History: ObservableObject {
             // The larger of the two, not their sum: the same browser brought
             // in again must not count every visit twice.
             seen.count = min(History.mostVisits, max(seen.count, count))
-            if last > seen.last { seen.last = last }
+            if last > seen.last {
+                seen.last = last
+                seen.url = url.absoluteString
+                if !title.isEmpty { seen.title = title }
+            }
             if seen.title.isEmpty { seen.title = title }
             visits[key] = seen
-            remember(seen, url: url)
+            remember(seen)
         } else {
             let visit = Visit(url: url.absoluteString, key: key, title: title, count: min(max(count, 0), History.mostVisits), last: last)
             visits[key] = visit
