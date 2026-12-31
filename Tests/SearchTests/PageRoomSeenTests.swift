@@ -20,7 +20,11 @@ final class PageRoomSeenTests: XCTestCase {
 
     func testAPageInTheRoomIsSeenAndOutOfItIsNot() async throws {
         _ = NSApplication.shared
+        // Other fixtures can leave this shared offscreen window ordered out.
+        let wasVisible = PageRoom.shared.window?.isVisible == true
         let room = PageRoom.shared.made()
+        room.orderBack(nil)
+        defer { if !wasVisible { room.orderOut(nil) } }
         let page = PageView(frame: NSRect(x: 0, y: 0, width: 800, height: 600), configuration: WKWebViewConfiguration())
         room.contentView?.addSubview(page)
         defer { page.removeFromSuperview() }

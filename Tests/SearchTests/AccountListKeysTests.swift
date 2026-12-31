@@ -175,7 +175,7 @@ final class AccountListKeysTests: XCTestCase {
         XCTAssertNil(browser.suggesting?.lit)
     }
 
-    func testReturnTakesTheRowLit() async throws {
+    func testReturnOnALegacyOfferCannotStartPairing() {
         let browser = browser()
         defer { browser.closeAll(); browser.prefs.applePasswords = false }
         browser.prefs.applePasswords = false
@@ -189,9 +189,46 @@ final class AccountListKeysTests: XCTestCase {
         XCTAssertEqual(browser.suggesting?.choices[browser.suggesting?.lit ?? 0], .offer)
         XCTAssertTrue(browser.takeLitChoice())
         XCTAssertNil(browser.suggesting)
-        XCTAssertTrue(browser.prefs.applePasswords, "as a click on the offer")
-        XCTAssertEqual(browser.applePairing?.tab, tab)
-        browser.endApplePairing(paired: false)
+        XCTAssertFalse(browser.prefs.applePasswords)
+        XCTAssertNil(browser.applePairing)
+        XCTAssertEqual(browser.applePasswords.state, .idle)
+    }
+
+    func testChangingFieldEligibilityRechecksTheAccounts() throws {
+        let browser = browser()
+        defer { browser.closeAll() }
+        let tab = browser.newTab()
+        let host = "login-\(UUID().uuidString.lowercased()).example.test"
+        tab.restore(url: try XCTUnwrap(URL(string: "https://\(host)/")), title: "Login")
+        browser.activeID = tab.id
+        guard Vault.save(host: host, user: "fixture", password: "synthetic") else {
+            throw XCTSkip("The test keychain is unavailable")
+        }
+        defer { _ = Vault.forget(host: host, user: "fixture") }
+        tab.fieldFocused(box, passwords: true, wide: false)
+        let offer = try XCTUnwrap(browser.suggestionShown)
+        XCTAssertEqual(offer.logins.map(\.user), ["fixture"])
+        XCTAssertTrue(offer.stillApplies(to: tab, active: browser.activeID))
+        tab.fieldFocused(box, passwords: false, wide: false)
+        XCTAssertNil(browser.suggestionShown)
+        tab.fieldFocused(box, passwords: true, wide: false)
+        XCTAssertEqual(browser.suggestionShown?.logins, offer.logins)
+    }
+
+    func testLoginChoicesExpireOnTabSwitchPortChangeOrNewDocument() throws {
+        let tab = Search.Tab(bench: true)
+        let url = try XCTUnwrap(URL(string: "https://mail.example.com/login"))
+        tab.restore(url: url, title: "Mail")
+        var up = list(on: tab.id)
+        up.page = url
+        up.document = tab.documentGeneration
+        XCTAssertTrue(up.stillApplies(to: tab, active: tab.id))
+        XCTAssertFalse(up.stillApplies(to: tab, active: UUID()))
+        tab.restore(url: try XCTUnwrap(URL(string: "https://mail.example.com:8443/login")), title: "Other")
+        XCTAssertFalse(up.stillApplies(to: tab, active: tab.id))
+        tab.restore(url: url, title: "Mail")
+        tab.didCommit()
+        XCTAssertFalse(up.stillApplies(to: tab, active: tab.id))
     }
 
     func testTheLightStaysOnItsRowAsRowsJoin() {

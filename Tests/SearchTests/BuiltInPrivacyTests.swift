@@ -43,4 +43,24 @@ final class BuiltInPrivacyTests: XCTestCase {
         HTTPSFirst.apply(to: prefs, for: try XCTUnwrap(URL(string: "http://example.com/?token=secret")))
         XCTAssertEqual(prefs.preferredHTTPSNavigationPolicy, .errorOnFailure)
     }
+
+    func testLocalHTTPFramesMustShareThePageOrigin() throws {
+        guard #available(macOS 15.2, *) else { throw XCTSkip("No WebKit HTTPS policy") }
+        let prefs = WKWebpagePreferences()
+        let frame = try XCTUnwrap(URL(string: "http://127.0.0.1:8000/frame"))
+        HTTPSFirst.applyLocalFrame(to: prefs, for: frame, in: URL(string: "http://127.0.0.1:8000/page"))
+        XCTAssertEqual(prefs.preferredHTTPSNavigationPolicy, .keepAsRequested)
+
+        prefs.preferredHTTPSNavigationPolicy = .userMediatedFallbackToHTTP
+        for page in ["http://127.0.0.1:8001", "http://localhost:8000", "https://127.0.0.1:8000",
+                     "http://example.com", "about:blank"] {
+            HTTPSFirst.applyLocalFrame(to: prefs, for: frame, in: URL(string: page))
+            XCTAssertEqual(prefs.preferredHTTPSNavigationPolicy, .userMediatedFallbackToHTTP, page)
+        }
+        HTTPSFirst.applyLocalFrame(to: prefs, for: frame, in: nil)
+        XCTAssertEqual(prefs.preferredHTTPSNavigationPolicy, .userMediatedFallbackToHTTP)
+        let remote = try XCTUnwrap(URL(string: "http://example.com"))
+        HTTPSFirst.applyLocalFrame(to: prefs, for: remote, in: remote)
+        XCTAssertEqual(prefs.preferredHTTPSNavigationPolicy, .userMediatedFallbackToHTTP)
+    }
 }

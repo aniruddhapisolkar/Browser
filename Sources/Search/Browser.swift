@@ -1299,6 +1299,17 @@ final class Browser: NSObject, ObservableObject {
         /// offered on, which a pick has to find still up, origin and all.
         var box: Int?
         var page: URL?
+        var document: UInt64?
+
+        /// Recheck before reading a secret, including after a biometric prompt.
+        @MainActor func stillApplies(to target: Tab, active: Tab.ID?) -> Bool {
+            guard active == tab, target.id == tab, document == target.documentGeneration,
+                  let origin = Tab.origin(of: page), origin == Tab.origin(of: target.pageAddress)
+            else { return false }
+            guard let frame else { return true }
+            return FormRelay.sameSiteFrame(scheme: frame.securityOrigin.protocol, host: frame.securityOrigin.host,
+                                           as: target.pageAddress)
+        }
         /// The row ↓ and ↑ have come to (`choices`, counted from 0), which
         /// Return takes as a click on it. None until an arrow is pressed:
         /// Return is the page's until then.
@@ -1336,14 +1347,14 @@ final class Browser: NSObject, ObservableObject {
     /// The page whose accounts were last looked up for the box the caret is
     /// in. The box reports where it is on every frame of a scroll so the
     /// list can follow it; the keychain is asked once per box, not per frame.
-    private var looked: (tab: Tab.ID, host: String, clear: Bool, name: Bool, wide: Bool, code: Bool, fill: Tab.Fill?)?
+    private var looked: (tab: Tab.ID, document: UInt64, host: String, clear: Bool, passwords: Bool, name: Bool, wide: Bool, code: Bool, fill: Tab.Fill?)?
     /// The frame `looked` was for, as CardGate names it ("page" for the
     /// page itself): a card box in a payment frame numbers its boxes from 1
     /// as the page does, and must not be taken for the page's.
     private var lookedFrame = "page"
     /// The sign-in box the caret is in, for a list that changes while it is
     /// there: the page's passkeys arrive when they arrive.
-    private var field: (tab: Tab.ID, spot: CGRect, passwords: Bool, name: Bool, code: Bool)?
+    private var field: (tab: Tab.ID, spot: CGRect, passwords: Bool, name: Bool, wide: Bool, code: Bool, fill: Tab.Fill?)?
     /// Counts the boxes Apple Passwords was asked about: an answer for a box
     /// the caret has left since is dropped.
     private var appleAsk = 0
@@ -1593,7 +1604,7 @@ final class Browser: NSObject, ObservableObject {
             return
         }
         lowering?.cancel()
-        field = (tab.id, spot, passwords, name, code)
+        field = (tab.id, spot, passwords, name, wide, code, fill)
         // Escape was for the box the caret was in; this is another, or the
         // same one come back to. The half second starts again.
         if let away = accountsAway, away.tab == tab.id, away.visit != tab.fieldVisit {
@@ -1617,7 +1628,8 @@ final class Browser: NSObject, ObservableObject {
         // a box with no accounts stays without, and the keychain isn't
         // asked again until the caret leaves.
         let frameKey = Self.gateFrame(tab.fieldFrame)?.origin ?? "page"
-        if let looked, looked.tab == tab.id, looked.host == host, looked.clear == inTheClear, looked.name == name,
+        if let looked, looked.tab == tab.id, looked.document == tab.documentGeneration,
+           looked.host == host, looked.clear == inTheClear, looked.passwords == passwords, looked.name == name,
            looked.wide == wide, looked.code == code, looked.fill == fill, lookedFrame == frameKey {
             // A keystroke in the box: the same accounts, narrowed.
             if var up = suggesting, up.tab == tab.id, up.spot != spot || up.typed != tab.fieldTyped {
@@ -1627,7 +1639,7 @@ final class Browser: NSObject, ObservableObject {
             }
             return
         }
-        looked = (tab.id, host, inTheClear, name, wide, code, fill)
+        looked = (tab.id, tab.documentGeneration, host, inTheClear, passwords, name, wide, code, fill)
         lookedFrame = frameKey
         if case let .generate(field, needsAccount) = fill {
             appleAsk += 1
@@ -1695,17 +1707,6 @@ final class Browser: NSObject, ObservableObject {
         // Alone it waits for the helper's answer (lookUpApple), so a list
         // doesn't come up with it and then grow.
         let open = appleHost != nil && apple.state == .paired
-        // Off, and nothing of Search's own for this site: the offer, once.
-        // The row already up under this box stays up while it is there.
-        let offer: String? = {
-            if let up = suggesting, up.tab == tab.id, let site = up.appleOffer, site == Vault.registrable(host) { return site }
-            return applePasswordsOffer.site(
-                for: .init(page: tab.pageAddress, privateTab: tab.shy, frameHost: tab.fieldFrameHost,
-                           passwords: passwords, kept: known.count),
-                .init(appleOn: prefs.applePasswords, fills: prefs.fillsPasswords,
-                      helper: ApplePasswordsOffer.benchHelper ?? ApplePasswordsOffer.helperHere,
-                      testRun: Store.testing, benchAsks: ApplePasswordsOffer.benchAsks))
-        }()
         appleAsk += 1
         // Asked only for the tab in front of you, in the window you are in.
         if let appleHost, apple.state == .paired, tab.built?.window?.isKeyWindow == true {
@@ -1736,17 +1737,17 @@ final class Browser: NSObject, ObservableObject {
             else { return [] }
             return CardKeeper.shelf.cards().filter { !$0.expiry.expired() }
         }()
-        guard !known.isEmpty || !passkeys.isEmpty || connect || offer != nil || !contacts.isEmpty || !cards.isEmpty else {
+        guard !known.isEmpty || !passkeys.isEmpty || connect || !contacts.isEmpty || !cards.isEmpty else {
             suggesting = nil
             return
         }
         let targetFrame = frame.flatMap { $0.isMainFrame ? nil : $0 }
         // What is under the pointer changed: the half second starts again.
         if let up = suggesting, up.tab == tab.id, up.logins == known, up.passkeys == passkeys, up.nameOnly == name,
-           up.appleConnect == connect, up.appleOpen == open, up.apple.isEmpty, up.wide == wide, up.appleOffer == offer,
+           up.appleConnect == connect, up.appleOpen == open, up.apple.isEmpty, up.wide == wide, up.appleOffer == nil,
            up.contacts == contacts, up.box == box, up.cards == cards,
            Self.gateFrame(up.frame)?.origin == Self.gateFrame(targetFrame)?.origin,
-           up.page == (contacts.isEmpty && cards.isEmpty ? nil : tab.pageAddress) {
+           up.page == tab.pageAddress, up.document == tab.documentGeneration {
             suggesting?.spot = spot
             suggesting?.frame = targetFrame
             suggesting?.typed = tab.fieldTyped
@@ -1754,10 +1755,9 @@ final class Browser: NSObject, ObservableObject {
         }
         suggesting = Suggesting(tab: tab.id, spot: spot, logins: known, passkeys: passkeys, host: host, clear: inTheClear,
                                 nameOnly: name, appleHost: appleHost, appleConnect: connect, appleOpen: open,
-                                appleOffer: offer, wide: wide,
+                                wide: wide,
                                 contacts: contacts, cards: cards, frame: targetFrame, box: box,
-                                page: contacts.isEmpty && cards.isEmpty ? nil : tab.pageAddress, typed: tab.fieldTyped)
-        if let offer { applePasswordsOffer.shown(on: offer) }
+                                page: tab.pageAddress, document: tab.documentGeneration, typed: tab.fieldTyped)
     }
 
     private func canGenerate(in tab: Tab, host: String) -> Bool {
@@ -1954,7 +1954,8 @@ final class Browser: NSObject, ObservableObject {
         else { return }
         pickedInto = tab.id
         if list.nameOnly {
-            tab.fillName(apple.user, in: frame) { [weak self] worked in
+            guard let page = tab.pageAddress else { return }
+            tab.fillName(apple.user, onlyOn: page, in: frame) { [weak self] worked in
                 if !worked { self?.announce("Couldn't find the sign-in fields anymore") }
             }
             return
@@ -2043,22 +2044,18 @@ final class Browser: NSObject, ObservableObject {
         else { return }
         suggesting = nil
         looked = nil
-        guard !applePasswords.openApp(searching: host), !Store.testing,
+        guard prefs.applePasswords, !applePasswords.openApp(searching: host), !Store.testing,
               let app = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.Passwords")
         else { return }
         NSWorkspace.shared.openApplication(at: app, configuration: NSWorkspace.OpenConfiguration())
     }
 
-    /// "Use your Apple passwords?" clicked: the switch turned on, as in
-    /// Settings › Passwords, and the pairing card where the list was. Once
-    /// paired, the caret goes back to the box and the accounts come up.
+    /// An old offer must never start the retired helper.
     func useApplePasswords() {
-        lowering?.cancel()
         guard let list = suggesting, list.appleOffer != nil, Date().timeIntervalSince(list.shown) > 0.5 else { return }
+        lowering?.cancel()
         offerAnswered = true
         suggesting = nil
-        prefs.applePasswords = true
-        beginApplePairing(on: list.tab, at: list.spot)
     }
 
     /// The offer's ✕: "don't offer again", anywhere. The rest of the list
@@ -2109,6 +2106,7 @@ final class Browser: NSObject, ObservableObject {
     private var pairingWatch: AnyCancellable?
 
     func beginApplePairing(on tab: Tab.ID, at spot: CGRect) {
+        guard prefs.applePasswords else { return }
         let apple = applePasswords
         applePairing = ApplePairing(tab: tab, spot: spot)
         pairingWatch = apple.$state
@@ -2148,15 +2146,11 @@ final class Browser: NSObject, ObservableObject {
         // The tab may have gone somewhere else while the list was up: a
         // redirect, a script. What was offered for one site is never put
         // into another's page.
-        let frame = list.frame
-        guard curtain.host(of: tab.pageAddress) == list.host,
-              (tab.pageAddress?.scheme?.lowercased() == "http") == list.clear,
-              frame.map({ FormRelay.sameSiteFrame(scheme: $0.securityOrigin.protocol, host: $0.securityOrigin.host, as: tab.pageAddress) }) ?? true
-        else { return }
+        guard list.logins.contains(login), list.stillApplies(to: tab, active: activeID), let page = list.page else { return }
         pickedInto = tab.id
         // A first step: the name alone, the password waits for its page.
         if list.nameOnly {
-            tab.fillName(login.user, in: frame) { [weak self] worked in
+            tab.fillName(login.user, onlyOn: page, in: list.frame) { [weak self] worked in
                 if !worked { self?.announce("Couldn't find the sign-in fields anymore") }
             }
             return
@@ -2165,12 +2159,12 @@ final class Browser: NSObject, ObservableObject {
         // secret is not even read until the owner has said yes, and a
         // cancel fills nothing.
         guard prefs.asksBeforeFilling else {
-            fill(login, into: tab, host: list.host, clear: list.clear, frame: frame)
+            fill(login, into: tab, from: list)
             return
         }
         Vault.FillProof.ask(list.host, shy: tab.shy) { [weak self, weak tab] ok in
             guard ok, let self, let tab else { return }
-            self.fill(login, into: tab, host: list.host, clear: list.clear, frame: frame)
+            self.fill(login, into: tab, from: list)
         }
     }
 
@@ -2178,16 +2172,14 @@ final class Browser: NSObject, ObservableObject {
     /// the keychain now, once it is picked (see `Vault.kept(for:)`). Asked
     /// again whether the tab is still on that site, since the Touch ID
     /// question may have stood a while; a page that moved on gets nothing.
-    private func fill(_ kept: Kept, into tab: Tab, host: String, clear: Bool, frame: WKFrameInfo? = nil) {
-        guard tabs.contains(where: { $0.id == tab.id }), curtain.host(of: tab.pageAddress) == host,
-              (tab.pageAddress?.scheme?.lowercased() == "http") == clear,
-              frame.map({ FormRelay.sameSiteFrame(scheme: $0.securityOrigin.protocol, host: $0.securityOrigin.host, as: tab.pageAddress) }) ?? true
-        else { return }
+    private func fill(_ kept: Kept, into tab: Tab, from list: Suggesting) {
+        guard tabs.contains(where: { $0 === tab }), list.stillApplies(to: tab, active: activeID),
+              let page = list.page else { return }
         guard let login = Vault.login(kept) else {
             announce("The keychain refused it")
             return
         }
-        tab.fill(user: login.user, password: login.password, onlyOn: tab.pageAddress, in: frame) { [weak self] worked in
+        tab.fill(user: login.user, password: login.password, onlyOn: page, in: list.frame) { [weak self] worked in
             guard worked else {
                 self?.announce("Couldn't find the sign-in fields anymore")
                 return
@@ -4432,7 +4424,8 @@ final class Browser: NSObject, ObservableObject {
                       tab.id == field.tab
                 else { return }
                 looked = nil
-                hang(from: tab, field.spot, passwords: field.passwords, name: field.name, code: field.code)
+                hang(from: tab, field.spot, passwords: field.passwords, name: field.name,
+                     wide: field.wide, code: field.code, fill: field.fill)
             }
             .store(in: &bag)
 
@@ -11756,29 +11749,6 @@ final class Browser: NSObject, ObservableObject {
         typed = ""
     }
 
-    /// Shift-Return, once Settings › Browsing › Shift-Return searches with
-    /// has an engine (#848): exactly what was typed, searched there. The
-    /// row picked, the ending offered, a site in the field and a site
-    /// shortcut are all passed over — the words go as they are, the way a
-    /// search for an address someone typed would. False, with none chosen,
-    /// leaves the key to Return.
-    @discardableResult
-    func submitToShiftEngine() -> Bool {
-        guard let engine = prefs.shiftEngine else { return false }
-        guard let url = Engine.url(for: typed, template: engine.template(custom: prefs.shiftCustom)) else {
-            refusals += 1
-            return true
-        }
-        let fromSwitcher = summoning && active?.isBlank == false
-        summoning = false
-        siteChip = nil
-        picked = nil
-        // Where Return goes from this field: a tab of its own, the peek or
-        // the page in front.
-        goFromField(to: url, fromSwitcher: fromSwitcher, aside: false, front: false, typedAddress: false)
-        return true
-    }
-
     /// Return. A row picked from the list wins; otherwise what the field was
     /// finishing for you wins; otherwise what you actually typed. If none of
     /// those is a place, nothing happens and the field says so.
@@ -12094,6 +12064,8 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
                                made: webView.configuration.mediaTypesRequiringUserActionForPlayback)
                 PrivacySignal.apply(to: preferences)
                 HTTPSFirst.apply(to: preferences, for: url, method: action.request.httpMethod)
+            } else if policy == .allow, action.targetFrame?.isMainFrame == false {
+                HTTPSFirst.applyLocalFrame(to: preferences, for: action.request.url, in: webView.url)
             }
             decisionHandler(Browser.staying(policy), preferences)
         }

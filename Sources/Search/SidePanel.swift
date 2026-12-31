@@ -853,8 +853,13 @@ private final class SitePanelDelegate: NSObject, ObservableObject, WKNavigationD
                  preferences: WKWebpagePreferences,
                  decisionHandler: @escaping (WKNavigationActionPolicy, WKWebpagePreferences) -> Void) {
         if navigationAction.shouldPerformDownload { return decisionHandler(.cancel, preferences) }
-        guard navigationAction.targetFrame?.isMainFrame == true else { return decisionHandler(.allow, preferences) }
         let url = navigationAction.request.url
+        guard navigationAction.targetFrame?.isMainFrame == true else {
+            if navigationAction.targetFrame != nil {
+                HTTPSFirst.applyLocalFrame(to: preferences, for: url, in: webView.url)
+            }
+            return decisionHandler(.allow, preferences)
+        }
         guard PanelSites.allowed(url) || url?.scheme?.lowercased() == "about" else { return decisionHandler(.cancel, preferences) }
         refreshStyleOnCommit = navigationAction.navigationType == .backForward
         prepareStyle(for: url, in: webView)

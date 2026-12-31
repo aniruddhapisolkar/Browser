@@ -107,6 +107,15 @@ enum HTTPSFirst {
         }
     }
 
+    /// WebKit starts each frame with the configuration's HTTPS policy.
+    /// Only extend a local HTTP page's exception to its own origin.
+    static func applyLocalFrame(to preferences: WKWebpagePreferences, for url: URL?, in page: URL?) {
+        guard #available(macOS 15.2, *), let url, let page,
+              url.scheme?.lowercased() == "http", local(url),
+              let origin = Tab.origin(of: url), origin == Tab.origin(of: page) else { return }
+        preferences.preferredHTTPSNavigationPolicy = .keepAsRequested
+    }
+
     static func local(_ url: URL) -> Bool {
         guard let host = url.host()?.lowercased() else { return true }
         if host == "localhost" || host.hasSuffix(".localhost") || host.hasSuffix(".test") || Address.lanName(host) {

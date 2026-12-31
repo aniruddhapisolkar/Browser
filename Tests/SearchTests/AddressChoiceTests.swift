@@ -2,7 +2,7 @@ import AppKit
 import XCTest
 @testable import Search
 
-/// A row clicked, ⇧Return and ⌘Return open the place where Return would from
+/// A row clicked and ⌘Return open the place where Return would from
 /// the same field: the peek, the page in front, or a tab of its own (#2771).
 /// No window is drawn, and nothing typed here leaves the Mac.
 @MainActor
@@ -11,7 +11,7 @@ final class AddressChoiceTests: XCTestCase {
     private let peeked = URL(string: "http://127.0.0.1:9/peeked")!
     private let visited = URL(string: "http://127.0.0.1:9/visited")!
     private let site = SearchSite(name: "Site", host: "site.example", template: "http://127.0.0.1:9/site?q=%s")
-    private let shifted = "http://127.0.0.1:9/shift?q=otters"
+    private let query = "http://127.0.0.1:9/main?q=otters"
     private var undo: [() -> Void] = []
     private var browser: Browser!
     private var home: Search.Tab!
@@ -32,8 +32,6 @@ final class AddressChoiceTests: XCTestCase {
         set(\.engine, .custom)
         set(\.customEngine, "http://127.0.0.1:9/main?q=%s")
         set(\.customSuggest, "http://127.0.0.1:9/suggest?q=%s")
-        set(\.shiftEngine, .custom)
-        set(\.shiftCustom, "http://127.0.0.1:9/shift?q=%s")
         browser = Browser(record: WindowRecord())
         browser.welcoming = false
         home = tab(page)
@@ -88,13 +86,13 @@ final class AddressChoiceTests: XCTestCase {
         XCTAssertFalse(browser.editing)
     }
 
-    func testShiftReturnOverAPeekChangesThePeek() throws {
+    func testDefaultSearchOverAPeekChangesThePeek() throws {
         browser.peek(peeked, from: home)
         let peek = try XCTUnwrap(browser.peekTab)
         browser.edit()
         browser.typed = "otters"
-        XCTAssertTrue(browser.submitToShiftEngine())
-        XCTAssertEqual(peek.address?.absoluteString, shifted)
+        browser.submit()
+        XCTAssertEqual(peek.address?.absoluteString, query)
         XCTAssertEqual(home.address, page, "the page under it stays")
         XCTAssertTrue(browser.peekInFront)
     }
@@ -114,24 +112,24 @@ final class AddressChoiceTests: XCTestCase {
 
     // MARK: - in ⌘K
 
-    func testShiftReturnInTabSearchLeavesThePage() {
+    func testDefaultSearchInTabSearchLeavesThePage() {
         browser.summon()
         browser.typed = "otters"
-        XCTAssertTrue(browser.submitToShiftEngine())
+        browser.submit()
         XCTAssertEqual(home.address, page)
         XCTAssertEqual(browser.tabs.count, 2)
         XCTAssertNotEqual(browser.activeID, home.id)
-        XCTAssertEqual(browser.active?.address?.absoluteString, shifted)
+        XCTAssertEqual(browser.active?.address?.absoluteString, query)
     }
 
-    func testShiftReturnInTabSearchOnAnEmptyTabSearchesThere() {
+    func testDefaultSearchInTabSearchOnAnEmptyTabSearchesThere() {
         let empty = emptyInFront()
         browser.summon()
         browser.typed = "otters"
-        XCTAssertTrue(browser.submitToShiftEngine())
+        browser.submit()
         XCTAssertEqual(browser.activeID, empty.id)
         XCTAssertEqual(browser.tabs.count, 2)
-        XCTAssertEqual(empty.address?.absoluteString, shifted)
+        XCTAssertEqual(empty.address?.absoluteString, query)
     }
 
     func testAnOwnPageClickedInTabSearchHasATabOfItsOwn() throws {

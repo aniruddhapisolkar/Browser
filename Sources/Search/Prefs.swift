@@ -798,13 +798,6 @@ final class Preferences: ObservableObject {
     @Published var customSuggest: String {
         didSet { store.set(customSuggest, forKey: "search.customSuggest") }
     }
-    /// Where Shift-Return in the address field sends the words instead of
-    /// the default engine (#848). Nil, as for anyone who never picks one:
-    /// Shift-Return is Return, as it always was.
-    var shiftEngine: Engine? { get { nil } set {} }
-    @Published var shiftCustom: String {
-        didSet { store.set(shiftCustom, forKey: "search.shiftCustom") }
-    }
     /// Shortcuts to a site's own search, ahead of the default engine (see
     /// Keyword.swift). Empty until someone adds one.
     @Published var keywords: [Keyword] {
@@ -1980,7 +1973,6 @@ final class Preferences: ObservableObject {
         engine = store.string(forKey: "search.engine").flatMap(Engine.init) ?? .standard
         customEngine = store.string(forKey: "search.custom") ?? ""
         customSuggest = store.string(forKey: "search.customSuggest") ?? ""
-        shiftCustom = store.string(forKey: "search.shiftCustom") ?? ""
         keywords = store.data(forKey: "search.keywords")
             .flatMap { try? JSONDecoder().decode([Keyword].self, from: $0) } ?? []
         tabsGive = Retired.off("tabs.give", store)

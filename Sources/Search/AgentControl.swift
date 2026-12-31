@@ -339,7 +339,7 @@ enum AgentRules {
     static func isClick(_ event: NSEvent?, on view: NSView?, in window: NSWindow?, after: TimeInterval) -> Bool {
         guard let event, let view, let window, view.window === window,
               [.leftMouseDown, .leftMouseUp].contains(event.type),
-              event.windowNumber == window.windowNumber, event.timestamp > after else { return false }
+              window.windowNumber > 0, event.window === window, event.timestamp > after else { return false }
         return view.bounds.contains(view.convert(event.locationInWindow, from: nil))
     }
 

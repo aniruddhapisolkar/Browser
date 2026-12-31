@@ -1255,17 +1255,6 @@ struct SettingsPanel: View {
         return "Words go to \(prefs.engine.name(custom: prefs.customEngine))"
     }
 
-    private var shiftDetail: String {
-        guard let engine = prefs.shiftEngine else {
-            return SettingsIndex.item("search.shift")?.detail ?? ""
-        }
-        guard engine == .custom else { return "Shift-Return sends what you typed to \(engine.title)" }
-        guard Engine.accepts(Engine.written(prefs.shiftCustom)) else {
-            return "An http or https address with %s where the words go. Until then, Google"
-        }
-        return "Shift-Return sends what you typed to \(engine.name(custom: prefs.shiftCustom))"
-    }
-
     /// Says so when a password manager extension has taken the saving over.
     private var savingDetail: String {
         if #available(macOS 15.4, *), let name = Extensions.of(browser.profileID).passwordSavingTakenBy {

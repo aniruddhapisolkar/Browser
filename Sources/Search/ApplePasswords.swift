@@ -280,6 +280,7 @@ final class ApplePasswords: ObservableObject {
             // real Passwords app. Tests hand in a helper of their own.
             guard !Store.testing else { throw Unavailable(errorDescription: "Apple's Passwords helper isn't run in a test") }
             guard #available(macOS 15.4, *) else { throw Unavailable(errorDescription: "Needs macOS 15.4 or later") }
+            guard prefs?.applePasswords == true else { throw Unavailable(errorDescription: "Apple Passwords is disabled") }
             guard let program = AppleHelper.program() else {
                 throw Unavailable(errorDescription: "Apple's Passwords helper isn't on this Mac")
             }

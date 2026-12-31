@@ -1887,9 +1887,7 @@ final class ApplePasswordsTests: XCTestCase {
 /// A helper made up in Swift: it pairs with `code`, keeps one account, and
 /// says what it was asked. The server's side of SRP-6a: B = kv + gᵇ,
 
-/// The code asked for where it is needed (Drice, 24 Oct): nothing runs the
-/// helper until you choose Connect, and the code goes into a card under the
-/// sign-in box instead of Settings, which goes once paired.
+/// Search's own password UI must work without starting an external provider.
 @MainActor
 final class ApplePairingTests: XCTestCase {
     override class func setUp() {
@@ -1915,337 +1913,75 @@ final class ApplePairingTests: XCTestCase {
         XCTAssertEqual(fake.handshakes, 1)
     }
 
-    func testCardPairsAndGoes() async throws {
-        let fake = FakeHelper(code: "246810")
+    func testLegacySettingsCannotStartPairingOrOfferAProvider() throws {
         let browser = Browser(record: WindowRecord())
         defer { browser.closeAll() }
-        browser.applePasswords = ApplePasswords(makeLink: { fake })
-        let tab = UUID()
-        browser.beginApplePairing(on: tab, at: CGRect(x: 10, y: 20, width: 200, height: 30))
-        XCTAssertEqual(browser.applePairing?.tab, tab)
-        try await settle { browser.applePasswords.state == .code }
-        XCTAssertEqual(fake.handshakes, 1)
-        // A second Connect while one is under way starts no other handshake.
-        browser.beginApplePairing(on: tab, at: .zero)
-        try await Task.sleep(nanoseconds: 50_000_000)
-        XCTAssertEqual(fake.handshakes, 1)
-        await browser.applePasswords.enter("246810")
-        XCTAssertEqual(browser.applePasswords.state, .paired)
-        try await settle { browser.applePairing == nil }
-        XCTAssertFalse(fake.stopped)
-    }
-
-    func testCancelStopsTheHelper() async throws {
         let fake = FakeHelper(code: "246810")
-        let browser = Browser(record: WindowRecord())
-        defer { browser.closeAll() }
         browser.applePasswords = ApplePasswords(makeLink: { fake })
-        browser.beginApplePairing(on: UUID(), at: .zero)
-        try await settle { browser.applePasswords.state == .code }
-        browser.endApplePairing(paired: false)
+        browser.prefs.applePasswords = true
+        browser.prefs.savesToApplePasswords = true
+        browser.prefs.generatesPasswords = true
+        ApplePasswordsOffer.benchAsks = true
+        ApplePasswordsOffer.benchHelper = true
+        defer {
+            ApplePasswordsOffer.benchAsks = false
+            ApplePasswordsOffer.benchHelper = nil
+        }
+        let (tab, spot) = try page(in: browser, "https://sso.example.test/login")
+        tab.fieldFocused(spot)
+        XCTAssertNil(browser.suggesting?.appleOffer)
+        XCTAssertFalse(browser.suggesting?.appleConnect ?? false)
+        tab.fieldFocused(spot, fill: .generate("new-password", needsAccount: false))
+        XCTAssertNil(browser.suggesting)
+        browser.beginApplePairing(on: tab.id, at: spot)
         XCTAssertNil(browser.applePairing)
-        XCTAssertEqual(browser.applePasswords.state, .idle)
-        XCTAssertTrue(fake.ended)
-        XCTAssertTrue(fake.stopped)
+        XCTAssertEqual(fake.handshakes, 0)
+        XCTAssertFalse(browser.prefs.applePasswords)
+        XCTAssertFalse(browser.prefs.savesToApplePasswords)
+        XCTAssertFalse(browser.prefs.generatesPasswords)
     }
 
-    func testCancelKeepsAPairingAlreadyMade() async throws {
-        let fake = FakeHelper(code: "246810")
+    func testCodeFieldsNeverAskTheHelper() throws {
         let browser = Browser(record: WindowRecord())
         defer { browser.closeAll() }
-        browser.applePasswords = ApplePasswords(makeLink: { fake })
-        await browser.applePasswords.connect()
-        await browser.applePasswords.enter("246810")
-        browser.beginApplePairing(on: UUID(), at: .zero)
-        browser.endApplePairing(paired: false)
-        XCTAssertEqual(browser.applePasswords.state, .paired)
-        XCTAssertFalse(fake.stopped)
-    }
-
-    func testStrongPasswordPickFillsBothFieldsAndWaitsForSave() async throws {
-        try await checkStrongPassword(.signup)
-    }
-
-    func testStrongPasswordChangeLeavesCurrentPasswordAndAsksToUpdate() async throws {
-        try await checkStrongPassword(.change)
-    }
-
-    func testNamelessChangeRequiresAnAccountChoiceBeforeUpdate() async throws {
-        try await checkStrongPassword(.choose)
-    }
-
-    func testNamelessChangeUsesTheAppleAccountPickedInThisForm() async throws {
-        try await checkStrongPassword(.autofill)
-    }
-
-    func testNamelessSignupAsksForAUsernameBeforeSaving() async throws {
-        try await checkStrongPassword(.enterNew)
-    }
-
-    func testNamelessSignupRechecksTheEnteredUsernameBeforeUpdating() async throws {
-        try await checkStrongPassword(.enterExisting)
-    }
-
-    // NoWindows prevents activation. Exercise the normal foreground-only lookup.
-    private final class FormWindow: NSWindow {
-        override var isKeyWindow: Bool { true }
-    }
-
-    private enum PasswordFlow { case signup, change, choose, autofill, enterNew, enterExisting }
-
-    private func checkStrongPassword(_ flow: PasswordFlow) async throws {
-        let changing = [.change, .choose, .autofill].contains(flow)
-        let nameless = flow != .signup && flow != .change
-        let picked = flow == .autofill
-        let updating = changing || flow == .enterExisting
-        guard #available(macOS 15.4, *) else { return }
-        let browser = Browser(record: WindowRecord())
-        let prefs = browser.prefs
-        let saved = (prefs.fillsPasswords, prefs.savesPasswords, prefs.applePasswords,
-                     prefs.savesToApplePasswords, prefs.generatesPasswords)
-        defer {
-            (prefs.fillsPasswords, prefs.savesPasswords, prefs.applePasswords,
-             prefs.savesToApplePasswords, prefs.generatesPasswords) = saved
-            browser.closeAll()
-        }
-        prefs.fillsPasswords = true
-        prefs.savesPasswords = true
-        prefs.applePasswords = true
-        prefs.savesToApplePasswords = true
-        prefs.generatesPasswords = true
-        let fake = FakeHelper(code: "246810")
-        if nameless {
-            fake.loginUsers = ["ada@example.test", "other@example.test"]
-        }
-        browser.applePasswords = ApplePasswords(makeLink: { fake })
-        await browser.applePasswords.connect()
-        await browser.applePasswords.enter(fake.code)
-        let tab = browser.newTab(), web = tab.web
-        web.frame = CGRect(x: 0, y: 0, width: 800, height: 600)
-        let window = FormWindow(contentRect: web.frame, styleMask: .titled, backing: .buffered, defer: false)
-        if nameless && changing { window.contentView = web }
-        defer { window.contentView = nil }
-        let user = updating ? "ada@example.test" : "new@example.test"
-        let current = changing ? "<input id=old type=password autocomplete=current-password value=original>" : ""
-        let name = nameless ? "" : "<input autocomplete=username value='\(user)'>"
-        web.loadHTMLString("""
-            <!doctype html><form onsubmit="event.preventDefault(); this.remove()">
-            \(name)
-            \(current)
-            <input id=p type=password autocomplete=new-password>
-            <input id=c type=password autocomplete=new-password>
-            <button>Join</button></form>
-            """, baseURL: URL(string: "https://example.test"))
-        try await settle { !web.isLoading }
-        if nameless { tab.gaveName("other@example.test") }
-        if picked {
-            _ = try await web.callAsyncJavaScript("document.getElementById('old').focus()", arguments: [:],
-                                                  in: nil, contentWorld: Web.world)
-            try await settle { browser.suggestionShown?.apple.contains { $0.user == user } == true }
-            let list = try XCTUnwrap(browser.suggestionShown)
-            let account = try XCTUnwrap(list.apple.first { $0.user == user })
-            let index = try XCTUnwrap(list.choices.firstIndex(of: .apple(account)))
-            for _ in 0...index { XCTAssertTrue(browser.moveChoice(by: 1)) }
-            XCTAssertTrue(browser.takeLitChoice())
-            try await settle { tab.appleFill?.user == user }
-        }
-        _ = try await web.callAsyncJavaScript("document.getElementById('p').focus()", arguments: [:],
-                                              in: nil, contentWorld: Web.world)
-        try await settle { browser.suggestionShown?.choices == [.generate] }
-        XCTAssertFalse(fake.commands.contains(6))
-        XCTAssertTrue(browser.moveChoice(by: 1))
-        XCTAssertTrue(browser.takeLitChoice())
-        let filled = try await web.callAsyncJavaScript("""
-            const p = document.getElementById('p'), c = document.getElementById('c');
-            const old = document.getElementById('old');
-            return !!p.value && p.value === c.value && (!old || old.value === expected);
-            """, arguments: ["expected": picked ? "made-up-secret" : "original"], in: nil, contentWorld: Web.world)
-        XCTAssertEqual(filled as? Bool, true)
-        XCTAssertNil(browser.offering)
-        _ = try await web.callAsyncJavaScript("document.querySelector('form').requestSubmit()",
-                                               arguments: [:], in: nil, contentWorld: Web.world)
-        try await settle { browser.offering != nil }
-        XCTAssertNil(fake.saveMessage)
-        if flow == .enterNew || flow == .enterExisting {
-            let entry = try XCTUnwrap(browser.offering)
-            XCTAssertTrue(entry.needsUsername)
-            browser.keepOffer(entry)
-            browser.identifyAppleAccount("  ", for: entry)
-            XCTAssertEqual(browser.offering, entry)
-            browser.identifyAppleAccount(" " + user + " ", for: entry)
-            try await settle { browser.offering?.login.user == user }
-            browser.identifyAppleAccount("other@example.test", for: entry)
-            XCTAssertNil(fake.saveMessage)
-        } else if flow == .choose {
-            let menu = try XCTUnwrap(browser.offering)
-            XCTAssertTrue(menu.login.user.isEmpty)
-            XCTAssertEqual(menu.accounts, fake.loginUsers)
-            browser.keepOffer(menu)
-            browser.selectAppleAccount("not-listed", for: menu)
-            XCTAssertEqual(browser.offering, menu)
-            browser.selectAppleAccount(user, for: menu)
-            browser.selectAppleAccount("other@example.test", for: menu)
-            browser.keepOffer(menu)
-            XCTAssertNil(fake.saveMessage)
-        }
-        XCTAssertEqual(browser.offering?.login.user, user)
-        XCTAssertEqual(browser.offering?.changed, updating)
-        XCTAssertNotEqual(browser.offering?.login.password, "original")
-        browser.keepOffer()
-        try await settle { fake.saveMessage != nil }
-        XCTAssertEqual(Array(fake.commands.suffix(3)), [4, 4, 6])
-        XCTAssertEqual(fake.commands.filter { $0 == 6 }.count, 1)
-        XCTAssertEqual(fake.commands.filter { $0 == 5 }.count, picked ? 1 : 0)
-    }
-
-    func testAppleSaveOfferUsesTheSubmittedOriginAndRequiresAChoice() async throws {
-        guard #available(macOS 15.4, *) else { return }
-        let fake = FakeHelper(code: "246810")
-        let browser = Browser(record: WindowRecord())
-        let prefs = browser.prefs
-        let saved = (prefs.savesPasswords, prefs.applePasswords, prefs.savesToApplePasswords)
-        defer {
-            (prefs.savesPasswords, prefs.applePasswords, prefs.savesToApplePasswords) = saved
-            browser.closeAll()
-        }
-        prefs.savesPasswords = true
-        prefs.applePasswords = true
-        prefs.savesToApplePasswords = false
-        browser.applePasswords = ApplePasswords(makeLink: { fake })
-        let (tab, _) = try page(in: browser, "https://finished.example.test/")
-        let origin = "https://login.example.test:8443"
-        func submit(_ user: String, origin: String?) {
-            let login = Login(host: "login.example.test", user: user, password: "synthetic-secret",
-                              used: nil, clear: origin == nil)
-            tab.onCredentials?(tab, login, origin, false, false)
-        }
-        submit("local-fixture", origin: origin)
-        XCTAssertEqual(browser.offering?.destination, .search)
-        browser.dropOffer()
-
-        prefs.savesToApplePasswords = true
-        submit("cleartext-fixture", origin: nil)
-        XCTAssertNil(browser.offering)
-        submit("new@example.test", origin: origin)
-        try await settle { browser.offering != nil }
-        XCTAssertEqual(browser.offering?.destination, .apple(origin: origin, tab: tab.id))
-        XCTAssertTrue(fake.commands.isEmpty, "An offer alone never starts pairing or writes")
-        await browser.applePasswords.connect()
-        await browser.applePasswords.enter(fake.code)
-        XCTAssertTrue(fake.commands.isEmpty, "Pairing alone never writes")
-        browser.keepOffer()
-        try await settle { browser.announcement == "Saved to Apple Passwords" }
-        XCTAssertEqual(fake.commands, [4, 6])
-        XCTAssertEqual(fake.asked.last?["NURL"] as? String, origin)
-
-        submit("ada@example.test", origin: origin)
-        try await settle { fake.commands == [4, 6, 4] }
-        XCTAssertNil(browser.offering, "An account kept by Apple has no new-account offer")
-    }
-
-    func testExistingAppleLoginAsksForAnUpdateEvenOnAnOrdinarySignIn() async throws {
-        guard #available(macOS 15.4, *) else { return }
-        let browser = Browser(record: WindowRecord())
-        let prefs = browser.prefs
-        let saved = (prefs.savesPasswords, prefs.applePasswords, prefs.savesToApplePasswords)
-        defer {
-            (prefs.savesPasswords, prefs.applePasswords, prefs.savesToApplePasswords) = saved
-            browser.closeAll()
-        }
-        prefs.savesPasswords = true
-        prefs.applePasswords = true
-        prefs.savesToApplePasswords = true
         let fake = FakeHelper(code: "246810")
         browser.applePasswords = ApplePasswords(makeLink: { fake })
-        let (tab, _) = try page(in: browser, "https://example.test/")
-        let login = Login(host: "example.test", user: "ada@example.test", password: "new-fixture", used: nil, clear: false)
-        let origin = "https://example.test"
-        tab.onCredentials?(tab, login, origin, false, false)
-        try await settle { browser.offering != nil }
-        let initial = try XCTUnwrap(browser.offering)
-        XCTAssertFalse(initial.changed)
-        await browser.applePasswords.connect()
-        await browser.applePasswords.enter(fake.code)
-        browser.keepOffer(initial)
-        try await settle { browser.offering?.changed == true }
-        browser.keepOffer(initial)
-        XCTAssertNil(fake.saveMessage)
-        browser.dropOffer()
-
-        tab.appleFill = AppleFill(host: login.host, user: login.user, password: login.password)
-        tab.onCredentials?(tab, login, origin, false, false)
-        XCTAssertNil(browser.offering)
-        tab.appleFill = nil
-        tab.onCredentials?(tab, login, origin, false, false)
-        try await settle { browser.offering?.changed == true }
-        XCTAssertNil(fake.saveMessage)
-        browser.keepOffer()
-        try await settle { browser.announcement == "Updated in Apple Passwords" }
-        XCTAssertEqual(fake.commands.filter { $0 == 6 }.count, 1)
+        for address in ["https://sso.example.test/otp", "http://sso.example.test/otp"] {
+            let (tab, spot) = try page(in: browser, address)
+            for wide in [true, false] {
+                tab.fieldFocused(spot, passwords: false, wide: wide, code: true)
+                XCTAssertNil(browser.suggesting)
+            }
+        }
+        XCTAssertTrue(fake.commands.isEmpty)
+        XCTAssertEqual(fake.handshakes, 0)
     }
 
-    func testWebKitPasswordChangeWaitsForConfirmation() async throws {
-        guard #available(macOS 15.4, *) else { return }
+    func testPasswordOffersStayInSearchAndRequireConfirmation() throws {
         let browser = Browser(record: WindowRecord())
-        let prefs = browser.prefs
-        let saved = (prefs.savesPasswords, prefs.applePasswords, prefs.savesToApplePasswords)
-        defer {
-            (prefs.savesPasswords, prefs.applePasswords, prefs.savesToApplePasswords) = saved
-            browser.closeAll()
-        }
-        prefs.savesPasswords = true
-        prefs.applePasswords = true
-        prefs.savesToApplePasswords = true
+        defer { browser.closeAll() }
         let fake = FakeHelper(code: "246810")
         browser.applePasswords = ApplePasswords(makeLink: { fake })
-        await browser.applePasswords.connect()
-        await browser.applePasswords.enter(fake.code)
-        let tab = browser.newTab(), web = tab.web
-        web.frame = CGRect(x: 0, y: 0, width: 800, height: 600)
-        web.loadHTMLString("""
-            <!doctype html><form onsubmit="event.preventDefault(); this.remove()">
-            <input autocomplete=username value="ada@example.test">
-            <input type=password autocomplete=current-password>
-            <input type=password autocomplete=new-password>
-            <input type=password autocomplete=new-password>
-            <button>Change password</button></form>
-            """, baseURL: URL(string: "https://example.test"))
-        try await settle { !web.isLoading }
-        _ = try await web.callAsyncJavaScript("""
-            const fields = document.querySelectorAll('input[type=password]');
-            fields.forEach((field, index) => {
-              field.value = index ? 'synthetic-new' : 'synthetic-old';
-              field.dispatchEvent(new Event('input', { bubbles: true }));
-            });
-            fields[0].form.requestSubmit();
-            """, arguments: [:], in: nil, contentWorld: Web.world)
-        try await settle { browser.offering != nil }
+        let (tab, _) = try page(in: browser, "https://login.example.test:8443")
+        let login = Login(host: "login.example.test", user: "local-fixture", password: "synthetic-secret",
+                          used: nil, clear: false)
+        tab.onCredentials?(tab, login, "https://login.example.test:8443", true, false)
+        XCTAssertNil(browser.offering, "An update alone must not create a new account")
+        tab.onCredentials?(tab, login, "https://login.example.test:8443", false, false)
         let offer = try XCTUnwrap(browser.offering)
-        XCTAssertTrue(offer.changed)
-        XCTAssertEqual(offer.login.password, "synthetic-new")
-        XCTAssertEqual(offer.destination, .apple(origin: "https://example.test", tab: tab.id))
-        XCTAssertNil(fake.saveMessage)
+        XCTAssertEqual(offer.destination, .search)
+        XCTAssertEqual(offer.login.user, login.user)
         browser.dropOffer()
-        browser.keepOffer(offer)
-        XCTAssertNil(fake.saveMessage)
+        XCTAssertNil(browser.offering)
+        XCTAssertTrue(fake.commands.isEmpty)
+        XCTAssertEqual(fake.handshakes, 0)
     }
 
-    func testWebKitSignInAndSignUpOfferNewAccountsToApple() async throws {
-        guard #available(macOS 15.4, *) else { return }
+    func testWebKitSignInAndSignUpOfferNewAccountsInSearch() async throws {
         let browser = Browser(record: WindowRecord())
-        let prefs = browser.prefs
-        let saved = (prefs.savesPasswords, prefs.applePasswords, prefs.savesToApplePasswords)
-        defer {
-            (prefs.savesPasswords, prefs.applePasswords, prefs.savesToApplePasswords) = saved
-            browser.closeAll()
-        }
-        prefs.savesPasswords = true
-        prefs.applePasswords = true
-        prefs.savesToApplePasswords = true
+        defer { browser.closeAll() }
         let fake = FakeHelper(code: "246810")
         browser.applePasswords = ApplePasswords(makeLink: { fake })
-        await browser.applePasswords.connect()
-        await browser.applePasswords.enter(fake.code)
         let origin = "https://login.example.test"
         for field in ["current-password", "new-password"] {
             let tab = browser.newTab(), web = tab.web
@@ -2276,121 +2012,12 @@ final class ApplePairingTests: XCTestCase {
             }
             XCTAssertTrue(submitted)
             try await settle { browser.offering?.login.user == field }
-            XCTAssertEqual(browser.offering?.destination, .apple(origin: origin, tab: tab.id))
-            browser.keepOffer()
-            try await settle { fake.asked.last?["NUSR"] as? String == field }
+            XCTAssertEqual(browser.offering?.destination, .search)
+            XCTAssertEqual(browser.offering?.login.password, "synthetic-secret")
+            browser.dropOffer()
         }
-        XCTAssertEqual(fake.commands, [4, 4, 6, 4, 4, 6])
-    }
-
-    /// The whole way, with no page: the caret in a box for a code, the
-    /// accounts under it, a pick, the code asked for.
-    func testACodeBoxHangsItsAccountsAndAPickAsksForTheCode() async throws {
-        let fake = FakeHelper(code: "246810")
-        let browser = Browser(record: WindowRecord())
-        defer { browser.closeAll(); browser.prefs.applePasswords = false }
-        browser.applePasswords = ApplePasswords(makeLink: { fake })
-        let (tab, spot) = try page(in: browser, "https://sso.example.test/otp")
-
-        // Off: nothing asked, nothing up.
-        browser.prefs.applePasswords = false
-        tab.onField?(tab, spot, false, false, true, true, nil)
-        XCTAssertNil(browser.suggesting)
+        XCTAssertTrue(fake.commands.isEmpty)
         XCTAssertEqual(fake.handshakes, 0)
-
-        // On, not paired: a row to connect, and the helper not yet run.
-        browser.prefs.applePasswords = true
-        tab.onField?(tab, spot, false, false, true, false, nil)
-        tab.onField?(tab, spot, false, false, true, true, nil)
-        XCTAssertEqual(browser.suggesting?.appleConnect, true)
-        XCTAssertEqual(browser.suggesting?.appleOffer, nil)
-        XCTAssertEqual(fake.handshakes, 0)
-
-        // Paired: the accounts, without their codes.
-        await browser.applePasswords.connect()
-        await browser.applePasswords.enter("246810")
-        tab.onField?(tab, nil, false, false, false, false, nil)
-        XCTAssertNil(browser.suggesting?.codes.first)
-        tab.onField?(tab, spot, false, false, true, true, nil)
-        try await settle { browser.suggesting?.codes.isEmpty == false }
-        let list = try XCTUnwrap(browser.suggesting)
-        XCTAssertEqual(list.codes.map(\.user), ["ada@example.test"])
-        XCTAssertEqual(list.logins, [])
-        XCTAssertTrue(list.wide, "a box that says so: the site's other hosts' codes come too")
-        XCTAssertEqual(list.spot, spot)
-        XCTAssertEqual(fake.commands, [16])
-
-        // A click on its way as the list came up is not a choice.
-        browser.choose(list.codes[0])
-        XCTAssertEqual(fake.commands, [16])
-        XCTAssertNotNil(browser.suggesting)
-        try await Task.sleep(nanoseconds: 550_000_000)
-        browser.choose(list.codes[0])
-        XCTAssertNil(browser.suggesting)
-        try await settle { fake.commands == [16, 17] }
-
-        // Picked: the list stays down until the caret leaves the box.
-        tab.onField?(tab, spot, false, false, true, true, nil)
-        XCTAssertNil(browser.suggesting)
-    }
-
-    /// A box only guessed to take a code: no row of its own, and only codes
-    /// kept for this very host. The helper's account here is example.test's.
-    func testAGuessedCodeBoxGetsThisHostsCodesAloneAndNoConnectRow() async throws {
-        let fake = FakeHelper(code: "246810")
-        let browser = Browser(record: WindowRecord())
-        defer { browser.closeAll(); browser.prefs.applePasswords = false }
-        browser.applePasswords = ApplePasswords(makeLink: { fake })
-        browser.prefs.applePasswords = true
-        let (sub, spot) = try page(in: browser, "https://sso.example.test/otp")
-
-        // Not paired: nothing up, and the helper not run.
-        sub.onField?(sub, spot, false, false, false, true, nil)
-        XCTAssertNil(browser.suggesting)
-        XCTAssertEqual(fake.handshakes, 0)
-
-        await browser.applePasswords.connect()
-        await browser.applePasswords.enter("246810")
-
-        // Another host of the site: asked, and not offered.
-        sub.onField?(sub, nil, false, false, false, false, nil)
-        sub.onField?(sub, spot, false, false, false, true, nil)
-        try await settle { fake.commands == [16] }
-        try await Task.sleep(nanoseconds: 50_000_000)
-        XCTAssertNil(browser.suggesting)
-
-        // This very host: offered, and a pick asks for the code.
-        let (own, _) = try page(in: browser, "https://example.test/otp")
-        own.onField?(own, spot, false, false, false, true, nil)
-        try await settle { browser.suggesting?.codes.isEmpty == false }
-        let list = try XCTUnwrap(browser.suggesting)
-        XCTAssertFalse(list.wide)
-        try await Task.sleep(nanoseconds: 550_000_000)
-        browser.choose(list.codes[0])
-        try await settle { fake.commands == [16, 16, 17] }
-    }
-
-    func testAnotherSitesCodeIsNotOfferedAndNotInAPrivateTabOrPlainHttp() async throws {
-        let fake = FakeHelper(code: "246810")
-        let browser = Browser(record: WindowRecord())
-        defer { browser.closeAll(); browser.prefs.applePasswords = false }
-        browser.applePasswords = ApplePasswords(makeLink: { fake })
-        browser.prefs.applePasswords = true
-        await browser.applePasswords.connect()
-        await browser.applePasswords.enter("246810")
-
-        // The helper's account is example.test's; this page is someone else's.
-        let (other, spot) = try page(in: browser, "https://example.net/otp")
-        other.onField?(other, spot, false, false, true, true, nil)
-        try await settle { fake.commands == [16] }
-        try await Task.sleep(nanoseconds: 50_000_000)
-        XCTAssertNil(browser.suggesting)
-
-        let (clear, _) = try page(in: browser, "http://sso.example.test/otp")
-        clear.onField?(clear, spot, false, false, true, true, nil)
-        try await Task.sleep(nanoseconds: 50_000_000)
-        XCTAssertNil(browser.suggesting)
-        XCTAssertEqual(fake.commands, [16], "plain http isn't even asked about")
     }
 
     private func page(in browser: Browser, _ address: String) throws -> (Tab, CGRect) {

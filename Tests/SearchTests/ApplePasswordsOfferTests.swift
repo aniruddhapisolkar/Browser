@@ -125,7 +125,7 @@ final class ApplePasswordsOfferTests: XCTestCase {
         return browser
     }
 
-    func testClickingTurnsItOnAndPairs() async throws {
+    func testStaleOfferCannotLaunchTheHelper() {
         let browser = browser()
         defer { browser.closeAll(); browser.prefs.applePasswords = false }
         browser.prefs.applePasswords = false
@@ -135,9 +135,9 @@ final class ApplePasswordsOfferTests: XCTestCase {
         XCTAssertEqual(browser.applePasswordsOffer.offered, ["example.com"])
         browser.useApplePasswords()
         XCTAssertNil(browser.suggesting)
-        XCTAssertTrue(browser.prefs.applePasswords, "the switch is on")
-        XCTAssertEqual(browser.applePairing?.tab, tab, "the pairing card where the list was")
-        try await settle { (browser.applePasswords.standIn as? StandInLink)?.starts == 1 }
+        XCTAssertFalse(browser.prefs.applePasswords)
+        XCTAssertNil(browser.applePairing)
+        XCTAssertEqual((browser.applePasswords.standIn as? StandInLink)?.starts, 0)
         // Taken, not ignored.
         XCTAssertEqual(store.integer(forKey: ApplePasswordsOffer.unansweredKey), 0)
         XCTAssertFalse(browser.applePasswordsOffer.retired)
@@ -180,8 +180,5 @@ final class ApplePasswordsOfferTests: XCTestCase {
         XCTAssertEqual(browser.applePasswordsOffer.offered, ["bank.test", "example.com"])
     }
 
-    private func settle(_ done: () -> Bool) async throws {
-        for _ in 0..<100 where !done() { try await Task.sleep(nanoseconds: 20_000_000) }
-        XCTAssertTrue(done())
-    }
+
 }

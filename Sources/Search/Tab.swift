@@ -2673,8 +2673,8 @@ final class Tab: ObservableObject, Identifiable, HandsKeysBack {
     }
 
     /// A first step's name alone, picked from the accounts under its box.
-    func fillName(_ user: String, in frame: WKFrameInfo? = nil, done: ((Bool) -> Void)? = nil) {
-        callForms("name(user)", ["user": user], in: frame, onlyOn: nil, done: done)
+    func fillName(_ user: String, onlyOn page: URL, in frame: WKFrameInfo? = nil, done: ((Bool) -> Void)? = nil) {
+        callForms("name(user)", ["user": user], in: frame, onlyOn: page, done: done)
     }
 
     /// One of the page script's calls, its values handed over as arguments,

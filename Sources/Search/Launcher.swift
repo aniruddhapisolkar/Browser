@@ -323,12 +323,6 @@ final class Launcher: NSObject, ObservableObject, NSWindowDelegate {
             return true
         }
         let flags = event.modifierFlags.intersection([.command, .option, .control, .shift])
-        // Shift-Return, with an engine chosen for it in Settings › Browsing:
-        // the words go there, as in the window's own field. It came to the
-        // text field as a plain Return, and the default engine had them.
-        if event.keyCode == 36 || event.keyCode == 76, flags == .shift {
-            return submitToShiftEngine()
-        }
         guard flags.contains(.command) || flags.contains(.control) else { return false }
         let key = event.shortcutCharacters
         if flags == .command, key == "w" {
@@ -510,22 +504,6 @@ final class Launcher: NSObject, ObservableObject, NSWindowDelegate {
             Links.land(url)
         }
         comeForward()
-    }
-
-    /// Shift-Return, as Browser.submitToShiftEngine: exactly what was
-    /// typed, searched with the engine chosen for it, and taken where
-    /// Return takes an address. False, with none chosen, leaves the key to
-    /// Return.
-    @discardableResult
-    func submitToShiftEngine() -> Bool {
-        let prefs = Shared.prefs
-        guard up, let engine = prefs.shiftEngine else { return false }
-        guard let url = Engine.url(for: typed, template: engine.template(custom: prefs.shiftCustom)) else {
-            refusals += 1
-            return true
-        }
-        submit(address: url)
-        return true
     }
 
     /// A tab already open, in its window, on screen.

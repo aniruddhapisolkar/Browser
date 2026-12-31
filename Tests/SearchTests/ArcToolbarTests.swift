@@ -94,9 +94,13 @@ final class ArcToolbarTests: XCTestCase {
         XCTAssertNil(web.window)
         XCTAssertNil(tab.pageColor, "No provisional white tint while the header cannot be sampled")
 
+        let wasVisible = PageRoom.shared.window?.isVisible == true
         let window = PageRoom.shared.made()
         window.contentView?.addSubview(web)
-        defer { web.removeFromSuperview() }
+        defer {
+            web.removeFromSuperview()
+            if !wasVisible { window.orderOut(nil) }
+        }
         for _ in 0..<200 {
             if let color = tab.pageColor, PageTint.dark(color) {
                 // The next page on its way: no white row in between (#2729).

@@ -5,8 +5,7 @@ import XCTest
 /// Return on an address the grey ending finished goes to the row it was
 /// finished from, at that row's own address: "youtube" finished as
 /// youtube.com from a visit to www.youtube.com goes to the www, as a click
-/// on the row does. And Shift-Return in the field over other apps searches
-/// with the engine chosen for it, as in the window's own field.
+/// on the row does.
 @MainActor
 final class FieldFinishTests: XCTestCase {
     override class func setUp() {
@@ -58,32 +57,14 @@ final class FieldFinishTests: XCTestCase {
         XCTAssertNil(Address.canonical(URL(string: "https://example.com/")!))
     }
 
-    func testLauncherShiftReturnSearchesWithTheShiftEngine() throws {
-        try withBrowser { browser, launcher in
-            let prefs = browser.prefs
-            let saved = (prefs.engine, prefs.shiftEngine)
-            defer { (prefs.engine, prefs.shiftEngine) = saved }
-            prefs.engine = .ecosia
-            prefs.shiftEngine = .google
-            launcher.show()
-            launcher.type("skunk works")
-            let shiftReturn = try XCTUnwrap(NSEvent.keyEvent(
-                with: .keyDown, location: .zero, modifierFlags: .shift, timestamp: 0, windowNumber: 0,
-                context: nil, characters: "\r", charactersIgnoringModifiers: "\r", isARepeat: false, keyCode: 36))
-            XCTAssertTrue(launcher.take(shiftReturn), "the key is the launcher's")
-            let address = try XCTUnwrap(browser.active?.address)
-            XCTAssertEqual(address.host(), "www.google.com")
-            XCTAssertEqual(URLComponents(url: address, resolvingAgainstBaseURL: false)?
-                .queryItems?.first { $0.name == "q" }?.value, "skunk works")
-        }
-    }
-
-    func testLauncherShiftReturnWithNoEngineIsLeftToReturn() throws {
-        try withBrowser { browser, launcher in
-            let prefs = browser.prefs
-            let saved = prefs.shiftEngine
-            defer { prefs.shiftEngine = saved }
-            prefs.shiftEngine = nil
+    func testLauncherShiftReturnIgnoresLegacySearchSettings() throws {
+        try withBrowser { _, launcher in
+            let settings = Store.settings
+            let keys = ["search.shift", "search.shiftCustom"]
+            let saved = keys.map { settings.object(forKey: $0) }
+            defer { for (key, value) in zip(keys, saved) { settings.set(value, forKey: key) } }
+            settings.set("custom", forKey: keys[0])
+            settings.set("https://stale.example/search?q=%s", forKey: keys[1])
             launcher.show()
             launcher.type("skunk works")
             let shiftReturn = try XCTUnwrap(NSEvent.keyEvent(
