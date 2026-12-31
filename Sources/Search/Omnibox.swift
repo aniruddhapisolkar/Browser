@@ -33,7 +33,6 @@ struct Omnibox: View {
     private static let centrePadding: CGFloat = 60
 
     @State private var shake: CGFloat = 0
-    @State private var refused = false
 
     /// Sized to a pane of a split rather than to the window.
     var fitted = false
@@ -189,7 +188,6 @@ struct Omnibox: View {
                 // keystrokes, they trailed behind the field.
                 .animation(Motion.quick, value: showsList)
                 .animation(Motion.quick, value: showsTiles)
-                .animation(Motion.settle, value: refused)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: top == nil || high ? .center : .top)
@@ -223,27 +221,14 @@ struct Omnibox: View {
                     PanelGround(glassy: browser.glassy, style: browser.prefs.glassStyle, cornerRadius: 14 * scale)
                 }
             }
-            .overlay(
-                RoundedRectangle(cornerRadius: 14 * scale, style: .continuous)
-                    .strokeBorder(
-                        refused ? Color.red.opacity(0.35) : Palette.hairline,
-                        lineWidth: 1
-                    )
-                    .allowsHitTesting(false)
-            )
             .shadow(color: .black.opacity(0.06), radius: 24, y: 8)
             .modifier(Shake(travel: shake))
             .onAppear {
                 shake = 0
-                refused = false
             }
             .onChange(of: browser.refusals) { _, _ in
                 shake = 0
-                refused = true
                 withAnimation(.easeOut(duration: 0.5)) { shake = 1 }
-            }
-            .onChange(of: browser.typed) { _, _ in
-                withAnimation(Motion.quick) { refused = false }
             }
     }
 
