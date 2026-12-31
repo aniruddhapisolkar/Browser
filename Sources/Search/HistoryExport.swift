@@ -78,7 +78,9 @@ enum HistoryExport {
                 byKey[trace.key] = merged
             }
         }
-        return byKey.values.sorted { $0.timeUsec > $1.timeUsec }
+        return byKey.values.sorted {
+            $0.timeUsec == $1.timeUsec ? $0.url < $1.url : $0.timeUsec > $1.timeUsec
+        }
     }
 
     /// The file's bytes: readable as it stands, and with its keys in one
