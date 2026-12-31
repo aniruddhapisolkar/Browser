@@ -22,4 +22,10 @@ final class AddressRegressionTests: XCTestCase {
         XCTAssertNil(Address.url(from: "https://example.org and words"))
         XCTAssertNil(Address.url(from: "look up a word"))
     }
+
+    func testMultipleAddresses() throws {
+        XCTAssertNil(Address.url(from: "https://one.example/page\nhttps://two.example/"))
+        XCTAssertNil(Address.url(from: "https://one.example/abc\tdef"))
+        XCTAssertNotNil(Address.url(from: "\n https://one.example/ \n"))
+    }
 }

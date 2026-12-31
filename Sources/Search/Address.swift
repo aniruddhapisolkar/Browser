@@ -42,7 +42,7 @@ enum Address {
 
     static func url(from typed: String) -> URL? {
         let text = typed.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty else { return nil }
+        guard !text.isEmpty, !text.contains(where: { $0.isNewline || $0 == "\t" }) else { return nil }
         if let space = text.firstIndex(of: " ") {
             // Only an explicit address, and only after the authority.
             let lower = text.lowercased()
