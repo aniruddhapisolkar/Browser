@@ -117,7 +117,8 @@ enum HTTPSFirst {
     }
 
     static func local(_ url: URL) -> Bool {
-        guard let host = url.host()?.lowercased() else { return true }
+        guard let written = url.host()?.lowercased() else { return true }
+        let host = written.hasSuffix(".") ? String(written.dropLast()) : written
         if host == "localhost" || host.hasSuffix(".localhost") || host.hasSuffix(".test") || Address.lanName(host) {
             return true
         }

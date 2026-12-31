@@ -28,4 +28,10 @@ final class AddressRegressionTests: XCTestCase {
         XCTAssertNil(Address.url(from: "https://one.example/abc\tdef"))
         XCTAssertNotNil(Address.url(from: "\n https://one.example/ \n"))
     }
+
+    func testRootDot() throws {
+        XCTAssertEqual(Address.url(from: "example.org./news")?.absoluteString, "https://example.org./news")
+        XCTAssertEqual(Address.url(from: "router.local.:8080/")?.scheme, "http")
+        XCTAssertNil(Address.url(from: "example.org.."))
+    }
 }
