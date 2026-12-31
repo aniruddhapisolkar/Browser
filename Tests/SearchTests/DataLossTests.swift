@@ -150,7 +150,7 @@ final class DataLossTests: XCTestCase {
     /// of everything: Backups/ goes whole, and with it the rows set aside.
     func testClearingHistoryOrSigningOutEmptiesBackups() throws {
         let browser = Browser(record: WindowRecord())
-        for clear in [{ browser.clearHistory() }, { browser.clearHistory(in: Space.firstID) }, { browser.clearSites() }] {
+        for clear in [{ browser.clearHistory() }, { browser.clearSites() }] {
             let space = UUID()
             Session.write(now: true, space: space, row(3))
             Session.write(now: true, space: space, row(4))

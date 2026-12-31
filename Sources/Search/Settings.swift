@@ -1032,10 +1032,10 @@ struct SettingsPanel: View {
             HStack(spacing: 8) {
                 Pill("View") { query = ""; page = .history }
                 Pill("Export…") { browser.exportHistory() }
-                Pill("Clear") { browser.clearHistory() }
+                Pill("Clear") { browser.clearHistory(in: browser.spaceID) }
             }
-        case "clear.cookies": Pill("Sign out of everything") { browser.clearSites() }
-        case "clear.cache": Pill("Clear") { browser.clearCache() }
+        case "clear.cookies": Pill("Sign out of everything") { browser.clearSites(in: browser.spaceID) }
+        case "clear.cache": Pill("Clear") { browser.clearCache(in: browser.spaceID) }
         default: EmptyView()
         }
     }

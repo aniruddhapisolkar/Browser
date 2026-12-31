@@ -190,7 +190,7 @@ struct HistoryPanel: View {
                 Spacer()
                 Pill("Export…") { browser.exportHistory() }
                 Pill("Clear") {
-                    browser.clearHistory()
+                    browser.clearHistory(in: browser.spaceID)
                     clearSelection()
                     refresh()
                 }

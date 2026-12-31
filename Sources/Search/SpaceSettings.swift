@@ -29,7 +29,7 @@ struct SpaceList: View {
                         },
                         delete: {
                             Ask.sure("Delete “\(space.name)”?",
-                                     detail: "Its tabs and pins close. Your sign-ins, history and bookmarks stay.",
+                                     detail: "Its tabs and pins close, and its history, cookies, sign-ins, and cache are erased from this Mac. Bookmarks stay.",
                                      confirm: "Delete") {
                                 browser.deleteSpace(space.id)
                             }

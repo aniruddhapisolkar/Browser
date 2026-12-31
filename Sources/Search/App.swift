@@ -575,7 +575,7 @@ struct SearchApp: App {
                 Divider()
                 Button("Clear Browsing Data…") { browser.clearBrowsingData() }
                     .shortcut("history.clearData")
-                Button("Clear History") { browser.clearHistory() }
+                Button("Clear History") { browser.clearHistory(in: browser.spaceID) }
                     .shortcut("history.clear")
             }
             CommandGroup(replacing: .appInfo) {

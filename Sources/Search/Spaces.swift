@@ -284,10 +284,14 @@ enum Spaces {
         }
     }
 
-    /// Every space shares its profile's cookie store and history (per-space
-    /// separate sign-in stores were removed).
+    /// Every Space automatically keeps its own isolated History, Cookies &
+    /// Sign-ins, and Cache (all Settings remain shared browser-wide).
+    /// The first space keeps the original default store.
     @MainActor static func ownsStore(_ id: UUID) -> Bool {
-        false
+        let space = known[id]
+        let profile = space?.profileID ?? Profile.personalID
+        return !(id == Space.firstID
+            || (profile != Profile.personalID && Profiles.shared.profile(profile).home == id))
     }
 
     /// The space whose own store this is, if it is one.
@@ -1143,7 +1147,7 @@ extension Browser {
         let after = afterSpaceCreated
         afterSpaceCreated = nil
         makingSpace = false
-        let made = Space(id: UUID(), name: name, colour: 0, icon: icon ?? freeIcon, sharesSignIns: true,
+        let made = Space(id: UUID(), name: name, colour: 0, icon: icon ?? freeIcon, sharesSignIns: false,
                          profile: profileID == Profile.personalID ? nil : profileID)
         // The profile's first space is its home, not its permanent leftmost
         // position. A newly made space belongs at the right-hand end, even
@@ -2501,7 +2505,7 @@ enum SpaceMenu {
             menu.addItem(.separator())
             menu.addItem(item("Delete “\(here.name)”…") {
                 Ask.sure("Delete “\(here.name)”?",
-                         detail: "Its tabs and pins close. Your sign-ins, history and bookmarks stay.",
+                         detail: "Its tabs and pins close, and its history, cookies, sign-ins, and cache are erased from this Mac. Bookmarks stay.",
                          confirm: "Delete") {
                     browser.deleteSpace(here.id)
                 }

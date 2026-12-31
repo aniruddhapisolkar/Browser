@@ -493,8 +493,8 @@ enum SettingsIndex {
 
         // Spaces & Pins
         .init(id: "spaces", group: "spaces", icon: "square.stack.3d.up",
-              title: "Spaces", detail: "Separate sets of tabs, switched with ⌃1–⌃9 or a swipe",
-              more: "Mission Control's own Control-1 to Control-9, if you turned them on, take those keys first.",
+              title: "Spaces", detail: "Separate tabs, history, cookies, sign-ins, and cache; switched with ⌃1–⌃9 or a swipe",
+              more: "All Settings are shared across every Space. Only History, Cookies & Sign-ins, and Cache are kept separate per Space. Mission Control's own Control-1 to Control-9, if you turned them on, take those keys first.",
               keys: ["spaces"], words: ["workspaces", "profiles", "reorder", "order", "arrange", "rename", "delete"]),
         .init(id: "spaces.links", group: "spaces", icon: "arrow.triangle.branch",
               title: "Send links to a space", detail: "Links to sites you choose open in their space",
@@ -565,13 +565,13 @@ enum SettingsIndex {
               title: "Camera, microphone, location and notifications", detail: "What each site was allowed or refused",
               words: ["permissions", "camera", "microphone", "location", "reset"]),
         .init(id: "clear.history", group: "clear", icon: "clock.arrow.circlepath",
-              title: "History", detail: "Every address you have been to",
-              more: "View lets you search and remove individual pages right here. Export… saves every page, its title and when you last saw it, as a history file (.json) — the shape Safari's export holds, which Bring Things Over › File… reads back. One file per profile. Clear permanently wipes all history immediately with no confirmation. Also in File › Export History….",
+              title: "History", detail: "Pages you have been to in this Space",
+              more: "Each Space keeps its own history. View lets you search and remove individual pages right here. Export… saves every page, its title and when you last saw it, as a history file (.json) — the shape Safari's export holds, which Bring Things Over › File… reads back. Clear permanently wipes this Space's history immediately with no confirmation. Also in File › Export History….",
               words: ["clear history", "view history", "export", "save", "backup", "json", "download", "archive"]),
         .init(id: "clear.cookies", group: "clear", icon: "person.crop.circle.badge.xmark",
-              title: "Cookies and sign-ins", detail: "Signs you out of every site", words: ["cookies", "sign out"]),
+              title: "Cookies and sign-ins", detail: "Signs you out of every site in this Space", words: ["cookies", "sign out"]),
         .init(id: "clear.cache", group: "clear", icon: "internaldrive",
-              title: "Cache", detail: "Only the saved copies of pages' pictures and files", words: ["clear cache", "empty caches", "cache storage"]),
+              title: "Cache", detail: "Saved copies of pages' pictures and files in this Space", words: ["clear cache", "empty caches", "cache storage"]),
 
         // Keyboard & Mouse
         // Drawn with the shortcut list; also reachable from Find a setting.

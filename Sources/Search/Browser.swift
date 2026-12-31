@@ -2710,15 +2710,14 @@ final class Browser: NSObject, ObservableObject {
         show(InternalPage(.settings, SettingsPanel.Page.privacy.rawValue))
     }
 
-    /// Cookies, caches, local storage — everything a site left on this Mac,
-    /// in every space. Clearing it signs you out of everything, which is
-    /// the point.
-    func clearSites(then done: @escaping () -> Void = {}) {
+    /// Cookies, caches, local storage — everything a site left on this Mac.
+    /// Pass `space` to clear only that Space (leaving other Spaces untouched).
+    func clearSites(in space: UUID? = nil, then done: @escaping () -> Void = {}) {
         SidePanelPages.shared.forgetKept()
         let types = WKWebsiteDataStore.allWebsiteDataTypes()
         let cleared = DispatchGroup()
-        // This profile's: another profile is another browser.
-        for store in Spaces.stores(of: profileID) {
+        let targets = space.map { [Spaces.store(for: $0)] } ?? Spaces.stores(of: profileID)
+        for store in targets {
             SessionCookies.forget(store)
             cleared.enter()
             store.removeData(ofTypes: types, modifiedSince: .distantPast) {
@@ -2727,19 +2726,21 @@ final class Browser: NSObject, ObservableObject {
             }
         }
         cleared.notify(queue: .main, execute: done)
-        // And the tabs Backups kept copies of (see Backups).
-        Backups.wipe()
-        announce("Signed out of everything")
+        if space == nil {
+            // And the tabs Backups kept copies of (see Backups).
+            Backups.wipe()
+        }
+        if let space, prefs.usesSpaces, let name = spaces.first(where: { $0.id == space })?.name {
+            announce("Signed out of everything in \(name)")
+        } else {
+            announce("Signed out of everything")
+        }
     }
 
     /// Only what was fetched to draw pages, not what identifies you: the
     /// HTTP caches, and the copies sites' service workers keep in Cache
-    /// Storage. Without those a worker answering from its own copy kept
-    /// serving a site's old version through every clear (idea 793). The
-    /// workers themselves stay, with the push subscriptions and offline data
-    /// they hold: one that finds its copy gone fetches the page again, and
-    /// Cookies and sign-ins removes them as it removes everything.
-    func clearCache(then done: @escaping () -> Void = {}) {
+    /// Storage. Pass `space` to clear only that Space's cache.
+    func clearCache(in space: UUID? = nil, then done: @escaping () -> Void = {}) {
         let types: Set<String> = [
             WKWebsiteDataTypeDiskCache,
             WKWebsiteDataTypeMemoryCache,
@@ -2747,37 +2748,38 @@ final class Browser: NSObject, ObservableObject {
             WKWebsiteDataTypeFetchCache,
         ]
         let cleared = DispatchGroup()
-        for store in Spaces.stores(of: profileID) {
+        let targets = space.map { [Spaces.store(for: $0)] } ?? Spaces.stores(of: profileID)
+        for store in targets {
             cleared.enter()
             store.removeData(ofTypes: types, modifiedSince: .distantPast) { cleared.leave() }
         }
-        // And what Search fetched itself through its proxied session
-        // (ProxyNetwork.session: extensions from the Web Store, update
-        // checks), kept in ~/Library/Caches beside WebKit's (idea 1438).
-        URLCache.shared.removeAllCachedResponses()
+        if space == nil {
+            // And what Search fetched itself through its proxied session,
+            // kept in ~/Library/Caches beside WebKit's (idea 1438).
+            URLCache.shared.removeAllCachedResponses()
+        }
         cleared.notify(queue: .main, execute: done)
-        announce("Cache cleared")
+        if let space, prefs.usesSpaces, let name = spaces.first(where: { $0.id == space })?.name {
+            announce("Cache cleared in \(name)")
+        } else {
+            announce("Cache cleared")
+        }
     }
 
-    /// Permanently wipes all history (or a single space's history when `space`
-    /// is given), along with archived tabs, closed tabs and windows, link
-    /// choices, favicons, learned site searches, download addresses, and backups.
+    /// Permanently wipes all history in `space` (leaving other Spaces' history,
+    /// icons, searches, downloads, and backups untouched), or across every
+    /// Space in the profile when `space` is nil.
     func clearHistory(in space: UUID? = nil) {
         SidePanelPages.shared.forgetKept()
         let all = Spaces.read(profile: profileID).map(\.id)
         let forgotten: [UUID]
         if let space {
             Spaces.history(for: space).forget()
-            // The spaces that write to that history: it alone, or the ones signed in together.
-            forgotten = Spaces.ownsStore(space) ? [space] : all.filter { !Spaces.ownsStore($0) }
+            forgotten = [space]
         } else {
             forgotten = all
-            // Everywhere you have been: the signed-out spaces' own histories too.
             for history in Spaces.histories(of: profileID) { history.forget() }
-            // The tabs Search closed by itself are pages you have been to.
             archive.clear()
-            // And so are the tabs and windows you closed (#749): this
-            // profile's windows, another profile being another browser.
             for browser in Browsers.all where browser.profileID == profileID {
                 browser.forgetClosed(since: nil)
             }
@@ -2787,17 +2789,18 @@ final class Browser: NSObject, ObservableObject {
         // Where links went is a list of where you have been, too.
         let choices = LinkChooser.cleared(prefs.linkChoices, spaces: Set(forgotten))
         if choices != prefs.linkChoices { prefs.linkChoices = choices }
-        // The sites' icons are a list of where you have been, too, and so
-        // are the searches learned from sites visited (SiteSearch.swift).
-        // Every space shares them, so they go whichever history does.
-        Favicons.shared.forgetAll()
-        SiteSearch.forget()
-        Shared.forgetDownloadAddresses(of: profileID)
-        // The copies Backups keeps of every row of tabs are where you have
-        // been too: all of them go, whichever history was cleared.
-        Backups.wipe()
+        if space == nil {
+            Favicons.shared.forgetAll()
+            SiteSearch.forget()
+            Shared.forgetDownloadAddresses(of: profileID)
+            Backups.wipe()
+        }
         historyCleared += 1
-        announce("History cleared")
+        if let space, prefs.usesSpaces, let name = spaces.first(where: { $0.id == space })?.name {
+            announce("History cleared in \(name)")
+        } else {
+            announce("History cleared")
+        }
     }
 
     /// The histories this window's spaces keep, for Clear…'s choice: the one
