@@ -66,4 +66,9 @@ final class SearchRegressionTests: XCTestCase {
         XCTAssertFalse(EngineSuggest.sendable("write to person@"))
         XCTAssertTrue(EngineSuggest.sendable("@weather"))
     }
+
+    func testTabSeparatedData() throws {
+        XCTAssertFalse(EngineSuggest.sendable("user\tsecret"))
+        XCTAssertTrue(EngineSuggest.sendable("user guide"))
+    }
 }

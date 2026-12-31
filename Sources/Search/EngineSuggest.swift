@@ -79,7 +79,8 @@ enum EngineSuggest {
     static func sendable(_ typed: String) -> Bool {
         let text = typed.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty, text.count <= longest else { return false }
-        guard !text.contains(where: \.isNewline) else { return false }
+        guard !text.contains(where: \.isNewline),
+              text.rangeOfCharacter(from: .controlCharacters) == nil else { return false }
         // An address the field would go to: a scheme, a host, localhost, an IP.
         if Address.url(from: text) != nil { return false }
         let tokens = text.split(whereSeparator: \.isWhitespace)
