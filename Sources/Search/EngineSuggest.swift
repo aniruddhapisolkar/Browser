@@ -142,6 +142,7 @@ enum EngineSuggest {
         for case let word as String in words {
             let clean = word.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !clean.isEmpty, clean.count <= 200, !clean.contains(where: \.isNewline),
+                  clean.rangeOfCharacter(from: .controlCharacters) == nil,
                   seen.insert(clean.lowercased()).inserted
             else { continue }
             out.append(clean)

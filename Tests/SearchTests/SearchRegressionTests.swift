@@ -77,4 +77,9 @@ final class SearchRegressionTests: XCTestCase {
         XCTAssertTrue(EngineSuggest.parse(data, asked: "current").isEmpty)
         XCTAssertEqual(EngineSuggest.parse(data, asked: " Previous "), ["unrelated"])
     }
+
+    func testSuggestionControls() throws {
+        let data = Data(#"["ask", ["bad\u0000value","bad\tvalue","good"]]"#.utf8)
+        XCTAssertEqual(EngineSuggest.parse(data, asked: "ask"), ["good"])
+    }
 }
