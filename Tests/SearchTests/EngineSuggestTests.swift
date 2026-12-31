@@ -131,7 +131,7 @@ final class EngineSuggestTests: XCTestCase {
 
     // MARK: - when the field asks
 
-    func testTheFieldAsksOnlyWhenOnAndNeverInPrivate() throws {
+    func testTheFieldNeverAsksEvenWithLegacyPreferences() {
         _ = NSApplication.shared
         let browser = Browser(record: WindowRecord())
         defer {
@@ -144,22 +144,23 @@ final class EngineSuggestTests: XCTestCase {
         XCTAssertNil(browser.engineQuestion(for: "coffee"), "off by default: nothing asked")
 
         browser.prefs.engineSuggests = true
-        let question = try XCTUnwrap(browser.engineQuestion(for: "coffee"))
-        XCTAssertEqual(question.host(), "duckduckgo.com")
+        XCTAssertFalse(browser.prefs.engineSuggests)
+        XCTAssertNil(browser.engineQuestion(for: "coffee"))
         XCTAssertNil(browser.engineQuestion(for: "example.com"))
         XCTAssertNil(browser.engineQuestion(for: fakeToken))
 
         browser.prefs.engine = .custom
         XCTAssertNil(browser.engineQuestion(for: "coffee"), "a custom engine has nowhere to ask until given one")
         browser.prefs.customSuggest = "https://suggest.example/?q=%s"
-        XCTAssertEqual(browser.engineQuestion(for: "coffee")?.host(), "suggest.example",
-                       "a custom engine given an address is asked")
+        XCTAssertNil(browser.engineQuestion(for: "coffee"), "Custom suggestions stay disabled")
         browser.prefs.customSuggest = ""
         browser.prefs.engine = .duckduckgo
 
-        browser.newShyTab()
-        XCTAssertEqual(browser.active?.shy, true)
-        XCTAssertNil(browser.engineQuestion(for: "coffee"), "a private tab never asks")
+        let secret = Browser(record: WindowRecord(), privateWindow: true)
+        defer { secret.closeAll() }
+        secret.newShyTab()
+        XCTAssertEqual(secret.active?.shy, true)
+        XCTAssertNil(secret.engineQuestion(for: "coffee"), "a private tab never asks")
     }
 
     func testAKeywordIsNotAskedAbout() {
@@ -175,12 +176,12 @@ final class EngineSuggestTests: XCTestCase {
         browser.prefs.engine = .google
         browser.prefs.keywords = [Keyword(keyword: "yt", template: "https://www.youtube.com/results?search_query=%s")]
         XCTAssertNil(browser.engineQuestion(for: "yt cats"), "a shortcut's words go to its site, not the engine")
-        XCTAssertNotNil(browser.engineQuestion(for: "cats"))
+        XCTAssertNil(browser.engineQuestion(for: "cats"))
     }
 
     // MARK: - a site in the field
 
-    func testAChipIsAskedOnlyWhenItIsYourEngine() throws {
+    func testAChipNeverSendsSearchSuggestions() {
         _ = NSApplication.shared
         let browser = Browser(record: WindowRecord())
         defer {
@@ -192,9 +193,8 @@ final class EngineSuggestTests: XCTestCase {
         browser.prefs.engine = .google
         browser.prefs.engineSuggests = true
         browser.siteChip = google
-        XCTAssertEqual(try XCTUnwrap(browser.engineQuestion(for: "coffee")).host(), "suggestqueries.google.com",
-                       "Google in the field, and Google is yours: asked")
-        XCTAssertNotNil(browser.engineQuestion(for: "yt cats"), "after a chip, a shortcut's word is only words")
+        XCTAssertNil(browser.engineQuestion(for: "coffee"))
+        XCTAssertNil(browser.engineQuestion(for: "yt cats"))
         browser.siteChip = SearchSite(name: "Reddit", host: "reddit.com", template: "https://www.reddit.com/search/?q=%s")
         XCTAssertNil(browser.engineQuestion(for: "coffee"), "words typed to Reddit never go to the engine")
         browser.prefs.engine = .duckduckgo
