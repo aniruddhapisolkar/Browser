@@ -836,11 +836,6 @@ struct SettingsPanel: View {
                      ))
         case "address.shown": Switch(on: $prefs.addressLine)
         case "address.siteOnly": Switch(on: $prefs.siteOnlyAddress)
-        case "address.paneToolbars": Switch(on: $prefs.paneToolbars)
-        case "address.panelBeside": Switch(on: $prefs.panelToolbarBeside)
-        case "address.panelToolbar": Switch(on: $prefs.panelToolbar)
-        case "address.floatingOnCommand": Switch(on: $prefs.floatingAddressOnCommand)
-        case "address.floatingOnClick": Switch(on: $prefs.floatingAddressOnClick)
         case "address.width": Segmented(options: AddressWidth.allCases.map { ($0, $0.title) }, selection: $prefs.addressWidth)
         case "address.place": Segmented(options: AddressPlace.allCases.map { ($0, $0.title) },
                                         selection: Binding(get: { prefs.addressPlace },

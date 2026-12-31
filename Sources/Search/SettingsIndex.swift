@@ -214,33 +214,10 @@ enum SettingsIndex {
         .init(id: "address.shown", group: "window", icon: "link",
               title: "Always show the address bar", detail: "The page's full URL, always in sight to type in",
               keys: ["address.shown"], words: ["address bar", "url", "location", "url bar", "omnibox", "full address", "full url", "https", "protocol", "url field", "address field", "sidebar"]),
-        .init(id: "address.floatingOnCommand", group: "window", icon: "macwindow",
-              title: "⌘L opens the floating address field", detail: "Click the address bar to type in it",
-              keys: ["address.floatingOnCommand"], words: ["command l", "address bar", "floating address", "center", "centre", "address field"],
-              parent: "address.shown", within: "address.shown"),
-        .init(id: "address.floatingOnClick", group: "window", icon: "macwindow",
-              title: "A click on the address bar opens the floating field", detail: "The whole address over the page to type in, as Arc's",
-              keys: ["address.floatingOnClick"], words: ["click", "address bar", "floating address", "center", "centre", "address field", "arc", "command bar"],
-              parent: "address.shown", within: "address.shown"),
         .init(id: "address.siteOnly", group: "window", icon: "link",
               title: "Show only the site in the address bar", detail: "example.com, with a link before it that copies the whole address",
               more: "As Arc does with Show Full URLs off. A click on the address bar still gives you the whole address to type in.",
               keys: ["address.siteOnly"], words: ["address bar", "url", "domain", "host", "site", "full url", "short", "minimal", "copy link", "arc"],
-              parent: "address.shown", within: "address.shown"),
-        .init(id: "address.paneToolbars", group: "window", icon: "rectangle.split.2x1",
-              title: "A toolbar on each page in Split View", detail: "With the address bar above the page: back, forward, reload and the address over each page",
-              more: "As in Arc: each page of a split has its own row, its own address and a button to close it, rather than one row for the page you clicked last.",
-              keys: ["address.paneToolbars"], words: ["split", "split view", "toolbar", "address bar", "pane", "arc", "each page"],
-              parent: "address.shown", within: "address.shown"),
-        .init(id: "address.panelBeside", group: "window", icon: "sidebar.right",
-              title: "A toolbar for the page beside the Side Panel", detail: "With the address bar above the page: the Side Panel reaches the window's top",
-              more: "As with a toolbar on each page in Split View: the row above the page is the page's alone, rather than running on over the Side Panel too.",
-              keys: ["address.panelBeside"], words: ["side panel", "panel", "toolbar", "address bar", "beside", "split", "arc", "own toolbar"],
-              parent: "address.shown", within: "address.shown"),
-        .init(id: "address.panelToolbar", group: "window", icon: "sidebar.right",
-              title: "Show Side Panel's toolbar", detail: "Back, forward, reload and the address over the Side Panel's own page",
-              more: "At the same height as the page's toolbar beside it. Only for a website or an extension's page in the panel: Downloads keeps its own heading.",
-              keys: ["address.panelToolbar"], words: ["side panel", "panel", "toolbar", "address bar", "back", "forward", "reload", "own toolbar"],
               parent: "address.shown", within: "address.shown"),
         .init(id: "address.width", group: "window", icon: "arrow.left.and.right",
               title: "Address width", detail: "Before the tabs across the top",
@@ -825,7 +802,6 @@ enum SettingsIndex {
         case "sidebar.icons.crossMiddle", "sidebar.icons.crossEvery": return prefs.sidebar && (prefs.sideIcons || prefs.narrowsToIcons)
         case "address.width": return prefs.addressLine && !prefs.sidebar
         case "address.place": return prefs.addressLine && prefs.sidebar
-        case "address.floatingOnCommand", "address.floatingOnClick": return prefs.addressLine
         case "tabs.livePages": return prefs.mirrorsTabs
         case "tabs.clickKeepsName": return prefs.addressLine && !prefs.iconColumn
         // A click that edits nothing, or edits the name, has no card to leave out.
@@ -843,9 +819,6 @@ enum SettingsIndex {
         case "bookmarks.iconsOnly": return prefs.bookmarksBar
         case "passwords.fill.prove": return prefs.fillsPasswords
         case "toolbar.left", "tabs.compact": return !prefs.sidebar
-        case "address.paneToolbars": return prefs.toolbar && prefs.splitView
-        case "address.panelBeside": return prefs.toolbar
-        case "address.panelToolbar": return prefs.toolbar && prefs.panelToolbarBeside
             if #available(macOS 15.4, *) { return Profiles.shared.several }
             return false
         case "spaces.links", "links.ask", "spaces.buttons", "spaces.spread", "spaces.wrap", "spaces.heading", "pins.sameTab": return prefs.usesSpaces
@@ -898,11 +871,7 @@ enum SettingsIndex {
         case "sidebar.roomy.squares": return "Only with Roomier tabs on and titles in the column"
         case "pins.corner", "pins.size": return "Only with titles in the column"
         case "extensions.atAddress": return "Only with the address in the column"
-        case "address.floatingOnCommand", "address.floatingOnClick": return "Only with Always show the address bar on"
         case "tabs.livePages": return "Only with Same tabs in every window on"
-        case "address.paneToolbars": return "Only with Split View on and the address bar above the page"
-        case "address.panelBeside": return "Only with the address bar above the page"
-        case "address.panelToolbar": return "Only with A toolbar for the page beside the Side Panel on"
         case "tabs.liquid": return LiquidTab.available ? "Only with titles in the column, or the tabs across the top" : "Liquid Glass needs macOS 26"
         case "window.glass.style": return GlassStyle.liquidAvailable ? "Only with Glass on" : "Liquid Glass needs macOS 26"
         case "window.glass.clear", "window.glass.grain": return "With spaces on, in the space's menu › Colour…"

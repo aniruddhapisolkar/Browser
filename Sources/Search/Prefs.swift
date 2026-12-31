@@ -707,31 +707,19 @@ final class Preferences: ObservableObject {
     /// The row above the page takes the colour along the page's top.
     var tintsAddress: Bool { siteOnlyAddress || pageColourAddress }
     /// With the address above the page, each page of a split has a row of
-    /// its own, as in Arc, rather than one row for all. Off unless chosen.
-    @Published var paneToolbars: Bool {
-        didSet { store.set(paneToolbars, forKey: "address.paneToolbars") }
-    }
+    /// its own, as in Arc, rather than one row for all. Locked on.
+    var paneToolbars: Bool { get { true } set {} }
     /// With the address above the page, the row above it stops at the Side
     /// Panel, which rises beside it to the window's top, rather than running
-    /// on over the panel as well. Off unless chosen.
-    @Published var panelToolbarBeside: Bool {
-        didSet { store.set(panelToolbarBeside, forKey: "address.panelBeside") }
-    }
+    /// on over the panel as well. Locked on.
+    var panelToolbarBeside: Bool { get { true } set {} }
     /// With the row stopping at the Side Panel, the panel has a toolbar of
     /// its own at the same height: back, forward and reload for its page,
-    /// and its address (SidePanelToolbar). Off unless chosen.
-    @Published var panelToolbar: Bool {
-        didSet { store.set(panelToolbar, forKey: "address.panelToolbar") }
-    }
-    /// Where Open Address brings up its field while the bar is on screen.
-    @Published var floatingAddressOnCommand: Bool {
-        didSet { store.set(floatingAddressOnCommand, forKey: "address.floatingOnCommand") }
-    }
-    /// A click on the bar brings up the floating field too, as Arc's does,
-    /// rather than typing in the bar itself.
-    @Published var floatingAddressOnClick: Bool {
-        didSet { store.set(floatingAddressOnClick, forKey: "address.floatingOnClick") }
-    }
+    /// and its address (SidePanelToolbar). Locked on.
+    var panelToolbar: Bool { get { true } set {} }
+    /// Removed: Open Address and clicks on the bar edit inline.
+    var floatingAddressOnCommand: Bool { get { false } set {} }
+    var floatingAddressOnClick: Bool { get { false } set {} }
     /// Scroll bars fade away when nothing is scrolling, whatever the Mac is
     /// set to (see Scrollbars.swift). Off unless asked for.
     var scrollbarsFade: Bool { get { true } set {} }
@@ -2085,11 +2073,6 @@ final class Preferences: ObservableObject {
         cards = store.object(forKey: "layout.cards") as? Bool ?? true
         addressLine = store.bool(forKey: "address.shown")
         siteOnlyAddress = store.bool(forKey: "address.siteOnly")
-        paneToolbars = store.bool(forKey: "address.paneToolbars")
-        panelToolbarBeside = store.bool(forKey: "address.panelBeside")
-        panelToolbar = store.bool(forKey: "address.panelToolbar")
-        floatingAddressOnCommand = store.bool(forKey: "address.floatingOnCommand")
-        floatingAddressOnClick = store.bool(forKey: "address.floatingOnClick")
         Scrollbars.fade = true
         addressWidth = store.string(forKey: "address.width").flatMap(AddressWidth.init) ?? .small
         addressPlace = store.string(forKey: "address.place").flatMap(AddressPlace.init) ?? .side
@@ -2406,12 +2389,7 @@ final class Preferences: ObservableObject {
         take(\.cards, "layout.cards", store.object(forKey: "layout.cards") as? Bool, or: true)
         take(\.addressLine, store.bool(forKey: "address.shown"))
         take(\.siteOnlyAddress, store.bool(forKey: "address.siteOnly"))
-        take(\.paneToolbars, store.bool(forKey: "address.paneToolbars"))
-        take(\.panelToolbarBeside, store.bool(forKey: "address.panelBeside"))
         take(\.keepsPanelSite, store.bool(forKey: "panel.keeps"))
-        take(\.panelToolbar, store.bool(forKey: "address.panelToolbar"))
-        take(\.floatingAddressOnCommand, store.bool(forKey: "address.floatingOnCommand"))
-        take(\.floatingAddressOnClick, store.bool(forKey: "address.floatingOnClick"))
         take(\.addressWidth, "address.width", store.string(forKey: "address.width").flatMap(AddressWidth.init), or: .small)
         take(\.addressPlace, "address.place", store.string(forKey: "address.place").flatMap(AddressPlace.init), or: .side)
         take(\.glass, store.bool(forKey: "window.glass"))
