@@ -20,4 +20,11 @@ final class SearchRegressionTests: XCTestCase {
         XCTAssertEqual(Engine.url(for: "a&b", template: template)?.absoluteString,
                        "https://example.org/SEARCHWORDSGOHERE?q=a%26b")
     }
+
+    func testSearchUserInfo() throws {
+        XCTAssertFalse(Engine.accepts("https://%s@search.example/"))
+        XCTAssertFalse(Engine.accepts("https://user:pass@search.example/?q=%s"))
+        XCTAssertNil(EngineSuggest.endpoint(for: .custom, custom: "https://%s@search.example/"))
+        XCTAssertTrue(Engine.accepts("https://search.example/?q=%s"))
+    }
 }

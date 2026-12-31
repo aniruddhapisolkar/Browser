@@ -85,6 +85,7 @@ enum Engine: String, CaseIterable, Identifiable {
               let parts = URLComponents(string: trimmed.replacingOccurrences(of: "%s", with: "a")),
               let other = URLComponents(string: trimmed.replacingOccurrences(of: "%s", with: "b")),
               let scheme = parts.scheme?.lowercased(), scheme == "http" || scheme == "https",
+              parts.user == nil, parts.password == nil,
               let host = parts.host, !host.isEmpty, host == other.host
         else { return nil }
         return host.lowercased()
