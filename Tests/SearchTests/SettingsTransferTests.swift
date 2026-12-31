@@ -76,16 +76,12 @@ final class SettingsTransferTests: XCTestCase {
 /// A file that switches protections off says so before it is applied.
 @MainActor
 final class SettingsTransferTurnsOffTests: XCTestCase {
-    func testProtectionsTheFileTurnsOffAreNamed() {
+    func testLockedProtectionsAreNotOfferedAsImportChanges() {
         TestWorld.enter()
-        // Read against what is on in this test world, changing nothing.
         let prefs = Preferences()
-        var expected: [String] = []
-        if prefs.shielded { expected.append("Block ads and trackers") }
-        if prefs.sendsPrivacySignal { expected.append("Tell sites not to sell or share your data") }
         let off = SettingsTransfer(blocksAdsAndTrackers: false, sendsPrivacySignal: false)
             .turnsOff(prefs, filters: .shared)
-        XCTAssertEqual(off, expected)
+        XCTAssertEqual(off, [])
         XCTAssertEqual(SettingsTransfer(blocksAdsAndTrackers: true, sendsPrivacySignal: true)
             .turnsOff(prefs, filters: .shared), [])
         XCTAssertEqual(SettingsTransfer().turnsOff(prefs, filters: .shared), [])
@@ -109,9 +105,9 @@ final class SettingsTransferLayoutTests: XCTestCase {
                                     layout: .init(switches: ["glass": !prefs.glass, "agents": true],
                                                   sideWidth: -1, pinCorner: "unknown", glassClear: 2))
         let plan = file.plan(for: prefs, filters: .shared)
-        XCTAssertEqual(plan.changes.count, 3)
+        XCTAssertEqual(plan.changes.count, 2)
         XCTAssertTrue(plan.changes.contains { $0.hasPrefix("Glass ") })
-        XCTAssertTrue(plan.changes.contains { $0.hasPrefix("Privacy signal ") })
+        XCTAssertFalse(plan.changes.contains { $0.hasPrefix("Privacy signal ") })
         XCTAssertTrue(plan.changes.contains { $0.hasPrefix("Vertical tabs ") })
         XCTAssertEqual(SettingsTransfer.capture(prefs, filters: .shared, includeFilters: true), before)
         plan.apply()
@@ -156,13 +152,8 @@ final class SettingsTransferLayoutTests: XCTestCase {
         XCTAssertEqual(filters.lists, lists)
     }
 
-    /// Every protection the file turns off is in the list and above it;
-    /// nothing else in the file, known to Search or not, is.
-    func testWhatAFileTurnsOffIsSaidAndItsOwnWordsNeverAre() throws {
+    func testLegacyPrivacyOptionsAndUntrustedTextAreIgnored() throws {
         let prefs = Preferences()
-        let saved = (prefs.shielded, prefs.removesClickIDs, prefs.sendsPrivacySignal)
-        defer { (prefs.shielded, prefs.removesClickIDs, prefs.sendsPrivacySignal) = saved }
-        (prefs.shielded, prefs.removesClickIDs, prefs.sendsPrivacySignal) = (true, true, true)
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("review-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
@@ -175,11 +166,11 @@ final class SettingsTransferLayoutTests: XCTestCase {
         """#.utf8).write(to: file)
         let transfer = try XCTUnwrap(SettingsTransfer.read(file))
         let changes = transfer.plan(for: prefs, filters: .shared).changes
-        XCTAssertEqual(changes.count, 4, "\(changes)")
+        XCTAssertEqual(changes.count, 1, "\(changes)")
         for name in ["Block ads and trackers", "Remove click trackers", "Privacy signal"] {
-            XCTAssertTrue(changes.contains("\(name)   On → Off"), name)
+            XCTAssertFalse(changes.contains("\(name)   On → Off"), name)
         }
-        XCTAssertEqual(transfer.turnsOff(prefs, filters: .shared).count, 3)
+        XCTAssertTrue(transfer.turnsOff(prefs, filters: .shared).isEmpty)
         XCTAssertFalse(changes.joined().contains("EVIL"))
         XCTAssertEqual(transfer.newSubscriptions(excluding: []).count, 1)
         XCTAssertTrue(prefs.shielded && prefs.removesClickIDs && prefs.sendsPrivacySignal)
@@ -199,6 +190,7 @@ final class SettingsTransferLayoutTests: XCTestCase {
         prefs.sideWidth = 278
         prefs.addressPlace = .page
         prefs.pinCorner = .round
+        prefs.glassDark = 0.25
         prefs.glassGrain = 0.75
         prefs.floatingNewTab = true
         let sent = SettingsTransfer.capture(prefs, filters: .shared, includeFilters: false)
@@ -213,6 +205,7 @@ final class SettingsTransferLayoutTests: XCTestCase {
         prefs.sideWidth = 150
         prefs.addressPlace = .side
         prefs.pinCorner = .rounded
+        prefs.glassDark = 0
         prefs.glassGrain = 0
         prefs.floatingNewTab = false
         let received = try XCTUnwrap(SettingsTransfer.read(file))
@@ -223,6 +216,7 @@ final class SettingsTransferLayoutTests: XCTestCase {
         XCTAssertEqual(restored.sideWidth, 278)
         XCTAssertEqual(restored.addressPlace, .page)
         XCTAssertEqual(restored.pinCorner, .round)
+        XCTAssertEqual(restored.glassDark, 0.25)
         XCTAssertEqual(restored.glassGrain, 0.75)
         XCTAssertTrue(restored.floatingNewTab)
     }

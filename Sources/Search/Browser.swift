@@ -1,3 +1,4 @@
+import Darwin
 import Security
 import SwiftUI
 import WebKit
@@ -4790,16 +4791,12 @@ final class Browser: NSObject, ObservableObject {
             }
             .store(in: &bag)
 
-        // The look changes — from Settings, or from the Mac while set to
-        // System — and the icons a site keeps for each scheme change with it.
-        // A beat after, so the appearance has actually turned over.
-        prefs.$look
-            .dropFirst()
-            .sink { [weak self] _ in
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { self?.relook() }
-            }
+        // Refresh once after AppKit has switched. Rapid toggles must not
+        // queue independent network probes for every tab in every window.
+        NotificationCenter.default.publisher(for: Look.didChange)
+            .debounce(for: .milliseconds(80), scheduler: DispatchQueue.main)
+            .sink { [weak self] _ in self?.relook() }
             .store(in: &bag)
-        // Auto mode has been removed; ignore system appearance changes.
 
         prefs.$bench
             .dropFirst()
@@ -4983,7 +4980,7 @@ final class Browser: NSObject, ObservableObject {
     }
 
     private func relook() {
-        Favicons.shared.relook(tabs.filter { !$0.asleep })
+        Favicons.shared.relook(tabs + parkedTabs)
     }
 
     func writeSession(now: Bool = false) {
@@ -10716,7 +10713,7 @@ final class Browser: NSObject, ObservableObject {
                     attempt.stage?.letGo(attempt.page)
                     return
                 }
-                guard let tab = attempt.tab else {
+                guard attempt.tab != nil else {
                     finish()
                     if let spaceRequest = attempt.spaceRequest { _ = self.spaceFloat.finish(spaceRequest) }
                     return
@@ -10882,7 +10879,7 @@ final class Browser: NSObject, ObservableObject {
             // stayed in front of you (#1270). One that didn't take is
             // neither kept nor listed.
             tab.stillShows(veil.target) { [weak self, weak tab] shows in
-                guard let self, let tab else { return }
+                guard let self, tab != nil else { return }
                 guard shows else { return announce("Hidden — ⌘Z puts it back") }
                 if let veil = curtain.veils(on: host).first(where: { $0.selector == selector }) {
                     curtain.restore(veil, on: host)
@@ -11964,8 +11961,6 @@ final class Browser: NSObject, ObservableObject {
     }
 
     /// ⌘⇧R. The article, and nothing that was arranged around it.
-    // MARK: - dark pages
-
     func toggleReader() {
         if toLittle("view.reader") { return }
         guard let tab = active else { return }
@@ -12097,8 +12092,8 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
                 let shy = self?.tab(for: webView)?.shy == true || !webView.configuration.websiteDataStore.isPersistent
                 Autoplay.apply(to: preferences, for: url, shy: shy,
                                made: webView.configuration.mediaTypesRequiringUserActionForPlayback)
-                PrivacySignal.apply(to: preferences, shy: shy)
-                HTTPSFirst.apply(to: preferences, for: url)
+                PrivacySignal.apply(to: preferences)
+                HTTPSFirst.apply(to: preferences, for: url, method: action.request.httpMethod)
             }
             decisionHandler(Browser.staying(policy), preferences)
         }
@@ -13752,10 +13747,7 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
             return
         }
         tab?.dnsRetry.stop()
-        // Typed with no scheme and sent to https:// by the field: a site
-        // with nothing working there is tried over http:// once, as a link
-        // to it would be with Try HTTPS first, rather than stopping at
-        // "isn't secure" or "refused" (#2618).
+        // Only a typed bare host can get WebKit's HTTPS fallback warning.
         if provisional, let tab, let guess = tab.httpsGuess {
             tab.httpsGuess = nil
             if let plain = HTTPSGuess.fallback(failing: nsError.userInfo[NSURLErrorFailingURLErrorKey] as? URL,
@@ -14171,26 +14163,60 @@ extension Browser: WKDownloadDelegate {
     /// that could climb out: an absolute path, "..", "." or an empty part
     /// leaves no folders, and the file lands in Downloads itself.
     nonisolated static func downloadFolders(_ name: String) -> [String] {
+        guard name.utf8.count < Int(PATH_MAX), !name.hasPrefix("~") else { return [] }
         let parts = name.split(separator: "/", omittingEmptySubsequences: false).map(String.init)
-        guard parts.count > 1, !name.hasPrefix("/"), !name.hasPrefix("~") else { return [] }
-        let folders = Array(parts.dropLast())
-        guard folders.allSatisfy({ !$0.isEmpty && $0 != "." && $0 != ".." && !$0.contains(":") }) else { return [] }
-        return folders
+        guard parts.count > 1, parts.allSatisfy(validComponent) else { return [] }
+        return Array(parts.dropLast())
     }
 
-    /// In those folders under Downloads, made if missing; Downloads itself
-    /// if they can't be.
+    // Finder presents colons as slashes. Control characters and Unicode
+    // direction overrides can hide a filename's real extension.
+    nonisolated private static func cleanComponent(_ name: String) -> String {
+        var result = ""
+        for scalar in name.unicodeScalars {
+            switch scalar.value {
+            case 0...31, 127...159, 0x061C, 0x200E...0x200F, 0x2028...0x202E, 0x2066...0x2069:
+                continue
+            case 47, 58, 92: result.append("_")
+            default: result.unicodeScalars.append(scalar)
+            }
+        }
+        return result.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    nonisolated private static func validComponent(_ part: String) -> Bool {
+        !part.isEmpty && !part.hasPrefix(".") && cleanComponent(part) == part
+    }
+
+    // Open each directory relative to the previous one. Checking only a
+    // standardized path would still follow links inside Downloads.
+    nonisolated static func downloadDirectory(_ parts: [String], under root: URL) -> URL? {
+        guard root.isFileURL, parts.allSatisfy(validComponent) else { return nil }
+        var directory = Darwin.open(root.path, O_RDONLY | O_DIRECTORY | O_CLOEXEC)
+        guard directory >= 0 else { return nil }
+        defer { Darwin.close(directory) }
+        var folder = root
+        for part in parts {
+            guard mkdirat(directory, part, 0o755) == 0 || errno == EEXIST else { return nil }
+            let next = openat(directory, part, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
+            guard next >= 0 else { return nil }
+            Darwin.close(directory)
+            directory = next
+            folder.appendPathComponent(part, isDirectory: true)
+        }
+        return folder
+    }
+
     private func saveInside(_ folders: [String], _ name: String) -> URL? {
-        let folder = folders.reduce(downloadsFolder) { $0.appendingPathComponent($1, isDirectory: true) }
-        guard folder.standardizedFileURL.path.hasPrefix(downloadsFolder.standardizedFileURL.path + "/"),
-              (try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)) != nil
-        else { return Browser.free(name, in: downloadsFolder) }
-        return Browser.free(name, in: folder)
+        let root = downloadsFolder
+        return Browser.free(name, in: Browser.downloadDirectory(folders, under: root) ?? root)
     }
 
-    private static func fileName(_ name: String) -> String {
-        let last = (name as NSString).lastPathComponent
-        return ["", ".", "..", "/"].contains(last) ? "download" : shortened(last)
+    nonisolated static func fileName(_ name: String) -> String {
+        guard name != "/" else { return "download" }
+        let last = cleanComponent((name as NSString).lastPathComponent)
+        guard !last.isEmpty, last != ".", last != ".." else { return "download" }
+        return shortened(last.hasPrefix(".") ? "download" + last : last)
     }
 
     /// A name macOS can write: 255 UTF-16 units at most, fewer here for the
@@ -14201,9 +14227,13 @@ extension Browser: WKDownloadDelegate {
         guard name.utf16.count > limit else { return name }
         let ext = (name as NSString).pathExtension
         let tail = ext.isEmpty || ext.utf16.count > 20 ? "" : "." + ext
-        var stem = tail.isEmpty ? name : (name as NSString).deletingPathExtension
-        while stem.utf16.count + tail.utf16.count > limit { stem.removeLast() }
-        return stem + tail
+        let stem = tail.isEmpty ? name : (name as NSString).deletingPathExtension
+        var remaining = limit - tail.utf16.count
+        let prefix = stem.prefix { character in
+            remaining -= character.utf16.count
+            return remaining >= 0
+        }
+        return (prefix.isEmpty ? "download" : String(prefix)) + tail
     }
 
     /// A file written here from a page (the PDF bar's download, Save Page
@@ -14327,7 +14357,7 @@ extension Browser: WKDownloadDelegate {
             }
             keepDownloadsFolder(picked.deletingLastPathComponent(), for: refused)
             target = picked
-            defer { for (browser, other) in waiting { browser.moveAfterRefusal(other) } }
+            for (browser, other) in waiting { browser.moveAfterRefusal(other) }
         }
         entry.retryName = target.lastPathComponent
         guard let operation = fetches.beginRetry(entry, destination: { target }),
@@ -14360,7 +14390,10 @@ extension Browser: WKDownloadDelegate {
         let ext = (name as NSString).pathExtension
         var candidate = folder.appendingPathComponent(name)
         var n = 2
-        while FileManager.default.fileExists(atPath: candidate.path) {
+        // A dangling symlink also occupies the name, even though fileExists
+        // follows it and would report the missing target.
+        var info = stat()
+        while lstat(candidate.path, &info) == 0 {
             let next = ext.isEmpty ? "\(stem) \(n)" : "\(stem) \(n).\(ext)"
             candidate = folder.appendingPathComponent(next)
             n += 1

@@ -563,9 +563,20 @@ enum Reader {
         get {
             // On unless turned off (Drice, 25 Nov 2026), as Preferences reads it.
             guard Retired.on("reader.follows") else { return .light }
-            return Store.settings.string(forKey: "reader.look").flatMap(Look.init) ?? .dark
+            return override ?? Look.saved
         }
         set { Store.settings.set(newValue.rawValue, forKey: "reader.look") }
+    }
+
+    static var override: Look? {
+        Store.settings.string(forKey: "reader.look").flatMap(Look.init)
+    }
+
+    // With no explicit article choice, use the page's existing media query
+    // so an open article follows the window without reinjecting JavaScript.
+    static var pageLook: String {
+        guard Retired.on("reader.follows") else { return "light" }
+        return override?.rawValue ?? "system"
     }
 
     /// Puts a look on the page. It is on <html>, which the reader keeps, so
@@ -580,7 +591,8 @@ enum Reader {
 /// pointer comes to it.
 struct ReaderLook: View {
     let tab: Tab
-    @State private var look = Reader.look
+    @State private var choice = Reader.override
+    private var look: Look { choice ?? (window == .dark ? .dark : .light) }
     @State private var hovering = false
     @Environment(\.colorScheme) private var window
 
@@ -588,11 +600,11 @@ struct ReaderLook: View {
         HStack(spacing: 2) {
             ForEach(Look.allCases) { each in
                 Button {
-                    look = each
+                    choice = each
                     Reader.look = each
                     tab.built?.evaluateJavaScript(Reader.apply(each))
                 } label: {
-                    Image(systemName: each == .light ? "sun.max" : each == .dark ? "moon" : "circle.lefthalf.filled")
+                    Image(systemName: each == .light ? "sun.max" : "moon")
                         .font(.system(size: 11, weight: .medium))
                         .foregroundStyle(look == each ? Palette.ink : Palette.muted)
                         .frame(width: 24, height: 22)
@@ -607,7 +619,7 @@ struct ReaderLook: View {
         .background(Palette.ground, in: Capsule())
         .overlay(Capsule().strokeBorder(Palette.hairline, lineWidth: 1))
         // In the article's colours, which may not be the window's.
-        .environment(\.colorScheme, look == .dark ? .dark : look == .light ? .light : window)
+        .environment(\.colorScheme, look == .dark ? .dark : .light)
         .opacity(hovering ? 1 : 0.55)
         .onHover { hovering = $0 }
         .animation(Motion.quick, value: hovering)
@@ -615,6 +627,9 @@ struct ReaderLook: View {
         .padding(14)
         // An article read in another tab may have been given another look
         // since: the one kept is the one it wears when it comes back.
-        .onAppear { tab.built?.evaluateJavaScript(Reader.apply(look)) }
+        .onAppear {
+            choice = Reader.override
+            if let choice { tab.built?.evaluateJavaScript(Reader.apply(choice)) }
+        }
     }
 }

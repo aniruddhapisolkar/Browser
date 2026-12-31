@@ -57,31 +57,16 @@ enum Store {
         return WKWebsiteDataStore(forIdentifier: probeStore(1))
     }
 
-    /// Settings › Privacy › Prevent cross-site tracking, turned off. WebKit's
-    /// tracking prevention, as in Safari, clears what a site it has seen
-    /// redirect you — a sign-in through Google or Apple, say — left in local
-    /// storage once you haven't opened it for a week or a month of use, and a
-    /// site it counts as a tracker loses its cookies too: you are signed out.
-    /// Turned off, that stops, and so does the rest of it: a site framed in
-    /// another gets its cookies again, so trackers can follow you across
-    /// sites, as in Chrome. On unless turned off; until then its flag is not
-    /// touched.
-    @MainActor static var keepsSignIns = false {
-        didSet {
-            guard keepsSignIns != oldValue else { return }
-            Spaces.everyStore.forEach(followSignIns)
-        }
-    }
-
-    /// The switch through a name outside the public framework — Safari's
-    /// "Prevent cross-site tracking" is the same one.
-    @MainActor static func followSignIns(_ store: WKWebsiteDataStore) {
-        guard networking else { owedSignIns.add(store); return }
-        followCookies(store)
+    // All persistent stores get the same policy, including previously
+    // created stores with a permissive cookie policy. Keep startup lazy.
+    @MainActor static func protect(_ store: WKWebsiteDataStore) {
+        guard networking else { pendingProtection.add(store); return }
         let set = NSSelectorFromString("_setResourceLoadStatisticsEnabled:")
-        guard store.responds(to: set) else { return }
-        typealias Setter = @convention(c) (AnyObject, Selector, Bool) -> Void
-        unsafeBitCast(store.method(for: set), to: Setter.self)(store, set, !keepsSignIns)
+        if store.responds(to: set) {
+            typealias Setter = @convention(c) (AnyObject, Selector, Bool) -> Void
+            unsafeBitCast(store.method(for: set), to: Setter.self)(store, set, true)
+        }
+        followCookies(store)
     }
 
     /// Something done to a page through Search's own controls on its behalf
@@ -96,7 +81,7 @@ enum Store {
     /// framework, the one Safari's own testing uses. Only for a site's own
     /// http(s) page, and only while tracking prevention is on.
     @MainActor static func interacted(with web: WKWebView) {
-        guard !keepsSignIns, let url = web.url else { return }
+        guard let url = web.url else { return }
         interacted(with: url, in: web.configuration.websiteDataStore)
     }
 
@@ -120,13 +105,7 @@ enum Store {
         afterPolicy[id, default: []].append(go)
     }
 
-    /// Off, the store's cookie policy is Always too: left as it was, it took
-    /// cookies only from the page's own site, and a site framed in another —
-    /// a Kaltura video in a Brightspace course — still got none. WebKit keeps
-    /// the policy with the store, so it is set back when the switch is on, and
-    /// at launch for every store, which an earlier run may have left at Always.
-    @MainActor static func followCookies(_ store: WKWebsiteDataStore) {
-        guard networking else { owedCookies.add(store); return }
+    @MainActor private static func followCookies(_ store: WKWebsiteDataStore) {
         // Its session cookies from the last run, before the first page is
         // loaded into it (SessionCookies.swift).
         SessionCookies.keep(store)
@@ -134,7 +113,7 @@ enum Store {
         let policy = NSSelectorFromString("_setCookieAcceptPolicy:completionHandler:")
         guard jar.responds(to: policy) else { return }
         typealias Policy = @convention(c) (AnyObject, Selector, UInt, @escaping @convention(block) () -> Void) -> Void
-        let accept: HTTPCookie.AcceptPolicy = keepsSignIns ? .always : .onlyFromMainDocumentDomain
+        let accept: HTTPCookie.AcceptPolicy = .onlyFromMainDocumentDomain
         let id = ObjectIdentifier(store)
         policyPending[id, default: 0] += 1
         var settled = false
@@ -167,8 +146,7 @@ enum Store {
     /// what the stores are to be told waits here, and is told then, before
     /// anything loads into them.
     @MainActor private(set) static var networking = false
-    @MainActor private static let owedCookies = NSHashTable<WKWebsiteDataStore>.weakObjects()
-    @MainActor private static let owedSignIns = NSHashTable<WKWebsiteDataStore>.weakObjects()
+    @MainActor private static let pendingProtection = NSHashTable<WKWebsiteDataStore>.weakObjects()
 
     /// Called before anything is loaded into a website store: from then on
     /// stores are told at once, and those that waited are told now.
@@ -177,12 +155,9 @@ enum Store {
         networking = true
         if let monitor = firstInput { NSEvent.removeMonitor(monitor) }
         firstInput = nil
-        let signIns = owedSignIns.allObjects
-        let cookies = owedCookies.allObjects.filter { !owedSignIns.contains($0) }
-        owedSignIns.removeAllObjects()
-        owedCookies.removeAllObjects()
-        signIns.forEach(followSignIns)
-        cookies.forEach(followCookies)
+        let pending = pendingProtection.allObjects
+        pendingProtection.removeAllObjects()
+        pending.forEach(protect)
         // Every store there is, not only those still waiting above: their
         // session cookies from the last run come back before the page loads.
         Spaces.everyStore.forEach(SessionCookies.keep)

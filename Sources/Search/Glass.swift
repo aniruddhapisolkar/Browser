@@ -137,9 +137,9 @@ struct GlassGround: View {
             // The blur is always whole; Transparency takes the colour off it,
             // down to the glass alone.
             material
-            // Under the colour, so a space keeps its hue on the darker glass.
+            // Keep the tint on top and preserve contrast with the window ink.
             if prefs.glassDark > 0 {
-                Color.black.opacity(prefs.glassDark)
+                (scheme == .dark ? Color.black : Color.white).opacity(prefs.glassDark)
             }
             Group {
                 if let mix {
@@ -289,7 +289,7 @@ final class GlassPanes: NSView {
     static let calm: TimeInterval = 0.3
 
     private let panes = (0..<4).map { _ in GlassPanes.pane() }
-    private var settleTicket = 0
+    private var settleWork: DispatchWorkItem?
     /// The hole, in this view's coordinates; nil while the blur is whole.
     private(set) var hole: CGRect?
     private static let all = NSHashTable<GlassPanes>.weakObjects()
@@ -335,20 +335,19 @@ final class GlassPanes: NSView {
     }
 
     func unsettle() {
-        settleTicket += 1
+        settleWork?.cancel()
         // Always whole: with no hole the one pane must still match the view's
         // size at each layout. Born at zero, the window had no blur until the
         // cut, 0.3 s on, after full screen and at launch (3 Dec 2026).
         if hole != nil || panes[0].frame != bounds {
             whole()
         }
-        let ticket = settleTicket
-        DispatchQueue.main.asyncAfter(deadline: .now() + Self.calm) { [weak self] in
-            MainActor.assumeIsolated {
-                guard let self, ticket == self.settleTicket else { return }
-                self.cut()
-            }
+        guard window != nil else { settleWork = nil; return }
+        let work = DispatchWorkItem { [weak self] in
+            MainActor.assumeIsolated { self?.cut() }
         }
+        settleWork = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.calm, execute: work)
     }
 
     override func layout() {
@@ -406,7 +405,8 @@ final class GlassPanes: NSView {
         why = "page"
         let pages = stage.subviews.compactMap { $0 as? WKWebView }.filter { !$0.isHidden && $0.alphaValue >= 1 }
         guard let page = pages.last, page.frame.contains(stage.bounds.insetBy(dx: 1, dy: 1)),
-              page.value(forKey: "drawsBackground") as? Bool != false else { return nil }
+              page.responds(to: NSSelectorFromString("_drawsBackground")),
+              page.value(forKey: "drawsBackground") as? Bool == true else { return nil }
         // Seen fully: nothing between it and the window faded.
         var layer: CALayer? = stageLayer
         while let at = layer {

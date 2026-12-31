@@ -74,7 +74,7 @@ final class WindowCornersTests: XCTestCase {
         XCTAssertEqual(WindowCorners.radius(of: window), natural, accuracy: 0.001, "round at once")
     }
 
-    func testOnlyFoldedWithTheSwitchOn() {
+    func testFoldKeepsSystemCornersEvenWithLegacySetting() {
         let prefs = Shared.prefs
         let previous = (prefs.squareFolded, prefs.tabsLayout, prefs.sideHides)
         restore = { (prefs.squareFolded, prefs.tabsLayout, prefs.sideHides) = previous }
@@ -86,14 +86,14 @@ final class WindowCornersTests: XCTestCase {
         browser.folded = true
         XCTAssertFalse(browser.squareCorners, "off unless turned on")
         prefs.squareFolded = true
-        XCTAssertTrue(browser.squareCorners)
+        XCTAssertFalse(browser.squareCorners, "the retired switch cannot change the window shape")
         browser.fullScreen = true
         XCTAssertFalse(browser.squareCorners, "full screen has no corners")
         browser.fullScreen = false
         browser.folded = false
         XCTAssertFalse(browser.squareCorners, "the column out")
         browser.foldingAway = true
-        XCTAssertTrue(browser.squareCorners, "the page given the column's room, the column still to go")
+        XCTAssertFalse(browser.squareCorners, "corners stay rounded during the fold")
         browser.foldingAway = false
         prefs.tabsLayout = .top
         browser.folded = true

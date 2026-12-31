@@ -147,6 +147,7 @@ enum Web {
         // Off by default on macOS, which is why a full-screen button on a video
         // did nothing at all: the page asks, and WebKit refuses without a word.
         config.preferences.isElementFullscreenEnabled = true
+        config.preferences.isFraudulentWebsiteWarningEnabled = true
         // WebKit's synchronous popup check rejects async POST sign-ins.
         // The UI delegate instead consumes a recent trusted interaction
         // recorded in Search's isolated world (see PopupGesture.swift).
@@ -155,8 +156,8 @@ enum Web {
         // says videos wait (Never Auto-Play, in Safari's words).
         config.mediaTypesRequiringUserActionForPlayback = Web.playback
         MainActor.assumeIsolated {
-            PrivacySignal.apply(to: config, shy: shy)
-            ClickIDs.apply(to: config.preferences, shy: shy)
+            PrivacySignal.apply(to: config)
+            ClickIDs.apply(to: config.preferences)
         }
         HTTPSFirst.apply(to: config)
         // Answers nothing but a site let reach this Mac's servers; it can't
@@ -241,11 +242,10 @@ enum Web {
     /// menu, and the Web Inspector the View menu opens (see Inspector.swift).
     /// isInspectable alone only lets Safari's Develop menu reach the page.
     /// The name is outside the public framework, so it is asked first.
-    /// A page the Web Inspector reaches, as every tab's is: Safari's Develop
-    /// menu and Inspect Element both. The side panel's website follows the
-    /// same rule through this.
+    /// Keep the local inspector, without advertising production pages to
+    /// Safari's Develop menu. The test harness can still inspect its pages.
     @MainActor static func inspectable(_ web: WKWebView) {
-        if #available(macOS 13.3, *) { web.isInspectable = true }
+        web.isInspectable = Store.testing
         inspector(web.configuration.preferences)
     }
 
@@ -766,7 +766,7 @@ final class Tab: ObservableObject, Identifiable, HandsKeysBack {
                 "title": twin.title ?? found["title"] as? String ?? "",
                 "from": from,
                 "sheet": Reader.sheet,
-                "readerLook": Reader.look.rawValue,
+                "readerLook": Reader.pageLook,
             ]
             view.callAsyncJavaScript(Reader.show, arguments: arguments, in: nil, in: Web.world) { [weak self] result in
                 let worked = (try? result.get()) as? String == "read"
@@ -778,7 +778,7 @@ final class Tab: ObservableObject, Identifiable, HandsKeysBack {
 
     /// The page's own article, worked out from the page (see Reader.script).
     private func guess(_ done: @escaping (Bool) -> Void) {
-        let arguments: [String: Any] = ["sheet": Reader.sheet, "readerLook": Reader.look.rawValue]
+        let arguments: [String: Any] = ["sheet": Reader.sheet, "readerLook": Reader.pageLook]
         web.callAsyncJavaScript(Reader.script, arguments: arguments, in: nil, in: .page) { [weak self] result in
             let worked = (try? result.get()) as? String == "read"
             if worked { self?.reader = true }
@@ -825,6 +825,7 @@ final class Tab: ObservableObject, Identifiable, HandsKeysBack {
     /// every profile's pin (#2211); a tab's number drawn by an extension
     /// went on its neighbours' the same way (#1533).
     var liveIcon: (site: String, page: String, image: NSImage)?
+    var needsIconOnAttach = false
 
     /// Whether the tab is still on the page its live icon was drawn on, and
     /// so wears it; one gone to another page lets it go.
@@ -1458,8 +1459,14 @@ final class Tab: ObservableObject, Identifiable, HandsKeysBack {
     private var needsTopColor = true
     private var colorRequest = 0
 
-    private func takeColor() {
+    func invalidatePageColor() {
+        // Discard any in-flight snapshot from the previous appearance.
+        colorRequest &+= 1
         needsTopColor = true
+    }
+
+    private func takeColor() {
+        invalidatePageColor()
         refreshPageColor()
     }
 
@@ -1738,7 +1745,8 @@ final class Tab: ObservableObject, Identifiable, HandsKeysBack {
         // extension can hand over one of its own.
         Web.systemAndWebFonts(configuration.preferences)
         FrameRate.apply(to: configuration.preferences)
-        ClickIDs.apply(to: configuration.preferences, shy: shy)
+        configuration.preferences.isFraudulentWebsiteWarningEnabled = true
+        ClickIDs.apply(to: configuration.preferences)
         // Born at the size pages last had in a window, not at none: WebKit's
         // PDF viewer fits the pages to the width it has as it first lays
         // them out and keeps that scale through every resize, so a PDF
@@ -1791,7 +1799,14 @@ final class Tab: ObservableObject, Identifiable, HandsKeysBack {
             guard let self else { return }
             self.onOpenHistory?(self, url, foreground)
         }
-        web.onAttached = { [weak self] in self?.refreshPageColor() }
+        web.onAttached = { [weak self] in
+            guard let self else { return }
+            self.refreshPageColor()
+            if self.needsIconOnAttach {
+                self.needsIconOnAttach = false
+                if !self.loading { Favicons.shared.fetch(for: self) }
+            }
+        }
         web.onFirstFrame = { [weak self] in
             self?.painted = true
             self?.takeColor()
@@ -1803,15 +1818,14 @@ final class Tab: ObservableObject, Identifiable, HandsKeysBack {
             // see-through, and the window's ground would show between them.
             // The half second after the commit (see Browser.didCommit) is
             // for a page that never says.
-            self?.uncover(after: Motion.seconds(PageView.fadeIn))
+            self?.uncover(after: Motion.reduced ? 0 : PageView.fadeIn)
         }
         web.holdForFirstFrame()
         painted = !web.unpainted
         // Pages follow the appearance of the window they are drawn in, and the
         // window follows Settings › Appearance — so a site that honours
         // prefers-color-scheme goes dark with the frame, and not otherwise.
-        // Safari's Develop menu can reach it, and so can the page's own
-        // Inspect Element — a configuration handed over by an opener included.
+        // Apply the same inspection policy to windows created by an opener.
         Web.inspectable(web)
         Web.pages.add(web)
         InWindowFullScreen.update(web)
@@ -5081,7 +5095,7 @@ final class PageView: WKWebView, NSTextContent {
     /// in once WebKit says there is something on it worth seeing.
     var unpainted: Bool { firstFrame != .shown }
 
-    private enum FirstFrame { case shown, held, looking, presenting }
+    private enum FirstFrame { case shown, held, presenting }
     private var firstFrame = FirstFrame.shown
 
     /// WebKit says when the first frame is only through names outside the
@@ -5096,43 +5110,18 @@ final class PageView: WKWebView, NSTextContent {
         alphaValue = 0
     }
 
-    /// The first frame, shown once `look` has had it: dark pages (Dusk.swift)
-    /// look at a page on a site not measured yet before it comes in, so a
-    /// light one comes in already dark rather than white and then turned.
-    /// Never more than a moment: a page isn't kept from you for a measure.
-    /// A view not held still has `look` run, for what it does besides.
-    func showFirstFrame(after look: (@escaping () -> Void) -> Void) {
-        guard firstFrame == .held else { return look {} }
-        firstFrame = .looking
-        var done = false
-        let show = { [weak self] in
-            guard !done, let self, self.firstFrame == .looking else { return }
-            done = true
-            self.present()
-        }
-        look(show)
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3, execute: show)
-    }
-
-    /// In, quickly: the page is there, and the fade only covers the frame
-    /// between WebKit laying it out and putting it on screen.
-    ///
-    /// It waits until that frame has reached the window. WebKit reports it a
-    /// few frames earlier, and fading in then showed the view's blank white.
-    /// A view still being looked at (above) waits for that instead.
+    /// Wait for the first frame to reach the window. Layout alone can
+    /// arrive a few frames before WebKit replaces its initial white page.
     func showFirstFrame() {
         guard firstFrame == .held else { return }
-        present()
-    }
-
-    private func present() {
         firstFrame = .presenting
         afterNextPresentation { [weak self] in
             guard let self else { return }
             self.firstFrame = .shown
             self.onFirstFrame?()
+            guard !Motion.reduced else { self.alphaValue = 1; return }
             NSAnimationContext.runAnimationGroup { context in
-                context.duration = Motion.seconds(PageView.fadeIn)
+                context.duration = PageView.fadeIn
                 self.animator().alphaValue = 1
             }
         }

@@ -26,7 +26,7 @@ final class OmniboxTransitionTests: XCTestCase {
         prefs.sidebar = false
         browser.newTab()
         let tab = try XCTUnwrap(browser.active)
-        tab.go(to: URL(string: "about:blank")!)
+        tab.go(to: try XCTUnwrap(URL(string: "about:blank")))
         // The empty fixture has no non-empty WebKit frame to reveal it.
         tab.web.showFirstFrame()
 
@@ -61,6 +61,8 @@ final class OmniboxTransitionTests: XCTestCase {
                 XCTAssertFalse(browser.launching)
                 XCTAssertNil(addressField(in: content))
                 XCTAssertTrue(window.firstResponder === tab.web)
+                XCTAssertNil(tab.failure)
+                XCTAssertTrue(tab.web.window === window)
                 let point = tab.web.convert(NSPoint(x: tab.web.bounds.midX, y: tab.web.bounds.midY), to: content.superview)
                 let hit = content.hitTest(point)
                 XCTAssertTrue(hit === tab.web || hit?.isDescendant(of: tab.web) == true,
@@ -69,7 +71,7 @@ final class OmniboxTransitionTests: XCTestCase {
         }
     }
 
-    func testBlankFieldUsesTheWindowCenterWhenRequested() async throws {
+    func testBlankFieldStaysCenteredInItsPane() async throws {
         _ = NSApplication.shared
         let browser = Browser(record: WindowRecord())
         browser.welcoming = false
@@ -103,20 +105,17 @@ final class OmniboxTransitionTests: XCTestCase {
             return field.convert(field.bounds, to: content)
         }
 
-        for side in [SidebarPosition.left] {
-            prefs.sidePosition = side
-            prefs.fieldOnWindow = false
-            try await Task.sleep(for: .milliseconds(450))
-            let pageField = try fieldFrame()
-            let offset = (side == .left ? prefs.columnWidth : -prefs.columnWidth) / 2
-            XCTAssertEqual(pageField.midX, content.bounds.midX + offset, accuracy: 2)
+        prefs.sidePosition = .left
+        try await Task.sleep(for: .milliseconds(450))
+        let pageField = try fieldFrame()
+        XCTAssertEqual(pageField.midX, content.bounds.midX + prefs.columnWidth / 2, accuracy: 2)
 
-            prefs.fieldOnWindow = true
-            try await Task.sleep(for: .milliseconds(450))
-            let windowField = try fieldFrame()
-            XCTAssertEqual(windowField.midX, content.bounds.midX, accuracy: 2)
-            XCTAssertEqual(windowField.midY, pageField.midY, accuracy: 2)
-        }
+        // The retired whole-window option must not move the field.
+        prefs.fieldOnWindow = true
+        try await Task.sleep(for: .milliseconds(450))
+        let after = try fieldFrame()
+        XCTAssertEqual(after.midX, pageField.midX, accuracy: 2)
+        XCTAssertEqual(after.midY, pageField.midY, accuracy: 2)
 
         browser.newTab()
         try await Task.sleep(for: .milliseconds(400))
@@ -137,7 +136,7 @@ final class OmniboxTransitionTests: XCTestCase {
         let left = page.web.convert(page.web.bounds, to: content)
         let right = try fieldFrame()
         XCTAssertGreaterThan(right.midX, content.bounds.midX + 30)
-        XCTAssertEqual(right.midX, (left.maxX + content.bounds.maxX - prefs.columnWidth) / 2, accuracy: 8)
+        XCTAssertEqual(right.midX, (left.maxX + content.bounds.maxX) / 2, accuracy: 8)
     }
 
     private func addressField(in view: NSView) -> AddressField.Field? {

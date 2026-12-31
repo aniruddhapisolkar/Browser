@@ -26,7 +26,7 @@ final class ToolbarTests: XCTestCase {
         prefs.addressPlace = .side
         XCTAssertFalse(prefs.toolbar, "In the column: no row above the page")
         XCTAssertEqual(prefs.rowHelmDoors, prefs.helmDoors, "the lights' row keeps its doors")
-        XCTAssertTrue(prefs.footPuzzle, "and the foot its puzzle")
+        XCTAssertFalse(prefs.footPuzzle, "extensions stay at the top of the column")
 
         prefs.addressPlace = .page
         XCTAssertTrue(prefs.toolbar, "Above the page with the tabs down a side")
@@ -98,6 +98,6 @@ final class ToolbarTests: XCTestCase {
         XCTAssertTrue(Toolbar.keepsFoldDoor(prefs, folded: true))
         XCTAssertFalse(Toolbar.keepsFoldDoor(prefs, folded: false), "the column has its own")
         prefs.foldButton = false
-        XCTAssertFalse(Toolbar.keepsFoldDoor(prefs, folded: true), "off unless the button is asked for")
+        XCTAssertTrue(Toolbar.keepsFoldDoor(prefs, folded: true), "the fold button stays available")
     }
 }

@@ -13,7 +13,7 @@ final class DefaultsOnTests: XCTestCase {
         super.setUp()
     }
 
-    static let keys = ["privacy.httpsFirst", "tabs.undoReopens", "video.keys", "tabs.popupWindows", "tabs.frontBeside",
+    static let keys = ["tabs.undoReopens", "video.keys", "tabs.popupWindows", "tabs.frontBeside",
                        "tabs.swipeBackCloses", "reader.follows", "pages.capture", "sites.styles",
                        "home.grid", Motion.lightKey, "float.minimize", "pins.folders", "commandbar",
                        "sidebar.player", "tabs.pinCounts", "tabs.newAfterLast", "menu.goToSelection"]
@@ -23,8 +23,7 @@ final class DefaultsOnTests: XCTestCase {
     static let offKeys = ["fold.loadingLine", "search.suggest", "pages.bounce", "passwords.fill.prove", "tabs.lazy", "links.little.tabs", "tabs.closeAfterApp", "float.scrolled", "wheel.smooth"]
 
     private func read(_ prefs: Preferences) -> [String: Bool] {
-        ["privacy.httpsFirst": prefs.triesHTTPSFirst && HTTPSFirst.on,
-         "tabs.undoReopens": prefs.undoReopensTab,
+        ["tabs.undoReopens": prefs.undoReopensTab,
          "video.keys": prefs.videoKeys && VideoKeys.on,
          "tabs.popupWindows": prefs.popupWindows,
          "tabs.frontBeside": prefs.frontLinksBeside,
@@ -64,8 +63,8 @@ final class DefaultsOnTests: XCTestCase {
         XCTAssertFalse(fresh.asksBeforeFilling)
         XCTAssertFalse(fresh.lazyTabs)
         XCTAssertFalse(fresh.showsLoadingLine, "the loading line is off unless turned on")
-        XCTAssertFalse(fresh.linksFindTabs)
-        XCTAssertFalse(fresh.closesLeftoverTabs, "a tab stays after its link opens an app unless turned on")
+        XCTAssertTrue(fresh.linksFindTabs)
+        XCTAssertTrue(fresh.closesLeftoverTabs)
         XCTAssertFalse(fresh.wheelGlides || WheelGlide.on, "smooth wheel off unless turned on")
         XCTAssertNil(store.object(forKey: "wheel.smooth"), "nothing written for the default")
         // Read where they are used, outside Preferences, the same way.

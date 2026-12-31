@@ -6,13 +6,13 @@ final class HTTPSFirstLocalTests: XCTestCase {
     func testLocalNamesAreLeftAsAsked() {
         for address in ["http://umbrel.local", "http://Umbrel.LOCAL/x", "http://umbrel.lan", "http://nas.home:5000",
                         "http://router.home.arpa", "http://pi.localdomain", "http://umbrel", "http://192.168.1.5",
-                        "http://[::1]:3000", "http://localhost:3000", "http://app.localhost", "http://x.test"] {
+                        "http://[::1]:3000", "http://[fd12::9]", "http://169.254.1.1", "http://localhost:3000", "http://app.localhost", "http://x.test"] {
             XCTAssertTrue(HTTPSFirst.local(URL(string: address)!), address)
         }
     }
 
     func testWebsitesAreUpgraded() {
-        for address in ["http://example.com", "http://lan.example.com", "http://homework.com", "http://local.dev"] {
+        for address in ["http://example.com", "http://lan.example.com", "http://homework.com", "http://local.dev", "http://8.8.8.8", "http://[2606:4700:4700::1111]"] {
             XCTAssertFalse(HTTPSFirst.local(URL(string: address)!), address)
         }
     }

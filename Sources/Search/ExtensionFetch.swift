@@ -518,7 +518,7 @@ enum ExtensionFetch {
     /// for matching no longer than its budget
     /// (see `within`), and a slow pattern isn't given a second go.
     nonisolated(unsafe) private static var slow = Set<String>()
-    private static let slowLock = NSLock()
+    private nonisolated static let slowLock = NSLock()
     nonisolated static func tooSlow(_ source: String) -> Bool { slowLock.lock(); defer { slowLock.unlock() }; return slow.contains(source) }
     nonisolated static func markTooSlow(_ source: String) { slowLock.lock(); slow.insert(source); slowLock.unlock() }
 
@@ -631,7 +631,7 @@ enum ExtensionFetch {
         var count: Int { lock.lock(); defer { lock.unlock() }; return waiting }
     }
     nonisolated(unsafe) private static var lanes: [String: Lane] = [:]
-    private static let lanesLock = NSLock()
+    private nonisolated static let lanesLock = NSLock()
     nonisolated private static func lane(_ id: String) -> Lane {
         lanesLock.lock(); defer { lanesLock.unlock() }
         if let lane = lanes[id] { return lane }

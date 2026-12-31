@@ -960,7 +960,7 @@ final class Extensions: NSObject, ObservableObject {
             // otherwise, and everything an extension keeps in its own pages
             // — localStorage, IndexedDB — is filed under its origin.
             if let stable = URL(string: "\(Extensions.scheme)://\(item.id)/") { context.baseURL = stable }
-            context.isInspectable = true
+            context.isInspectable = Store.testing
             // Installing was the consent: everything it asked for then is
             // granted each time it loads. Optional ones are asked for when
             // the extension asks.
@@ -1959,7 +1959,7 @@ final class Extensions: NSObject, ObservableObject {
     static let checkedKey = "extensions.checked"
     static let retryKey = "extensions.retry"
     static let failuresKey = "extensions.failures"
-    static let checkEvery: TimeInterval = 60 * 60 * 20
+    nonisolated static let checkEvery: TimeInterval = 60 * 60 * 20
 
     /// After a failed check, the next one: an hour, then two, four… never
     /// more than the usual day. The clock ticks hourly, a few minutes late at
@@ -3656,7 +3656,8 @@ func extensionMenuPicture() -> NSBitmapImageRep? {
     let host = NSHostingView(rootView: ExtensionMenu(extensions: .shared))
     host.frame = NSRect(origin: .zero, size: host.fittingSize)
     let window = NSWindow(contentRect: host.frame, styleMask: .borderless, backing: .buffered, defer: false)
-    window.appearance = NSApp.effectiveAppearance
+    // Inherit app appearance so an open extension window follows changes.
+    window.appearance = nil
     window.contentView = host
     host.layoutSubtreeIfNeeded()
     guard let picture = host.bitmapImageRepForCachingDisplay(in: host.bounds) else { return nil }

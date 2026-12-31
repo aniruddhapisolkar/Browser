@@ -433,16 +433,14 @@ final class Preferences: ObservableObject {
         }
     }
     static let scriptsSetAddressMark = SwitchMark(service: "com.aniruddhapisolkar.browser.scripting.setURL")
-    /// Light, dark, or the Mac's own.
     @Published var look: Look {
         didSet {
+            guard oldValue != look else { return }
             store.set(look.rawValue, forKey: "look")
             look.apply()
         }
     }
-    /// View › Toggle Dark Mode: from what is on screen now to the other, so
-    /// one press changes it whichever of the three it is set to.
-    func toggleLook() { look = look.opposite(darkNow: NSApp.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua) }
+    func toggleLook() { look = look.opposite }
     /// Titles down a side instead of across the top.
     @Published var sidebar: Bool {
         didSet { store.set(sidebar, forKey: "sidebar") }
@@ -464,15 +462,10 @@ final class Preferences: ObservableObject {
     @Published var sideHides: Bool {
         didSet { store.set(sideHides, forKey: "sidebar.hides") }
     }
-    /// The column slides out and back in a longer, eased slide (Motion.slidesColumn),
-    /// where it otherwise snaps out on a short spring. Off unless asked for.
+    /// Slide the column over a stable page. WebKit only has to lay out
+    /// the final width, even on a high refresh rate display.
     var slidesColumn: Bool { get { true } set {} }
-    /// The page reflows on every frame as the column slides, as a window
-    /// resize does, rather than keeping its old size and taking the new room
-    /// once the slide is over (see ContentView.roomed). Off unless asked
-    /// for: a heavy page may drop frames while it reflows live.
-    var liveReflow: Bool { get { true } set {} }
-    nonisolated static let liveReflowKey = "sidebar.liveReflow"
+    var liveReflow: Bool { get { false } set {} }
     /// Taller lines and larger titles in the column, for anyone who finds
     /// the default hard to read (#570). Off unless asked for.
     @Published var roomyTabs: Bool {
@@ -759,7 +752,7 @@ final class Preferences: ObservableObject {
     }
     /// Pages never obey Glass / Liquid Glass; always draw their own ground.
     var glassPages: Bool { get { false } set {} }
-    /// How much black lies on the glass, nought (none) to one, so text
+    /// How much contrast to add to the glass, nought (none) to one, so text
     /// still reads over a bright desktop.
     @Published var glassDark: Double {
         didSet { store.set(glassDark, forKey: "window.glass.dark") }
@@ -1094,27 +1087,13 @@ final class Preferences: ObservableObject {
     @Published var clearKeepsFront: Bool {
         didSet { store.set(clearKeepsFront, forKey: "tabs.clearKeepsFront") }
     }
-    /// The ad blocker. On unless turned off; there is nothing else to it.
-    var shielded: Bool { get { true } set {} }
-    /// Settings › Privacy › Prevent cross-site tracking, turned off: WebKit's
-    /// tracking prevention off, as Safari's same switch does (see
-    /// Store.keepsSignIns). Off by default since 29 Nov 2026 (Drice): with it
-    /// on, YouTube asked for consent on every visit and sites reached from a
-    /// Google link lost their sign-in; a choice made before stands.
-    var keepsSignIns: Bool { get { false } set {} }
-    /// Global Privacy Control sent with every request (see Privacy.swift).
-    /// On unless turned off.
-    var sendsPrivacySignal: Bool { get { true } set {} }
-    /// http:// pages tried over HTTPS first (see Privacy.swift). On unless
-    /// turned off.
-    var triesHTTPSFirst: Bool { get { true } set {} }
-    /// Wi-Fi that wants a sign-in first (see CaptivePortal.swift): a bar at
-    /// the foot of the window offers the login page. Off unless turned on;
-    /// while off nothing runs and nothing is sent.
-    var detectsCaptivePortals: Bool { get { true } set {} }
-    /// Ad-click IDs taken off links before the page loads (see
-    /// Privacy.swift). On unless turned off.
-    var removesClickIDs: Bool { get { true } set {} }
+    // Fixed protections. Legacy settings and imported files cannot turn them off.
+    let shielded = true
+    let keepsSignIns = false
+    let sendsPrivacySignal = true
+    let triesHTTPSFirst = true
+    let detectsCaptivePortals = true
+    let removesClickIDs = true
     /// Whether sites may ask for a passkey here. Off sends them to the
     /// password instead — the only thing that works in a build without
     /// Apple's browser entitlement.
@@ -1682,7 +1661,7 @@ final class Preferences: ObservableObject {
     /// ⌘1–⌘9 switch spaces and ⌃1–⌃9 pick tabs, as in Arc: the two swapped,
     /// while spaces are on (KeyCombo.spacesOnCommand). Off unless asked for.
     var spacesOnCommand: Bool { get { false } set {} }
-    static let spacesOnCommandKey = "spaces.commandNumbers"
+    nonisolated static let spacesOnCommandKey = "spaces.commandNumbers"
     var profileExtensions: Bool { get { false } set {} }
 
     /// Profiles in one window (see OneWindow.swift): a space of another
@@ -1943,10 +1922,6 @@ final class Preferences: ObservableObject {
         Preferences.settleLittleLinks(in: store)
         navigationLeft = store.bool(forKey: "toolbar.left")
         compactStrip = store.bool(forKey: "tabs.compact")
-        // Carried over from when there were four ways of holding the browser
-        // and this was one of them.
-        // The Mac's own unless asked otherwise — a Mac in dark mode expects
-        // a dark browser, pages included.
         let scripted = store.bool(forKey: "bench")
         let allowed = scripted && (Store.testing || Bench.Consent.given)
         bench = allowed
@@ -1965,13 +1940,9 @@ final class Preferences: ObservableObject {
         let setAddressAllowed = setAddressAsked && (Store.testing || Preferences.scriptsSetAddressMark.given)
         scriptsSetAddress = setAddressAllowed
         if setAddressAsked, !setAddressAllowed { store.set(false, forKey: "scripting.setURL") }
-        let chosen = store.string(forKey: "look").flatMap(Look.init) ?? .dark
+        let chosen = Look.saved
         look = chosen
-        // Before the first window, and not deferred: the window that is about
-        // to be made should be made in the right appearance. Through `shared`
-        // rather than `NSApp`: on macOS 14 SwiftUI builds this before it has
-        // made the application, and `NSApp` is still nil here.
-        NSApplication.shared.appearance = chosen.appearance
+        chosen.apply(immediately: true)
         sidePanelWidth = min(max(CGFloat(store.object(forKey: "sidepanel.width") as? Double ?? 380),
                                  Preferences.sidePanelWidths.lowerBound), Preferences.sidePanelWidths.upperBound)
         SidebarDefault.settle(store, testing: Store.testing, ranBefore: SidebarDefault.ranBefore(in: Store.folder))
@@ -2047,31 +2018,11 @@ final class Preferences: ObservableObject {
         // Security's advice); a choice made before stands.
         tabClickAddressOnly = Retired.off("tabs.clickAddressOnly", store)
         clearKeepsFront = store.bool(forKey: "tabs.clearKeepsFront")
-        let keeps = store.object(forKey: "sites.keep") as? Bool ?? true
-        // Before the first page is loaded into the store.
-        Store.keepsSignIns = keeps
-        Spaces.everyStore.forEach(Store.followCookies)
-        let signals = store.object(forKey: "privacy.gpc") as? Bool ?? true
-        PrivacySignal.on = signals
-        // On for everyone who never touched it (Drice, 25 Nov 2026).
-        let https = store.object(forKey: "privacy.httpsFirst") as? Bool ?? true
-        HTTPSFirst.on = https
-        let removes = store.object(forKey: "privacy.clickIDs") as? Bool ?? true
-        ClickIDs.on = removes
-        // Offered by default only in a build that can actually do them —
-        // one with Apple's browser entitlement and its profile embedded. A
-        // choice made under the other kind of build is not a choice about
-        // this one: the first run of a build that can offers them, and the
-        // first run of one that can't — a release swapped for a build of your
-        // own — stops offering them, which would strand every sign-in on a
-        // passkey path that can only fail. From then on the switch is the
-        // person's. "passkeys.for" is the kind of build the switch was last
-        // set under; before it there was only "passkeys.entitled", which a
-        // build that couldn't wrote on its first run as well.
+        // Reapply the cookie policy to stores left permissive by old builds.
+        // Store defers this until WebKit actually needs the network.
+        Spaces.everyStore.forEach(Store.protect)
         let entitled = Preferences.entitledToPasskeys
         passkeysPossible = entitled
-        let settledFor = store.object(forKey: "passkeys.for") as? Bool
-            ?? (entitled && store.bool(forKey: "passkeys.entitled") ? true : nil)
         FormRelay.passkeysOffered = false
         store.set(entitled, forKey: "passkeys.for")
         store.set(entitled, forKey: "passkeys.entitled")
@@ -2272,7 +2223,7 @@ final class Preferences: ObservableObject {
     /// bool as launch reads them: any line, or none, is off, and that is
     /// written back.
     func reread() {
-        take(\.look, "look", store.string(forKey: "look").flatMap(Look.init), or: .dark)
+        take(\.look, Look.saved)
         take(\.navigationLeft, store.bool(forKey: "toolbar.left"))
         take(\.compactStrip, store.bool(forKey: "tabs.compact"))
         take(\.sidebar, "sidebar", store.object(forKey: "sidebar") as? Bool,

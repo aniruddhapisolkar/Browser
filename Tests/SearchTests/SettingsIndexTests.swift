@@ -128,7 +128,7 @@ final class SettingsIndexTests: XCTestCase {
         XCTAssertTrue(prefs.iconCrossOnEvery)
         XCTAssertTrue(prefs.sideBookmarksReuse)
         XCTAssertTrue(prefs.slidesColumn)
-        XCTAssertTrue(prefs.liveReflow)
+        XCTAssertFalse(prefs.liveReflow, "the page only reflows at its final width")
         XCTAssertTrue(prefs.saysOpenedBehind)
         XCTAssertTrue(prefs.foldButton)
         XCTAssertTrue(prefs.narrowsToIcons)

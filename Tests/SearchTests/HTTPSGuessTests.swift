@@ -5,12 +5,25 @@ import XCTest
 /// #2618: a site typed with no scheme went to https:// and, where it had no
 /// working HTTPS, stopped at "The connection isn't secure." with no way on.
 final class HTTPSGuessTests: XCTestCase {
-    private let guess = URL(string: "https://httpforever.com/a?b=1")!
+    private let guess = URL(string: "https://httpforever.com/")!
 
-    func testABrokenHandshakeOrARefusalFallsBackToHTTP() {
+    func testOnlyBareHostsCanReachWebKitFallback() throws {
+        guard #available(macOS 15.2, *) else { throw XCTSkip("No WebKit HTTPS policy") }
         for code in [NSURLErrorSecureConnectionFailed, NSURLErrorCannotConnectToHost] {
             XCTAssertEqual(HTTPSGuess.fallback(failing: guess, guess: guess, domain: NSURLErrorDomain, code: code)?.absoluteString,
-                           "http://httpforever.com/a?b=1")
+                           "http://httpforever.com/")
+        }
+    }
+
+    func testNoSensitiveOrRedirectedAddressIsRetriedOverHTTP() throws {
+        for raw in ["https://user:pass@example.com/", "https://example.com/?token=1",
+                    "https://example.com/#code", "https://example.com:8443/",
+                    "https://example.com/private", "https://httpforever.com/redirect"] {
+            let url = try XCTUnwrap(URL(string: raw))
+            for original in [guess, url] {
+                XCTAssertNil(HTTPSGuess.fallback(failing: url, guess: original,
+                    domain: NSURLErrorDomain, code: NSURLErrorSecureConnectionFailed))
+            }
         }
     }
 

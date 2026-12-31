@@ -8,8 +8,7 @@ import AppKit
 // Every colour is a pair — one for a light window, one for a dark — and
 // resolves itself against whatever appearance the window has. The window
 // takes its appearance from the app, and the app from Settings › Appearance:
-// light, dark, or whatever the Mac is doing. Nothing else in the code knows
-// which it is.
+// light or dark.
 enum Palette {
     static let ground = Color(nsColor: NS.ground)
     static let ink = Color(nsColor: NS.ink)             // neutral-900 · neutral-100
@@ -230,7 +229,7 @@ struct LiveContrastEdge: View {
     }
 }
 
-/// Light, dark, or the Mac's own — the one choice that colours everything.
+/// One appearance shared by all browser windows.
 enum Look: String, CaseIterable, Identifiable {
     case light, dark
 
@@ -243,17 +242,12 @@ enum Look: String, CaseIterable, Identifiable {
         }
     }
 
-    /// Light for a dark one and dark for a light one; following the Mac,
-    /// the other of what it shows now.
-    func opposite(darkNow: Bool) -> Look {
-        switch self {
-        case .light: return .dark
-        case .dark: return .light
-        }
+    var opposite: Look { self == .dark ? .light : .dark }
+
+    static var saved: Look {
+        Store.settings.string(forKey: "look").flatMap(Look.init) ?? .dark
     }
 
-    /// What the app is told to be. Nothing, for "system": the app then
-    /// follows the Mac, and changes with it.
     var appearance: NSAppearance? {
         switch self {
         case .light: return NSAppearance(named: .aqua)
@@ -261,20 +255,40 @@ enum Look: String, CaseIterable, Identifiable {
         }
     }
 
-    /// Set on the app rather than on the window, so every panel, alert and
-    /// sheet — and every page, which follows the window it is in — agrees.
-    ///
-    /// Never from inside whatever is happening when it is asked for: the
-    /// switch in Settings changes it from within an animation, over a panel
-    /// in transition, and re-skinning every window in the middle of that is
-    /// how a window ends up with a layer that takes clicks and shows
-    /// nothing. The next turn of the run loop is soon enough.
-    func apply() {
-        let wanted = appearance
-        DispatchQueue.main.async {
-            guard NSApp.appearance !== wanted, NSApp.appearance?.name != wanted?.name else { return }
-            NSApp.appearance = wanted
+    static let didChange = Notification.Name("Search.appearanceDidChange")
+    @MainActor private static var pending: Look?
+
+    // Keep the first window synchronous. Later selections leave the SwiftUI
+    // update first, and only the last choice in a run-loop turn is applied.
+    @MainActor func apply(immediately: Bool = false) {
+        if immediately {
+            Self.pending = nil
+            install()
+            return
         }
+        let scheduled = Self.pending != nil
+        Self.pending = self
+        guard !scheduled else { return }
+        DispatchQueue.main.async {
+            let latest = Self.pending
+            Self.pending = nil
+            latest?.install()
+        }
+    }
+
+    @MainActor private func install() {
+        let app = NSApplication.shared
+        guard let wanted = appearance, app.appearance?.name != wanted.name else { return }
+        var still = Transaction(animation: nil)
+        still.disablesAnimations = true
+        withTransaction(still) {
+            NSAnimationContext.runAnimationGroup { context in
+                context.duration = 0
+                context.allowsImplicitAnimation = false
+                app.appearance = wanted
+            }
+        }
+        NotificationCenter.default.post(name: Self.didChange, object: app)
     }
 }
 
@@ -795,13 +809,11 @@ enum Motion {
         return .spring(response: spring.response, dampingFraction: spring.damping)
     }
 
-    /// Settings › Appearance › Slide the column in and out: the column comes
-    /// out on an ease-out and goes back on an ease-in, over this long, as
-    /// Arc's does, rather than on the short springs above. Nil when off.
-    /// Read at the moment it moves, as `light` is.
+    /// The column and the window buttons share this timing. Ignore the
+    /// retired checkbox, so an older profile moves like a new one.
     static func slide(out: Bool) -> TimeInterval? {
-        guard Store.settings.bool(forKey: slidesKey) else { return nil }
-        return out ? 0.26 : 0.22
+        if light { return 0.16 }
+        return out ? 0.20 : 0.17
     }
 
     nonisolated static let slidesKey = "sidebar.slides"

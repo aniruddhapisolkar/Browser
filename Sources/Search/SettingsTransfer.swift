@@ -42,6 +42,7 @@ struct SettingsTransfer: Codable, Equatable {
         var addressWidth: String?
         var addressPlace: String?
         var glassStyle: String?
+        var glassDark: Double?
         var glassGrain: Double?
         var glassClear: Double?
 
@@ -57,11 +58,6 @@ struct SettingsTransfer: Codable, Equatable {
 
             "addressLine": ("Always show the address bar", \.addressLine),
             "siteOnlyAddress": ("Show only the site in the address bar", \.siteOnlyAddress),
-            "paneToolbars": ("Toolbar on each split page", \.paneToolbars),
-            "panelToolbarBeside": ("Toolbar beside the Side Panel", \.panelToolbarBeside),
-            "panelToolbar": ("Side Panel toolbar", \.panelToolbar),
-            "floatingAddressOnCommand": ("Floating address field on ⌘L", \.floatingAddressOnCommand),
-            "floatingAddressOnClick": ("Floating field on address click", \.floatingAddressOnClick),
 
             "showsReading": ("Reading progress", \.showsReading),
             "showsPinCounts": ("Unread counts on pins", \.showsPinCounts),
@@ -79,7 +75,7 @@ struct SettingsTransfer: Codable, Equatable {
                  sideWidth: prefs.sideWidth, sidePanelWidth: prefs.sidePanelWidth,
                  pinSize: prefs.pinSize.rawValue, pinCorner: prefs.pinCorner.rawValue,
                  addressWidth: prefs.addressWidth.rawValue, addressPlace: prefs.addressPlace.rawValue,
-                 glassStyle: prefs.glassStyle.rawValue, glassGrain: prefs.glassGrain,
+                 glassStyle: prefs.glassStyle.rawValue, glassDark: prefs.glassDark, glassGrain: prefs.glassGrain,
                  glassClear: prefs.glassClear)
         }
 
@@ -113,6 +109,9 @@ struct SettingsTransfer: Codable, Equatable {
             plan.set("Address width", \.addressWidth, addressWidth.flatMap(AddressWidth.init(rawValue:))) { $0.title }
             plan.set("Address position", \.addressPlace, addressPlace.flatMap(AddressPlace.init(rawValue:))) { $0.title }
             plan.set("Glass style", \.glassStyle, glassStyle.flatMap(GlassStyle.init(rawValue:))) { $0.title }
+            if let glassDark, (0...1).contains(glassDark) {
+                plan.set("Glass contrast", \.glassDark, glassDark) { $0.formatted(.percent) }
+            }
             if let glassGrain, (0...1).contains(glassGrain) {
                 plan.set("Glass grain", \.glassGrain, glassGrain) { $0.formatted(.percent) }
             }
@@ -166,11 +165,8 @@ struct SettingsTransfer: Codable, Equatable {
     /// question before anything is applied: a file from someone else can't
     /// switch them off unseen.
     @MainActor
-    func turnsOff(_ prefs: Preferences, filters: CustomFilters) -> [String] {
+    func turnsOff(_: Preferences, filters: CustomFilters) -> [String] {
         var off: [String] = []
-        if prefs.shielded, blocksAdsAndTrackers == false { off.append("Block ads and trackers") }
-        if prefs.removesClickIDs, removesClickIDs == false { off.append("Remove click trackers from links") }
-        if prefs.sendsPrivacySignal, sendsPrivacySignal == false { off.append("Tell sites not to sell or share your data") }
         if filters.enabled, usesCustomFilters == false { off.append("your custom filters") }
         return off
     }
@@ -207,7 +203,8 @@ struct SettingsTransfer: Codable, Equatable {
                                           _ value: T?, show: (T) -> String) {
             guard let value else { return }
             let old = prefs[keyPath: path]
-            if old != value { changes.append("\(name)   \(show(old)) → \(show(value))") }
+            guard old != value else { return }
+            changes.append("\(name)   \(show(old)) → \(show(value))")
             actions.append { [prefs] in prefs[keyPath: path] = value }
         }
 
@@ -230,16 +227,9 @@ struct SettingsTransfer: Codable, Equatable {
         plan.set("Column position", \.sidePosition, sidebarPosition.flatMap(SidebarPosition.init(rawValue:))) { $0.rawValue.capitalized }
         plan.set("Hide the column", \.sideHides, sidebarHides)
         plan.set("Roomier tabs", \.roomyTabs, roomyTabs)
-        plan.set("Group colour below tabs", \.showsGroupColourBelowTabs, showsGroupColourBelowTabs)
         plan.set("Compact tab strip", \.compactStrip, compactTabStrip)
         plan.set("Navigation on the left", \.navigationLeft, navigationOnLeft)
-        plan.set("New tabs", \.newTabPlace, newTabPosition.flatMap(NewTabPlace.init(rawValue:))) { $0.rawValue.capitalized }
-        plan.set("New tab after the current one", \.newTabAfterCurrent, newTabAfterCurrent)
-        plan.set("Group links opened with ⌘", \.groupsCommandLinks, groupsCommandLinks)
         plan.set("Sleep unused tabs", \.sleepsTabs, sleepsTabs)
-        plan.set("Block ads and trackers", \.shielded, blocksAdsAndTrackers)
-        plan.set("Remove click trackers", \.removesClickIDs, removesClickIDs)
-        plan.set("Privacy signal", \.sendsPrivacySignal, sendsPrivacySignal)
         if let usesCustomFilters, filters.enabled != usesCustomFilters {
             plan.changes.append(usesCustomFilters ? "Turn on custom filters" : "Turn off custom filters")
         }

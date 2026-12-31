@@ -814,7 +814,7 @@ struct SettingsPanel: View {
         case "look":
             Pictures(options: Look.allCases.map { look in
                 (look, look.title, AnyView(LookPicture(look: look)))
-            }, selection: $prefs.look)
+            }, selection: $prefs.look, animateSelection: false)
         case "tabs.layout":
             Pictures(options: TabsLayout.allCases.map { ($0, $0.title, AnyView(LayoutPicture(layout: $0))) },
                      selection: Binding(
@@ -1500,12 +1500,19 @@ struct Always: View {
 struct Pictures<Option: Hashable>: View {
     let options: [(Option, String, AnyView)]
     @Binding var selection: Option
+    var animateSelection = true
 
     var body: some View {
         HStack(alignment: .top, spacing: 14) {
             ForEach(options, id: \.0) { option, title, picture in
                 let on = option == selection
-                Button { withAnimation(Motion.settle) { selection = option } } label: {
+                Button {
+                    if animateSelection {
+                        withAnimation(Motion.settle) { selection = option }
+                    } else if !on {
+                        selection = option
+                    }
+                } label: {
                     VStack(spacing: 6) {
                         picture
                             .frame(width: 76, height: 50)

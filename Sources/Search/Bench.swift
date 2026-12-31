@@ -7069,15 +7069,12 @@ final class Bench {
             if let on = request["hides"] as? Bool { browser.prefs.sideHides = on }
             if let on = request["cards"] as? Bool { browser.prefs.cards = on }
             if let on = request["glass"] as? Bool, Store.testing { browser.prefs.glass = on }
-            if let on = request["shield"] as? Bool, Store.testing { browser.prefs.shielded = on }
             if let on = request["address"] as? Bool { browser.prefs.showsAddress = on }
             // Settings › Videos wait for a click, moved as its switch moves it.
             if let on = request["waits"] as? Bool, Store.testing { browser.prefs.waitsForPlay = on }
             // Settings › Auto-play's Allow All, moved as the menu moves it.
             if let on = request["playsound"] as? Bool, Store.testing { browser.prefs.playsSound = on }
             // Settings › Privacy's two switches (see Privacy.swift).
-            if let on = request["gpc"] as? Bool, Store.testing { browser.prefs.sendsPrivacySignal = on }
-            if let on = request["clickids"] as? Bool, Store.testing { browser.prefs.removesClickIDs = on }
             if let on = request["folded"] as? Bool { browser.folded = on }
             // The window's own full screen as the chrome sees it, without
             // the window going there: a test run never takes the screen.

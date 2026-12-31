@@ -187,7 +187,7 @@ enum SettingsIndex {
 
         // Appearance
         .init(id: "look", group: "theme", icon: "circle.lefthalf.filled",
-              title: "Appearance", detail: "Light or dark. Pages follow it too",
+              title: "Appearance", detail: "Light or dark, including websites that follow your appearance",
               keys: ["look"], words: ["dark mode", "light mode", "theme"], kind: .wide),
         .init(id: "tabs.layout", group: "window", icon: "sidebar.left",
               title: "Tabs", detail: "Across the top of the window, down a side as a column, or as icons only",
@@ -233,7 +233,7 @@ enum SettingsIndex {
               more: "As in Arc and Zen. The glass takes the space's colour; how see-through it is, and its grain, are in the space's menu › Colour…. Not in full screen.",
               keys: ["window.glass"], words: ["glass", "translucent", "transparent", "blur", "frosted", "vibrancy", "see through", "arc", "zen"]),
         .init(id: "window.glass.dark", group: "window", icon: "circle.bottomhalf.filled",
-              title: "Dark layer", detail: "Black over the glass, so text reads over a bright desktop",
+              title: "Glass contrast", detail: "Lighten the glass in Light mode and darken it in Dark mode",
               keys: ["window.glass.dark"], words: ["dark", "darker", "dim", "black", "contrast", "readable", "opacity", "glass"], within: "window.glass"),
         .init(id: "window.glass.style", group: "window", icon: "drop",
               title: "Glass style", detail: "Frosted, or the Mac's Liquid Glass",
@@ -747,8 +747,6 @@ enum SettingsIndex {
         case "sidebar.icons.pills": return prefs.sidebar && !prefs.sideHides && prefs.foldsToIcons
         case "passwords.fill.prove": return prefs.fillsPasswords
         case "toolbar.left", "tabs.compact": return !prefs.sidebar
-            if #available(macOS 15.4, *) { return Profiles.shared.several }
-            return false
         case "spaces.links", "links.ask", "spaces.buttons", "spaces.spread", "spaces.wrap", "spaces.heading", "pins.sameTab": return prefs.usesSpaces
         case "spaces.dots", "spaces.plus": return prefs.showsSpaceButtons
         case "tabs.frontBeside", "tabs.newAfterCurrent": return prefs.newTabPlace == .next
@@ -757,7 +755,6 @@ enum SettingsIndex {
         case "launcher.key", "launcher.inSearch": return prefs.launcher
         case "pages.capture.copyOnly": return prefs.capturesPages
         case InWindowFullScreen.key: return InWindowFullScreen.available
-            return !prefs.fullScreenInWindow || !InWindowFullScreen.available
         default: return true
         }
     }

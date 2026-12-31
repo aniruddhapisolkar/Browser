@@ -3,9 +3,8 @@ import WebKit
 import XCTest
 @testable import Search
 
-/// View › Show Toolbar, Show only the site, and a toolbar on each page in
-/// Split View: all off until chosen, and Show Toolbar is the address above
-/// the page, on and off.
+/// The split toolbar is built in. Site-only addresses can pick up the
+/// page header while the full address keeps the browser's appearance.
 @MainActor
 final class ArcToolbarTests: XCTestCase {
     override class func setUp() {
@@ -13,7 +12,7 @@ final class ArcToolbarTests: XCTestCase {
         super.setUp()
     }
 
-    func testOffByDefaultAndShowToolbarToggles() throws {
+    func testBuiltInPaneToolbarsAndShowToolbarToggle() throws {
         let keys = ["address.siteOnly", "address.pageColour", "address.paneToolbars", "address.shown", "address.place", "sidebar"]
         let saved = keys.map { Store.settings.object(forKey: $0) }
         defer { for (key, value) in zip(keys, saved) { Store.settings.set(value, forKey: key) } }
@@ -21,7 +20,7 @@ final class ArcToolbarTests: XCTestCase {
 
         let prefs = Preferences()
         XCTAssertFalse(prefs.siteOnlyAddress)
-        XCTAssertFalse(prefs.paneToolbars)
+        XCTAssertTrue(prefs.paneToolbars)
         XCTAssertFalse(prefs.pageColourAddress)
         XCTAssertFalse(prefs.tintsAddress)
 
@@ -40,16 +39,12 @@ final class ArcToolbarTests: XCTestCase {
         prefs.paneToolbars = true
         prefs.pageColourAddress = true
         let again = Preferences()
-        XCTAssertTrue(again.pageColourAddress)
+        XCTAssertFalse(again.pageColourAddress)
         XCTAssertTrue(again.siteOnlyAddress)
         XCTAssertTrue(again.paneToolbars)
 
-        let pane = try XCTUnwrap(SettingsIndex.item("address.paneToolbars"))
-        prefs.splitView = true
-        XCTAssertFalse(SettingsIndex.applies(pane, prefs))
-        prefs.toggleToolbar()
-        XCTAssertTrue(SettingsIndex.applies(pane, prefs))
-        XCTAssertEqual(pane.within, "address.shown")
+        XCTAssertNil(SettingsIndex.item("address.paneToolbars"))
+        XCTAssertNil(SettingsIndex.item("address.pageColour"))
 
         // Tabs across the top: no page-top address, so Show Toolbar leaves things be.
         prefs.addressLine = false
@@ -60,16 +55,19 @@ final class ArcToolbarTests: XCTestCase {
     }
 
     func testBackgroundPageGetsItsHeaderColourWhenAttached() async throws {
-        try await headerColourWhenAttached(siteOnly: true)
+        try await headerColourWhenAttached()
     }
 
-    /// The address bar in the page's colour samples the header as Show only
-    /// the site does, with the whole address still shown.
-    func testPageColourWithTheWholeAddress() async throws {
-        try await headerColourWhenAttached(siteOnly: false)
+    func testFullAddressKeepsTheBrowserAppearance() {
+        let prefs = Preferences()
+        let before = prefs.siteOnlyAddress
+        defer { prefs.siteOnlyAddress = before }
+        prefs.siteOnlyAddress = false
+        prefs.pageColourAddress = true
+        XCTAssertFalse(prefs.tintsAddress)
     }
 
-    private func headerColourWhenAttached(siteOnly: Bool) async throws {
+    private func headerColourWhenAttached() async throws {
         _ = NSApplication.shared
         let prefs = Shared.prefs
         let old = (prefs.sidebar, prefs.addressLine, prefs.addressPlace, prefs.siteOnlyAddress, prefs.pageColourAddress)
@@ -77,8 +75,7 @@ final class ArcToolbarTests: XCTestCase {
         prefs.sidebar = true
         prefs.addressLine = true
         prefs.addressPlace = .page
-        prefs.siteOnlyAddress = siteOnly
-        prefs.pageColourAddress = !siteOnly
+        prefs.siteOnlyAddress = true
         let server = try LocalPageServer(["/": .init(type: "text/html", body: """
             <!doctype html><style>body{margin:0;background:white}header{height:60px;background:black}</style>
             <header></header>

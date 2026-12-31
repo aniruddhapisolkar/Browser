@@ -338,10 +338,17 @@ cat > "$APP/Contents/Info.plist" <<PLIST
       <array><string>com.adobe.pdf</string><string>public.png</string><string>public.jpeg</string><string>com.compuserve.gif</string><string>public.heic</string><string>org.webmproject.webp</string><string>public.tiff</string><string>public.plain-text</string><string>public.json</string></array>
     </dict>
   </array>
-  <!-- A browser goes wherever it is pointed, including at http sites and at
-       whatever is running on localhost. -->
+  <!-- WebKit handles the browser's HTTPS upgrade policy. Native requests
+       retain ATS, except for Apple's fixed HTTP captive portal check. -->
   <key>NSAppTransportSecurity</key>
-  <dict><key>NSAllowsArbitraryLoads</key><true/></dict>
+  <dict>
+    <key>NSAllowsArbitraryLoadsInWebContent</key><true/>
+    <key>NSExceptionDomains</key>
+    <dict>
+      <key>captive.apple.com</key>
+      <dict><key>NSExceptionAllowsInsecureHTTPLoads</key><true/></dict>
+    </dict>
+  </dict>
   <!-- Since macOS 15, reaching a device on the local network (a .local
        name, a router's or a printer's address) needs the user's yes, and
        an app without this sentence is refused without being asked (#1348).
@@ -435,10 +442,11 @@ else
   # A build that cannot sign at all is not a build: `|| true` here let one
   # through as though it had finished, leaving a bundle that would not open.
   # set -e stops it now, with codesign's own words above.
-  codesign --force --deep --sign - "$APP"
+  codesign --force --options runtime --entitlements Config/Search.entitlements --sign - "$APP"
   [ "$STEP" != "app" ] && echo "no Developer ID certificate found — the DMG will only open on this Mac" >&2
 fi
 
+codesign --verify --deep --strict "$APP"
 echo "built: $APP as $SHOWN ($VERSION, $ARCH, build $BUILD)"
 [ "$STEP" = "app" ] && exit 0
 

@@ -388,8 +388,6 @@ final class Favicons {
     /// The look changed: every tab puts on the icon that goes with it, and
     /// asks again for one where the site may have a variant not yet seen.
     func relook(_ tabs: [Tab]) {
-        missing = []
-        failed = []
         for tab in tabs {
             guard let url = tab.address else { continue }
             // One its own page drew stays: it is that page's to change.
@@ -398,11 +396,14 @@ final class Favicons {
             // stays on until it comes. Another page's would be a guess.
             let page = Favicons.page(url)
             let own = Favicons.site(url).flatMap { (tab.shy ? shyPages[$0]?[page] : nil) ?? pages[$0]?[page] }
-            tab.icon = cached(for: url, shy: tab.shy) ?? own.flatMap { image($0, dark: !Favicons.dark) }
+            let icon = cached(for: url, shy: tab.shy) ?? own.flatMap { image($0, dark: !Favicons.dark) }
+            if let icon, tab.icon !== icon { tab.icon = icon }
             // A page still on its way is asked when it finishes loading:
             // asked now, it answers from the document before it, or from
             // nothing yet, and is set down as having no icon.
-            if !tab.loading { fetch(for: tab) }
+            guard !tab.asleep, let web = tab.built else { continue }
+            tab.needsIconOnAttach = web.window == nil
+            if !tab.loading, !tab.needsIconOnAttach { fetch(for: tab) }
         }
     }
 
@@ -441,7 +442,7 @@ final class Favicons {
             return
         }
         guard let url = tab.address, let site = Favicons.site(url),
-              url.scheme?.hasPrefix("http") == true
+              ["http", "https"].contains(url.scheme?.lowercased() ?? "")
         else { return }
         load()
 
@@ -452,17 +453,17 @@ final class Favicons {
         // Fresh and right for this look: nothing to do.
         if !changed, let kept = (tab.shy ? shyPages[site]?[page] : nil) ?? pages[site]?[page], kept.seen > 0,
            let ident = dark ? kept.dark : kept.light, Favicons.fresh(ident), let known = known(ident) {
-            tab.icon = known
+            if tab.icon !== known { tab.icon = known }
             return
         }
         // A change is asked for by its own tab: two tabs of one page, each
         // drawing its own count, are two questions, not one.
         let live = changed ? tab : nil
-        let busyKey = Favicons.busyKey(site: site, page: page, live: live)
+        let shy = tab.shy
+        let busyKey = Favicons.busyKey(site: site, page: page, dark: dark, shy: shy, live: live)
         guard !busy.contains(busyKey), changed || !missing.contains(busyKey) else { return }
         busy.insert(busyKey)
 
-        let shy = tab.shy
         let store = tab.store
         tab.web.evaluateJavaScript(Favicons.probe) { [weak self, weak live, weak tab] answer, error in
             MainActor.assumeIsolated {
@@ -499,11 +500,12 @@ final class Favicons {
               let root = URL(string: "/favicon.ico", relativeTo: url)?.absoluteURL
         else { return }
         load()
-        let busyKey = site + "/"
+        let dark = Favicons.dark
+        let busyKey = Favicons.busyKey(site: site, page: "/", dark: dark, shy: false, live: nil)
         guard !busy.contains(busyKey), !missing.contains(busyKey) else { return }
         busy.insert(busyKey)
         fetchesForTiles += 1
-        Task { await download([root], site: site, page: "/", dark: Favicons.dark, shy: false) }
+        Task { await download([root], site: site, page: "/", dark: dark, shy: false) }
     }
 
     /// How many `fetchOnce` has started, for the bench.
@@ -526,7 +528,7 @@ final class Favicons {
     /// `store`: the page's, whose way it goes; none for a new tab's tile.
     func download(_ candidates: [URL], site: String, page: String, dark: Bool, shy: Bool,
                   store: WKWebsiteDataStore? = nil, again: Bool = true, live: Tab? = nil) async {
-        let busyKey = Favicons.busyKey(site: site, page: page, live: live)
+        let busyKey = Favicons.busyKey(site: site, page: page, dark: dark, shy: shy, live: live)
         defer { busy.remove(busyKey) }
         let session = URLSession(configuration: {
             let config = URLSessionConfiguration.ephemeral
@@ -629,8 +631,8 @@ final class Favicons {
 
     /// What is being fetched: a site's page, or, for a page that changed its
     /// icon, that page in that tab.
-    private static func busyKey(site: String, page: String, live: Tab?) -> String {
-        site + page + (live.map { " " + $0.id.uuidString } ?? "")
+    private static func busyKey(site: String, page: String, dark: Bool, shy: Bool, live: Tab?) -> String {
+        "\(dark) \(shy) " + site + page + (live.map { " " + $0.id.uuidString } ?? "")
     }
 
     private func wear(_ ident: String, _ image: NSImage, site: String, page: String, dark: Bool, shy: Bool,
@@ -653,6 +655,8 @@ final class Favicons {
         // icon a tab arriving there starts with, but put on no other tab, or
         // one account's count went on every profile's pin (#2211).
         if let live {
+            guard dark == Favicons.dark, let address = live.address,
+                  Favicons.site(address) == site, Favicons.page(address) == page else { return }
             live.liveIcon = (site, page, image)
             if live.icon !== image { live.icon = image }
             return
@@ -664,7 +668,7 @@ final class Favicons {
     /// The kinds of picture a site's icon may be. Anything else a site sends
     /// — a PDF, a TIFF, an icns, PostScript — isn't opened at all: every
     /// kind is one more decoder a site can reach in this process.
-    private static let kinds: Set<String> = [
+    nonisolated private static let kinds: Set<String> = [
         "public.png", "com.microsoft.ico", "public.jpeg", "com.compuserve.gif", "org.webmproject.webp", "com.microsoft.bmp",
     ]
 
@@ -745,7 +749,8 @@ final class Favicons {
             guard let href = entry["href"],
                   let url = href.lowercased().hasPrefix("data:") ? inline(href)
                       : URL(string: href, relativeTo: page)?.absoluteURL,
-                  url.scheme?.hasPrefix("http") == true || url.scheme == "data"
+                  url.user == nil, url.password == nil,
+                  ["http", "https"].contains(url.scheme?.lowercased() ?? "") || url.scheme == "data"
             else { continue }
             let rel = entry["rel"] ?? ""
             let sizes = entry["sizes"] ?? ""

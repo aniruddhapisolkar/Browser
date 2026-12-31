@@ -511,7 +511,7 @@ struct SearchApp: App {
                     .disabled(!browser.canBookmarkAllTabs)
                 if browser.prefs.homeTiles {
                     // Settings › Site tiles on a new tab (HomeTiles.swift).
-                    Button("Add This Page to New Tabs") { browser.active.map { browser.addTile(from: $0) } }
+                    Button("Add This Page to New Tabs") { if let tab = browser.active { browser.addTile(from: tab) } }
                         .disabled(!(browser.active.map(browser.offersTile) ?? false))
                 }
                 Button("Show Bookmarks…") { browser.bookmarking = true }
@@ -1174,7 +1174,9 @@ struct ContentView: View {
         }
         guard !Motion.reduced, arriving.0 || arriving.1 || farComing else { return }
         let ticket = roomTicket
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.42) {
+        let delay = arriving.0 && browser.prefs.sidebar
+            ? (Motion.slide(out: true) ?? 0.42) : 0.42
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
             guard ticket == roomTicket else { return }
             withTransaction(still) {
                 room = chrome

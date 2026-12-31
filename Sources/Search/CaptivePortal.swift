@@ -38,7 +38,7 @@ final class CaptivePortal: ObservableObject {
     private(set) var isBehindPortal = false
 
     /// Offered when the network says nothing about where its sign-in is.
-    static let fallbackURL = URL(string: "http://captive.apple.com/")!
+    nonisolated static let fallbackURL = URL(string: "http://captive.apple.com/")!
 
     // MARK: The two fixed addresses
 
@@ -202,7 +202,8 @@ final class CaptivePortal: ObservableObject {
     /// else a network might name (a file, an app's own scheme) is offered.
     private static func signInURL(_ url: URL?) -> URL? {
         guard let url, let scheme = url.scheme?.lowercased(),
-              scheme == "http" || scheme == "https", url.host != nil else { return nil }
+              scheme == "http" || scheme == "https", url.host?.isEmpty == false,
+              url.user == nil, url.password == nil else { return nil }
         return url
     }
 
@@ -312,11 +313,14 @@ final class CaptivePortal: ObservableObject {
         var request = URLRequest(url: url)
         request.setValue("Search/captive-probe", forHTTPHeaderField: "User-Agent")
         do {
-            let (data, response) = try await session.data(for: request, delegate: watcher)
+            let (bytes, response) = try await session.bytes(for: request, delegate: watcher)
+            defer { bytes.task.cancel() }
             if let redirect = watcher.redirect { return .redirected(redirect) }
             guard let http = response as? HTTPURLResponse else { return .wrongAnswer }
             guard let expected else { return .clear }
-            let body = String(decoding: data.prefix(2048), as: UTF8.self)
+            var data = Data()
+            for try await byte in bytes.prefix(2048) { data.append(byte) }
+            let body = String(decoding: data, as: UTF8.self)
             if http.statusCode == 200, body.lowercased().contains(expected) { return .clear }
             // 401, 403, 407 and 511 aren't anything Apple's page says: an
             // intermediary is. Another failure is that host having a bad moment.
@@ -372,7 +376,8 @@ private final class LegWatcher: NSObject, URLSessionTaskDelegate, @unchecked Sen
         // followed. To anywhere else is a network sending you to sign in:
         // noted, and not followed.
         let from = task.originalRequest?.url?.host?.lowercased()
-        if let to = request.url, let host = to.host?.lowercased(), host == from {
+        if let to = request.url, let host = to.host?.lowercased(), host == from,
+           to.user == nil, to.password == nil, ["http", "https"].contains(to.scheme?.lowercased() ?? "") {
             completionHandler(request)
             return
         }

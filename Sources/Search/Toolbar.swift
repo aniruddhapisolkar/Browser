@@ -28,10 +28,10 @@ struct Toolbar: View {
     var air: CGFloat = 10
 
     /// The column's top row's height (Metrics.strip).
-    static let height: CGFloat = Metrics.strip
+    static var height: CGFloat { Metrics.strip }
     /// Inside the card, from the card's top down, centred on the lights'
     /// line as the column's top row is.
-    static let inCard: CGFloat = 2 * (Metrics.strip / 2 - Metrics.cardGap)
+    static var inCard: CGFloat { Metrics.strip - 2 * Metrics.cardGap }
     /// Arc's thin row, for Show only the site (or the page's colour) in full screen with the column
     /// folded away: no window buttons and no column row to line up with.
     static let thin: CGFloat = 34
@@ -147,23 +147,30 @@ struct PageTint: ViewModifier {
         @Environment(\.colorScheme) private var scheme
 
         var body: some View {
-            if let color = tab.pageColor {
-                let dark = PageTint.dark(color, over: scheme == .dark ? PageTint.darkGround : 1)
-                row
-                    .environment(\.colorScheme, dark ? .dark : .light)
-                    .background {
+            // Keep the same field and first responder when the tint arrives.
+            let color = tab.pageColor
+            let dark = color.map { PageTint.dark($0, over: scheme == .dark ? PageTint.darkGround : 1) }
+                ?? (scheme == .dark)
+            row
+                .environment(\.colorScheme, dark ? .dark : .light)
+                .background {
+                    if let color {
                         UnevenRoundedRectangle(topLeadingRadius: corner, topTrailingRadius: corner, style: .continuous)
                             .fill(Color(nsColor: color))
                     }
-                    // A line at the row's foot even when the page's top is
-                    // the same colour, so a bar the page draws at its own top
-                    // never reads as part of Search's row.
-                    .overlay(alignment: .bottom) {
+                }
+                .overlay(alignment: .bottom) {
+                    if color != nil {
                         Rectangle().fill(PageTint.edge(dark: dark)).frame(height: 1).allowsHitTesting(false)
                     }
-            } else {
-                row
-            }
+                }
+                .onChange(of: scheme) { _, _ in tab.invalidatePageColor() }
+                .task(id: scheme) {
+                    // A CSS media query can change the header even when
+                    // WebKit's theme and under-page colours stay the same.
+                    do { try await Task.sleep(for: .milliseconds(100)) } catch { return }
+                    tab.refreshPageColor()
+                }
         }
     }
 

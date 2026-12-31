@@ -226,7 +226,11 @@ extension Browser {
         // Not `tabs`: a local of that name is in scope in its own closure,
         // which Swift 6.3 rejects as captured before it is declared.
         let shown = activeSplit.map { pair in pair.tabs.compactMap { id in tabs.first { $0.id == id } } } ?? [active]
-        return shown.compactMap { $0.isWeb && !$0.asleep && !$0.floating ? $0.built : nil }
+        return shown.compactMap { tab in
+            guard tab.isWeb, !tab.asleep, !tab.floating, let web = tab.built,
+                  let window, web.window === window else { return nil }
+            return web
+        }
     }
 
     /// `done` once each of `pages` has its new size and WebKit has put it
@@ -446,9 +450,8 @@ extension Browser {
     private func coversColumn(_ window: NSWindow, at point: NSPoint, press: Bool) -> Bool {
         // ⌘S's icons opened over the page by its edge (idea 1604): the
         // column's width, titles and all, lies over the page.
-        if prefs.iconsOpened, !folded, let size = window.contentView?.bounds.size {
-            let right = false
-            return right ? point.x >= size.width - prefs.columnWidth : point.x <= prefs.columnWidth
+        if prefs.iconsOpened, !folded, window.contentView != nil {
+            return point.x <= prefs.columnWidth
         }
         guard folded, !frontFillsHere, let size = window.contentView?.bounds.size else { return false }
         let fromTop = size.height - point.y - revealPush

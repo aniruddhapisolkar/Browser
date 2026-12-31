@@ -508,7 +508,7 @@ final class SidePanelPages: NSObject {
         web.navigationDelegate = delegate
         web.uiDelegate = delegate
         web.allowsMagnification = true
-        if #available(macOS 13.3, *) { web.isInspectable = true }
+        web.isInspectable = Store.testing
         SidePanelPages.holdForFirstFrame(web)
         SidePanelPages.leaveKeys(web)
         web.load(URLRequest(url: url))
@@ -863,10 +863,8 @@ private final class SitePanelDelegate: NSObject, ObservableObject, WKNavigationD
         if let browser {
             Shield.shared.tune(webView.configuration.userContentController, for: browser.curtain.host(of: url))
         }
-        // Settings › Privacy › Tell sites not to sell or share your data,
-        // as for a tab: from this navigation, a switch moved since included
-        // (#2666). A store that keeps nothing always has it, as private tabs.
-        PrivacySignal.apply(to: preferences, shy: !webView.configuration.websiteDataStore.isPersistent)
+        PrivacySignal.apply(to: preferences)
+        if let url { HTTPSFirst.apply(to: preferences, for: url, method: navigationAction.request.httpMethod) }
         decisionHandler(.allow, preferences)
     }
 

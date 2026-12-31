@@ -1,7 +1,7 @@
 import XCTest
 @testable import Search
 
-/// The Side Panel's own toolbar (#2658): off until chosen, its field takes
+/// The Side Panel's own toolbar (#2658): always available, its field takes
 /// the panel's page only to a website, it offers the address that arrived to
 /// type over, and at rest a long site is cut at its start, never its end.
 @MainActor
@@ -11,16 +11,16 @@ final class SidePanelToolbarTests: XCTestCase {
         super.setUp()
     }
 
-    func testBothSwitchesOffByDefault() {
+    func testBothToolbarsAreBuiltIn() {
         let keys = ["address.panelBeside", "address.panelToolbar"]
         let saved = keys.map { Store.settings.object(forKey: $0) }
         defer { for (key, value) in zip(keys, saved) { Store.settings.set(value, forKey: key) } }
         for key in keys { Store.settings.removeObject(forKey: key) }
         let prefs = Preferences()
-        XCTAssertFalse(prefs.panelToolbarBeside)
-        XCTAssertFalse(prefs.panelToolbar)
+        XCTAssertTrue(prefs.panelToolbarBeside)
+        XCTAssertTrue(prefs.panelToolbar)
         for key in keys {
-            XCTAssertEqual(SettingsIndex.item(key)?.within, "address.shown", key)
+            XCTAssertNil(SettingsIndex.item(key), key)
         }
     }
 

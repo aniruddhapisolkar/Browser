@@ -392,7 +392,7 @@ final class PaneStage: NSView {
             addSubview(slot, positioned: .below, relativeTo: divider)
             slots.append(slot)
             let shadow = CALayer()
-            shadow.actions = ["bounds": NSNull(), "position": NSNull(), "hidden": NSNull()]
+            shadow.actions = ["bounds": NSNull(), "position": NSNull(), "hidden": NSNull(), "backgroundColor": NSNull()]
             layer?.insertSublayer(shadow, at: 0)
             shadows.append(shadow)
         }
