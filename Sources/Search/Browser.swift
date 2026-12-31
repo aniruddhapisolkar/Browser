@@ -521,6 +521,7 @@ final class Browser: NSObject, ObservableObject {
     /// so their words go where they always did (#2771).
     func destination(for typed: String, site: SearchSite? = nil) -> URL? {
         if let site { return site.url(for: typed) }
+        guard !Address.mixedWebAddress(typed) else { return nil }
         if let url = Address.file(from: typed) ?? Address.url(from: typed) { return url }
         if let (keyword, rest) = Keyword.match(typed, in: prefs.keywords),
            let url = Engine.url(for: rest, template: keyword.template) {
@@ -7629,6 +7630,7 @@ final class Browser: NSObject, ObservableObject {
     /// they are dragged (a bookmark's, a space's or a tab's id), which can
     /// be let go over the tabs on their way somewhere else.
     func dropped(_ text: String) -> URL? {
+        guard !Address.mixedWebAddress(text) else { return nil }
         let words = text.split(whereSeparator: \.isWhitespace).joined(separator: " ")
         guard !words.isEmpty, !Self.ownDrag(words) else { return nil }
         if let url = Address.url(from: words) { return Self.opens(url) ? url : nil }

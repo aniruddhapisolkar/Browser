@@ -40,6 +40,13 @@ enum Address {
         return URL(fileURLWithPath: path)
     }
 
+    static func mixedWebAddress(_ typed: String) -> Bool {
+        let text = typed.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard text.contains(where: { $0.isNewline || $0 == "\t" }) else { return false }
+        let prefix = text.prefix(8).lowercased()
+        return prefix.hasPrefix("http://") || prefix.hasPrefix("https://")
+    }
+
     static func url(from typed: String) -> URL? {
         let text = typed.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty, !text.contains(where: { $0.isNewline || $0 == "\t" }) else { return nil }

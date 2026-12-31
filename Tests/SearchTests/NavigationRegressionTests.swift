@@ -1,0 +1,22 @@
+import AppKit
+import XCTest
+@testable import Search
+
+@MainActor
+final class NavigationRegressionTests: XCTestCase {
+    override class func setUp() {
+        TestWorld.enter()
+        super.setUp()
+    }
+
+    func testMultilineSearch() throws {
+        _ = NSApplication.shared
+        let browser = Browser(record: WindowRecord())
+        defer { browser.closeAll() }
+
+        let text = "https://example.org/orders\nhttps://example.org/private"
+        XCTAssertNil(browser.destination(for: text))
+        XCTAssertNil(browser.dropped(text))
+        XCTAssertEqual(browser.dropped("two\nlines"), browser.searchURL(for: "two lines"))
+    }
+}
