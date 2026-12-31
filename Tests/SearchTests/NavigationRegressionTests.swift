@@ -75,4 +75,14 @@ final class NavigationRegressionTests: XCTestCase {
         XCTAssertNotNil(Address.url(from: "example.org:65535"))
         XCTAssertFalse(Engine.accepts("https://example.org:70000/?q=%s"))
     }
+
+    func testBodyOnGET() throws {
+        var request = URLRequest(url: try XCTUnwrap(URL(string: "https://youtube.com/path")))
+        request.httpMethod = "GET"
+        request.httpBody = Data("value".utf8)
+        XCTAssertNil(Address.rewriteForGET(request))
+        request.httpBody = nil
+        request.httpBodyStream = InputStream(data: Data("value".utf8))
+        XCTAssertNil(Address.rewriteForGET(request))
+    }
 }

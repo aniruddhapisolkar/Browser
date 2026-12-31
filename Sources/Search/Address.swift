@@ -141,7 +141,8 @@ enum Address {
     /// Rewriting starts a fresh GET. Leave forms and other methods with
     /// WebKit so their bodies are never discarded or sent to another host.
     static func rewriteForGET(_ request: URLRequest) -> URL? {
-        guard (request.httpMethod ?? "GET").uppercased() == "GET", let url = request.url else { return nil }
+        guard (request.httpMethod ?? "GET").uppercased() == "GET", request.httpBody == nil,
+              request.httpBodyStream == nil, let url = request.url else { return nil }
         return reachable(url) ?? canonical(url)
     }
 
