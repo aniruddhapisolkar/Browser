@@ -851,24 +851,75 @@ struct BookmarkOutline: View {
         let parent: Bookmark.ID?
         let index: Int
         let isOpen: Bool
+        /// Ancestor folders that close after this line, innermost first,
+        /// so dragging left past a row's indent pulls the item out of them.
+        var exits: [ExitStep] = []
         /// The "Empty" line under `node`, an open empty folder.
         var empty = false
         var id: String { empty ? "empty " + node.id.uuidString : node.id.uuidString }
     }
 
+    struct ExitStep: Equatable {
+        let parent: Bookmark.ID?
+        let afterIndex: Int
+        let depth: Int
+    }
+
+    struct DropTarget: Equatable {
+        let parent: Bookmark.ID?
+        let index: Int?
+        let depth: Int
+    }
+
     /// Every line that shows, the folders in `expanded` open, in order.
     static func lines(_ nodes: [Bookmark], expanded: Set<Bookmark.ID>, depth: Int = 0,
-                      parent: Bookmark.ID? = nil, into out: inout [Shown]) {
+                      parent: Bookmark.ID? = nil, exits: [ExitStep] = [], into out: inout [Shown]) {
         for (index, node) in nodes.enumerated() {
             let isOpen = node.isFolder && expanded.contains(node.id)
-            out.append(Shown(node: node, depth: depth, parent: parent, index: index, isOpen: isOpen))
+            let isLast = index == nodes.count - 1
+            let lineExits = isLast ? exits : []
+            out.append(Shown(node: node, depth: depth, parent: parent, index: index, isOpen: isOpen, exits: lineExits))
             guard isOpen else { continue }
+            let closing = ExitStep(parent: parent, afterIndex: index + 1, depth: depth)
+            let childExits = [closing] + lineExits
             if let kids = node.children, !kids.isEmpty {
-                lines(kids, expanded: expanded, depth: depth + 1, parent: node.id, into: &out)
+                lines(kids, expanded: expanded, depth: depth + 1, parent: node.id, exits: childExits, into: &out)
             } else {
-                out.append(Shown(node: node, depth: depth, parent: parent, index: index, isOpen: true, empty: true))
+                out.append(Shown(node: node, depth: depth + 1, parent: node.id, index: 0, isOpen: true, exits: childExits, empty: true))
             }
         }
+    }
+
+    /// Where dropping on `line` at `(zone, x)` places the dragged item.
+    /// Sliding left past a last child's indent steps out into enclosing folders.
+    static func dropTarget(for line: Shown, zone: Zone, x: CGFloat) -> DropTarget {
+        switch zone {
+        case .before:
+            return DropTarget(parent: line.parent, index: line.index, depth: line.depth)
+        case .into:
+            return DropTarget(parent: line.node.id, index: nil, depth: line.depth)
+        case .after:
+            if line.empty {
+                if let step = outdentStep(from: line.depth, exits: line.exits, x: x) {
+                    return DropTarget(parent: step.parent, index: step.afterIndex, depth: step.depth)
+                }
+                return DropTarget(parent: line.node.id, index: nil, depth: line.depth)
+            }
+            if line.isOpen {
+                return DropTarget(parent: line.node.id, index: 0, depth: line.depth + 1)
+            }
+            if let step = outdentStep(from: line.depth, exits: line.exits, x: x) {
+                return DropTarget(parent: step.parent, index: step.afterIndex, depth: step.depth)
+            }
+            return DropTarget(parent: line.parent, index: line.index + 1, depth: line.depth)
+        }
+    }
+
+    private static func outdentStep(from depth: Int, exits: [ExitStep], x: CGFloat) -> ExitStep? {
+        guard depth > 0, !exits.isEmpty else { return nil }
+        let wantedDepth = max(0, min(depth, Int(((x - 10) / 18).rounded(.down))))
+        guard wantedDepth < depth else { return nil }
+        return exits.first { $0.depth <= wantedDepth } ?? exits.last
     }
 
     /// The rows are built as they come into sight, a lazy stack over the
@@ -887,16 +938,18 @@ struct BookmarkOutline: View {
             }
             // Past the last row: the end of the top level, which "after" on
             // an open folder at the bottom can't reach. Only there while a
-            // row is carried, or it is an empty band under the list (#391).
-            if dragging != nil {
+            // row is carried in the manager, or it is an empty band under the list (#391).
+            if editable, dragging != nil {
                 Color.clear
-                    .frame(height: 10)
-                    .overlay(alignment: .top) { if aimed == Aim(id: nil, zone: .after) { Line(depth: 0) } }
+                    .frame(height: 36)
+                    .contentShape(Rectangle())
+                    .overlay(alignment: .top) { if aimed == Aim(id: nil, zone: .after, depth: 0) { Line(depth: 0) } }
                     .modifier(Landing(
                         isFolder: false,
                         allowed: { true },
-                        aim: { aim($0.map { _ in Aim(id: nil, zone: .after) }) },
-                        land: { _, providers in drop(providers) { bookmarks.move($0, into: nil) } }
+                        aim: { spot in aim(spot.map { _ in Aim(id: nil, zone: .after, depth: 0) }) },
+                        exit: { if aimed?.id == nil { aim(nil) } },
+                        land: { _, _, providers in drop(providers) { bookmarks.move($0, into: nil) } }
                     ))
             }
         }
@@ -904,7 +957,8 @@ struct BookmarkOutline: View {
     }
 
     private func row(_ line: Shown, arrows: Bool, folders: [(node: Bookmark, depth: Int)]) -> some View {
-        let node = line.node, depth = line.depth, parent = line.parent, index = line.index, isOpen = line.isOpen
+        let node = line.node, depth = line.depth, isOpen = line.isOpen
+        let rowAim = aimed?.id == node.id ? aimed : nil
         return Row(
             node: node,
             depth: depth,
@@ -920,7 +974,8 @@ struct BookmarkOutline: View {
             doneEditing: { if editing == node.id { withAnimation(Motion.settle) { editing = nil } } },
             save: { title, url in bookmarks.update(node.id, title: title, url: url) },
             dragging: dragging == node.id,
-            aim: aimed?.id == node.id ? aimed?.zone : nil,
+            aim: rowAim?.zone,
+            aimDepth: rowAim?.depth ?? (rowAim?.zone == .after && isOpen ? depth + 1 : depth),
             shown: shown == node.id,
             toggle: node.isFolder ? { toggle(node.id) } : nil,
             moveTargets: { folders.filter { !Bookmarks.holds($0.node.id, node) } },
@@ -938,46 +993,66 @@ struct BookmarkOutline: View {
                 MiddleClick(command: commandClickInNewTab) { openInNewTab(url) }
             }
         }
-        .onDrag {
+        .modifier(RowDrag(enabled: editable && editing != node.id) {
             dragging = node.id
             settleWhenLetGo()
             return NSItemProvider(object: node.id.uuidString as NSString)
-        }
-        .modifier(Landing(
+        })
+        .modifier(ConditionalLanding(
+            enabled: editable,
             isFolder: node.isFolder,
             allowed: { allows(node.id) },
-            aim: { aim($0.map { Aim(id: node.id, zone: $0) }) },
-            land: { zone, providers in
-                drop(providers) { id in
-                    switch zone {
-                    case .before: bookmarks.move(id, into: parent, at: index)
-                    // Below an open folder's row is above its first
-                    // child, so that is where it goes.
-                    case .after where isOpen: bookmarks.move(id, into: node.id, at: 0)
-                    case .after: bookmarks.move(id, into: parent, at: index + 1)
-                    case .into: bookmarks.move(id, into: node.id)
-                    }
+            aim: { spot in
+                aim(spot.map { zone, x in
+                    let target = Self.dropTarget(for: line, zone: zone, x: x)
+                    return Aim(id: node.id, zone: zone, depth: target.depth)
+                })
+            },
+            exit: { if aimed?.id == node.id { aim(nil) } },
+            land: { zone, x, providers in
+                let target = Self.dropTarget(for: line, zone: zone, x: x)
+                return drop(providers) { id in
+                    bookmarks.move(id, into: target.parent, at: target.index)
+                    if zone == .into { expanded.insert(node.id) }
                 }
             }
         ))
     }
 
     /// Where an open empty folder's first bookmark would be, so a drop here
-    /// goes in, shown as the folder's own lower edge shows it.
+    /// goes in, or dragging left steps out past the empty folder.
     private func empty(under line: Shown) -> some View {
         let node = line.node
+        let lineAim = aimed?.id == node.id && aimed?.empty == true ? aimed : nil
         return Text("Empty")
             .font(.system(size: 12))
             .foregroundStyle(Palette.faint)
-            .padding(.leading, indent(line.depth + 1) + 26)
+            .padding(.leading, indent(line.depth) + 26)
             .padding(.vertical, 5)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .overlay(alignment: .bottom) {
+                if let lineAim {
+                    Line(depth: lineAim.depth)
+                }
+            }
             .contentShape(Rectangle())
-            .modifier(Landing(
+            .modifier(ConditionalLanding(
+                enabled: editable,
                 isFolder: false,
                 allowed: { allows(node.id) },
-                aim: { aim($0.map { _ in Aim(id: node.id, zone: .after) }) },
-                land: { _, providers in drop(providers) { bookmarks.move($0, into: node.id) } }
+                aim: { spot in
+                    aim(spot.map { _, x in
+                        let target = Self.dropTarget(for: line, zone: .after, x: x)
+                        return Aim(id: node.id, zone: .after, depth: target.depth, empty: true)
+                    })
+                },
+                exit: { if aimed?.id == node.id && aimed?.empty == true { aim(nil) } },
+                land: { _, x, providers in
+                    let target = Self.dropTarget(for: line, zone: .after, x: x)
+                    return drop(providers) { id in
+                        bookmarks.move(id, into: target.parent, at: target.index)
+                    }
+                }
             ))
     }
 
@@ -1043,6 +1118,36 @@ struct BookmarkOutline: View {
     struct Aim: Equatable {
         let id: Bookmark.ID?
         let zone: Zone
+        var depth: Int = 0
+        var empty: Bool = false
+    }
+
+    private struct RowDrag: ViewModifier {
+        let enabled: Bool
+        let provider: () -> NSItemProvider
+        @ViewBuilder func body(content: Content) -> some View {
+            if enabled {
+                content.onDrag(provider)
+            } else {
+                content
+            }
+        }
+    }
+
+    private struct ConditionalLanding: ViewModifier {
+        let enabled: Bool
+        let isFolder: Bool
+        let allowed: () -> Bool
+        let aim: ((Zone, CGFloat)?) -> Void
+        let exit: () -> Void
+        let land: (Zone, CGFloat, [NSItemProvider]) -> Bool
+        @ViewBuilder func body(content: Content) -> some View {
+            if enabled {
+                content.modifier(Landing(isFolder: isFolder, allowed: allowed, aim: aim, exit: exit, land: land))
+            } else {
+                content
+            }
+        }
     }
 
     /// The line where a dragged row would go.
@@ -1063,8 +1168,9 @@ struct BookmarkOutline: View {
     private struct Landing: ViewModifier {
         let isFolder: Bool
         let allowed: () -> Bool
-        let aim: (Zone?) -> Void
-        let land: (Zone, [NSItemProvider]) -> Bool
+        let aim: ((Zone, CGFloat)?) -> Void
+        let exit: () -> Void
+        let land: (Zone, CGFloat, [NSItemProvider]) -> Bool
 
         @State private var height: CGFloat = 1
 
@@ -1083,20 +1189,24 @@ struct BookmarkOutline: View {
         private struct Spot: DropDelegate {
             let landing: Landing
 
+            func validateDrop(info: DropInfo) -> Bool {
+                info.hasItemsConforming(to: [.text]) && landing.allowed()
+            }
+
             func dropUpdated(info: DropInfo) -> DropProposal? {
                 guard landing.allowed() else {
-                    landing.aim(nil)
+                    landing.exit()
                     return DropProposal(operation: .forbidden)
                 }
-                landing.aim(landing.zone(at: info.location.y))
+                landing.aim((landing.zone(at: info.location.y), info.location.x))
                 return DropProposal(operation: .move)
             }
 
-            func dropExited(info: DropInfo) { landing.aim(nil) }
+            func dropExited(info: DropInfo) { landing.exit() }
 
             func performDrop(info: DropInfo) -> Bool {
                 guard landing.allowed() else { return false }
-                return landing.land(landing.zone(at: info.location.y), info.itemProviders(for: [.text]))
+                return landing.land(landing.zone(at: info.location.y), info.location.x, info.itemProviders(for: [.text]))
             }
         }
     }
@@ -1117,6 +1227,7 @@ struct BookmarkOutline: View {
         let dragging: Bool
         /// Where a drag over this row would land, if one is.
         let aim: Zone?
+        var aimDepth: Int = 0
         let shown: Bool
         let toggle: (() -> Void)?
         /// Worked out as the menu is, not with every row.
@@ -1163,10 +1274,15 @@ struct BookmarkOutline: View {
             .padding(.trailing, 10)
             .padding(.vertical, 6)
             .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(wash))
+            .overlay {
+                if aim == .into {
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .strokeBorder(Palette.ink.opacity(0.35), lineWidth: 1)
+                }
+            }
             .overlay(alignment: aim == .before ? .top : .bottom) {
                 if aim == .before || aim == .after {
-                    // Below an open folder is its first child's place.
-                    Line(depth: aim == .after && isOpen ? depth + 1 : depth)
+                    Line(depth: aimDepth)
                         .offset(y: aim == .before ? -1.5 : 1.5)
                 }
             }
