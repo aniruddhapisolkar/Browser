@@ -303,16 +303,6 @@ struct SearchApp: App {
                     ))
                     .shortcut("view.duskPause")
                 }
-                // The AI add-on's, only once it is on (Settings › AI).
-                if browser.prefs.ai {
-                    Divider()
-                    Button("Summarize Page") { browser.summarizePage() }
-                        .shortcut("view.summarize")
-                        .disabled(!(browser.active?.isWeb ?? false))
-                    Button("Ask About This Page…") { browser.askAboutPage() }
-                        .shortcut("view.ask")
-                        .disabled(!(browser.active?.isWeb ?? false))
-                }
                 Divider()
                 // Only once it is on (Settings › Browsing › Pages).
                 if browser.prefs.capturesPages {
@@ -2635,9 +2625,7 @@ struct ContentView: View {
         if ShortcutStore.shared.anyChanged || browser.prefs.usesSpaces, let combo = KeyCombo(event: event) {
             if let command = ShortcutStore.shared.customCommand(on: combo) {
                 if command.section == .spaces, !browser.showsSpaces { return false }
-                if command.section == .profiles, !Profiles.shared.several { return false }
                 if Command.split.contains(command.id), !browser.prefs.splitView { return false }
-                if Command.ai.contains(command.id), !browser.prefs.ai { return false }
                 if Command.dusk.contains(command.id), !browser.prefs.darkensPages { return false }
                 if Command.archive.contains(command.id), browser.prefs.tabLife == .never { return false }
                 if Command.capture.contains(command.id), !browser.prefs.capturesPages { return false }

@@ -173,7 +173,7 @@ enum AddressCommand: Equatable {
     /// Those the menu greys out without a web page in front.
     private static let needsPage: Set<String> = [
         "file.share", "file.savePage", "file.exportPDF", "file.print", "edit.copyCleanLink", "view.reader",
-        "view.summarize", "view.ask", "tabs.duplicate", "tabs.copyAddress", "tabs.copyMarkdown", "bookmarks.add",
+        "tabs.duplicate", "tabs.copyAddress", "tabs.copyMarkdown", "bookmarks.add",
         "view.style", "view.developerMode", "tabs.sleep",
     ]
     /// More words for a few, the ones other browsers use.
@@ -189,12 +189,10 @@ enum AddressCommand: Equatable {
         guard let command = Command.named(id), !unoffered.contains(id) else { return false }
         let prefs = browser.prefs
         if command.section == .spaces, !prefs.usesSpaces { return false }
-        if command.section == .profiles, !Profiles.shared.several { return false }
         if Command.split.contains(id) {
             guard prefs.splitView else { return false }
             if id != "tabs.split", browser.activeSplit == nil { return false }
         }
-        if Command.ai.contains(id), !prefs.ai { return false }
         if Command.dusk.contains(id), !prefs.darkensPages { return false }
         if Command.archive.contains(id), prefs.tabLife == .never { return false }
         if Command.capture.contains(id), !prefs.capturesPages { return false }
