@@ -107,6 +107,13 @@ enum Address {
         return parts.url
     }
 
+    /// Rewriting starts a fresh GET. Leave forms and other methods with
+    /// WebKit so their bodies are never discarded or sent to another host.
+    static func rewriteForGET(_ request: URLRequest) -> URL? {
+        guard (request.httpMethod ?? "GET").uppercased() == "GET", let url = request.url else { return nil }
+        return reachable(url) ?? canonical(url)
+    }
+
     /// Bare youtube.com redirects every GET to www.youtube.com, and after that
     /// redirect YouTube can render the homepage as signed out (showing the EU
     /// cookie consent dialog until Reject forwards to www.youtube.com, where

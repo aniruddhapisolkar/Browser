@@ -12143,8 +12143,7 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
         // Address.reachable). Bare youtube.com goes straight to www.youtube.com
         // (see Address.canonical). Only the page itself; a frame goes nowhere.
         if action.targetFrame?.isMainFrame == true,
-           let rewritten = Address.reachable(url)
-            ?? ((action.request.httpMethod ?? "GET").uppercased() == "GET" ? Address.canonical(url) : nil) {
+           let rewritten = Address.rewriteForGET(action.request) {
             decisionHandler(.cancel)
             webView.load(URLRequest(url: rewritten))
             return

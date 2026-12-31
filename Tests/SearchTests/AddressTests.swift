@@ -35,6 +35,18 @@ final class AddressTests: XCTestCase {
         XCTAssertEqual(url.resolvingSymlinksInPath(), file.resolvingSymlinksInPath())
     }
 
+    func testAddressRewritesNeverReplaceFormSubmissionsWithGET() throws {
+        for input in ["http://0.0.0.0:8000/submit", "https://youtube.com/"] {
+            var request = URLRequest(url: try XCTUnwrap(URL(string: input)))
+            XCTAssertNotNil(Address.rewriteForGET(request))
+            request.httpMethod = "POST"
+            request.httpBody = Data("choice=1".utf8)
+            XCTAssertNil(Address.rewriteForGET(request))
+            request.httpMethod = "PUT"
+            XCTAssertNil(Address.rewriteForGET(request))
+        }
+    }
+
     func testOnlyRegularFilesAreAccepted() throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
