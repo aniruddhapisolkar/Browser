@@ -36,4 +36,9 @@ final class SiteRegressionTests: XCTestCase {
         let row = History.Trace(key: "k", address: "", title: "", url: url, last: Date(), count: 1)
         XCTAssertEqual(SiteSearch.pastSearches(on: site, in: [row], most: 0), [])
     }
+
+    func testFirstTemplate() throws {
+        let data = Data(#"<OpenSearchDescription><Url type="text/html" template="https://shop.example/home"/><Url type="text/html" template="https://shop.example/?q={searchTerms}"/></OpenSearchDescription>"#.utf8)
+        XCTAssertEqual(OpenSearch.parse(data)?.template, "https://shop.example/?q=%s")
+    }
 }

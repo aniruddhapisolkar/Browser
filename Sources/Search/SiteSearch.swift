@@ -349,13 +349,17 @@ enum OpenSearch {
         let parser = XMLParser(data: data)
         parser.delegate = reader
         parser.shouldResolveExternalEntities = false
-        guard parser.parse(), var template = reader.template else { return nil }
-        template = template.replacingOccurrences(of: "{searchTerms}", with: "%s")
+        guard parser.parse(), let template = reader.template else { return nil }
+        return (reader.name, template)
+    }
+
+    private static func resultURL(_ raw: String) -> String? {
+        var template = raw.replacingOccurrences(of: "{searchTerms}", with: "%s")
         // Optional parameters, {name?}, go; any other left means a value
         // this can't supply.
         template = template.replacingOccurrences(of: #"\{[^{}]*\?\}"#, with: "", options: .regularExpression)
         guard !template.contains("{"), template.components(separatedBy: "%s").count == 2 else { return nil }
-        return (reader.name, template)
+        return template
     }
 
     private final class Reader: NSObject, XMLParserDelegate {
@@ -371,7 +375,7 @@ enum OpenSearch {
                (attributes["type"] ?? "").lowercased() == "text/html",
                (attributes["method"] ?? "get").lowercased() == "get",
                let found = attributes["template"] {
-                template = found
+                template = OpenSearch.resultURL(found)
             }
         }
 
