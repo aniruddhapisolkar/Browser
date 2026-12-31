@@ -124,19 +124,22 @@ enum HTTPSFirst {
         }
         // Only local address ranges bypass HTTPS. Public IP literals are
         // subject to the same upgrade policy as public DNS names.
-        var ip = in_addr()
-        if inet_aton(host, &ip) == 1 {
-            let address = UInt32(bigEndian: ip.s_addr)
+        func localV4(_ address: UInt32) -> Bool {
             return address == 0 || address >> 24 == 127 || address >> 24 == 10
                 || address >> 16 == 0xA9FE || address >> 16 == 0xC0A8
                 || address >> 20 == 0xAC1
         }
+        var ip = in_addr()
+        if inet_aton(host, &ip) == 1 { return localV4(UInt32(bigEndian: ip.s_addr)) }
         if host.contains(":") {
             let bare = host.trimmingCharacters(in: CharacterSet(charactersIn: "[]"))
             var ip = in6_addr()
             guard inet_pton(AF_INET6, bare, &ip) == 1 else { return false }
             return withUnsafeBytes(of: ip) { bytes in
-                (bytes.prefix(15).allSatisfy { $0 == 0 } && bytes[15] <= 1)
+                if bytes.prefix(10).allSatisfy({ $0 == 0 }), bytes[10] == 255, bytes[11] == 255 {
+                    return localV4(bytes.suffix(4).reduce(UInt32(0)) { ($0 << 8) | UInt32($1) })
+                }
+                return (bytes.prefix(15).allSatisfy { $0 == 0 } && bytes[15] <= 1)
                     || bytes[0] & 0xFE == 0xFC
                     || (bytes[0] == 0xFE && bytes[1] & 0xC0 == 0x80)
             }

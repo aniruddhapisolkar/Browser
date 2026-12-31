@@ -90,4 +90,11 @@ final class NavigationRegressionTests: XCTestCase {
         XCTAssertNil(Address.canonical(try XCTUnwrap(URL(string: "https://user:pass@youtube.com/a"))))
         XCTAssertNil(Address.reachable(try XCTUnwrap(URL(string: "http://user:pass@0.0.0.0:8080/"))))
     }
+
+    func testMappedIPv6() throws {
+        for host in ["[::ffff:127.0.0.1]", "[::ffff:c0a8:1]"] {
+            XCTAssertEqual(Address.url(from: host)?.scheme, "http")
+        }
+        XCTAssertEqual(Address.url(from: "[::ffff:8.8.8.8]")?.scheme, "https")
+    }
 }
