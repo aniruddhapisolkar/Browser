@@ -29,7 +29,7 @@ enum Web {
     /// included, and registering a name twice is a hard crash.
     @MainActor static func release(_ controller: WKUserContentController) {
         for name in [ScrollRelay.name, VeilRelay.name, FormRelay.name, ImageRelay.name, MediaKeys.name,
-                     StoreRelay.name, PasskeyRelay.name, MiddleRelay.name, IconRelay.name, PopupGestureRelay.name, DuskRelay.name,
+                     StoreRelay.name, PasskeyRelay.name, MiddleRelay.name, IconRelay.name, PopupGestureRelay.name,
                      TranslateRelay.name, PageDrafts.name, MeetPiPRelay.name, SelectionRelay.name, YouTubeAmbient.name,
                      CardRelay.name] {
             controller.removeScriptMessageHandler(forName: name, contentWorld: world)
@@ -1033,14 +1033,6 @@ final class Tab: ObservableObject, Identifiable, HandsKeysBack {
     /// WebKit's media suspension, put on by the player's pause for what a
     /// script can't reach, and lifted by its play or `handPause` (Player.swift).
     private var suspended = false
-    /// Darkened by Search, as its page last said (see Dusk.swift).
-    @Published var dusked = false
-    /// What the page measured: true, dark by itself; nil, not yet measured.
-    var duskNative: Bool?
-    /// The page's frames that asked whether it is darkened, to be told
-    /// when that changes. Let go of with the page (see Browser's
-    /// decidePolicyFor).
-    var duskFrames: [WKFrameInfo] = []
     /// Silenced by hand from its speaker or its menu: the page plays on and
     /// is not heard. WebKit keeps the mute on the view from one page to the
     /// next, so it is set on a view built new before that view begins loading
@@ -1156,7 +1148,6 @@ final class Tab: ObservableObject, Identifiable, HandsKeysBack {
     private let shop = StoreRelay()
     private let iconChanges = IconRelay()
     private let middles = MiddleRelay()
-    private let dusk = DuskRelay()
     private let meetPiP = MeetPiPRelay()
     /// Google Meet's own little window (MeetPiP.swift): the page gave
     /// mediaSession the handler Chrome calls on a tab switch; it asked for
@@ -1860,7 +1851,6 @@ final class Tab: ObservableObject, Identifiable, HandsKeysBack {
         hovered.tab = self
         controller.add(hovered, contentWorld: .defaultClient, name: HoveredLink.name)
         controller.add(middles, contentWorld: Web.world, name: MiddleRelay.name)
-        controller.add(dusk, contentWorld: Web.world, name: DuskRelay.name)
         controller.add(translateRelay, contentWorld: Web.world, name: TranslateRelay.name)
         meetPiP.tab = self
         controller.add(meetPiP, contentWorld: Web.world, name: MeetPiPRelay.name)
@@ -1916,9 +1906,6 @@ final class Tab: ObservableObject, Identifiable, HandsKeysBack {
                     if Shared.prefs.showsPullRequestStatus, self.built?.isLoading == false {
                         self.readPullRequestStatus(enabled: true)
                     }
-                    // A darkened page that moved to another address of its
-                    // own is watched again for a while (see Dusk.swift).
-                    if self.dusked, !moved { self.built?.evaluateInSearch("window.__officeDusk && window.__officeDusk.again()") }
                 }
             },
             web.observe(\.underPageBackgroundColor, options: [.new]) { [weak self] _, _ in
@@ -1996,7 +1983,6 @@ final class Tab: ObservableObject, Identifiable, HandsKeysBack {
         shop.tab = self
         iconChanges.tab = self
         middles.tab = self
-        dusk.tab = self
         translateRelay.tab = self
         ears.watch(web) { [weak self] on in self?.heard(on) }
         return web
@@ -2199,13 +2185,6 @@ final class Tab: ObservableObject, Identifiable, HandsKeysBack {
         if PageTranslator.enabled {
             add(PageTranslator.announce, .atDocumentEnd, mainFrameOnly: false, in: Web.world)
         }
-        // Only while it is on and not paused: otherwise pages get nothing
-        // (see Dusk.swift). Before the document, so a site known to be light
-        // is never seen white. Every frame: a frame darkens its own document,
-        // led by its page.
-        if let dusk = Dusk.shared.script(for: Dusk.host(of: url ?? pageAddress)) {
-            add(dusk, .atDocumentStart, mainFrameOnly: false, in: Web.world)
-        }
         // A picture opened on its own sits on grey, not white (ImageBackdrop.swift).
         add(ImageBackdrop.script, .atDocumentStart, mainFrameOnly: true, in: Web.world)
         // An XML file or a feed drawn as a tree, and JSON set out (DataPages.swift).
@@ -2213,7 +2192,7 @@ final class Tab: ObservableObject, Identifiable, HandsKeysBack {
         // YouTube's ads, while Shield is on for the site this tab is on
         // (see YouTubeAds.swift). Every frame; each script does nothing in a
         // frame that isn't YouTube's.
-        scripts += YouTubeAds.scripts(for: Dusk.host(of: url ?? pageAddress))
+        scripts += YouTubeAds.scripts(for: SiteStyles.host(of: url ?? pageAddress))
         // Resume after an ad even where Shield is paused (#2794).
         add(YouTubePlayback.script(hosts: YouTubeAds.hostsThisRun), .atDocumentStart, mainFrameOnly: false, in: .page)
         // YouTube's settings menu stops at its end instead of scrolling the
@@ -2228,7 +2207,7 @@ final class Tab: ObservableObject, Identifiable, HandsKeysBack {
             scripts.append(script)
         }
         // The few sites whose ad-blocker test Shield answers (AdWalls.swift).
-        scripts += AdWalls.scripts(for: Dusk.host(of: url ?? pageAddress))
+        scripts += AdWalls.scripts(for: SiteStyles.host(of: url ?? pageAddress))
         if !css.isEmpty {
             add(Veiling.style(css), .atDocumentStart, mainFrameOnly: true, in: Web.world)
         }

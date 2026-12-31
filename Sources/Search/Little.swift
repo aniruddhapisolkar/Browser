@@ -592,7 +592,7 @@ final class LittleWindow: NSObject, NSWindowDelegate {
     static let pageCommands = [
         "file.closeWindow", "file.print", "file.savePage", "file.exportPDF",
         "edit.copyCleanLink", "tabs.pasteAndGo", "tabs.mute", "view.reader",
-        "view.dusk", "bookmarks.add", "edit.find", "tabs.duplicate", "view.float",
+        "bookmarks.add", "edit.find", "tabs.duplicate", "view.float",
     ]
 
     /// One of them on this page.
@@ -624,9 +624,6 @@ final class LittleWindow: NSObject, NSWindowDelegate {
             tab.toggleReader { [weak self] worked in
                 if !worked { self?.note.say("Nothing to read on this page") }
             }
-        case "view.dusk":
-            guard let browser, browser.canDusk(tab) else { return NSSound.beep() }
-            browser.dusk(!tab.dusked, tab)
         case "bookmarks.add":
             // No card to edit it on here: said, as with the bookmarks door hidden.
             guard let said = browser?.bookmarkWithoutCard(tab) else { return NSSound.beep() }

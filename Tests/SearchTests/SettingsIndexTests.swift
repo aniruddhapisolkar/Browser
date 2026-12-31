@@ -124,7 +124,6 @@ final class SettingsIndexTests: XCTestCase {
         XCTAssertEqual(prefs.translateTarget, "")
         XCTAssertTrue(prefs.automaticTranslation)
         // Green (invisibly enabled)
-        XCTAssertTrue(prefs.darkensPages)
         XCTAssertTrue(prefs.iconCrossInMiddle)
         XCTAssertTrue(prefs.iconCrossOnEvery)
         XCTAssertTrue(prefs.sideBookmarksReuse)

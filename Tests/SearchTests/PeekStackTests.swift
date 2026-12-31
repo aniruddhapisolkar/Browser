@@ -110,7 +110,6 @@ final class PeekStackTests: XCTestCase {
         XCTAssertTrue(browser.allPeekPages.contains { $0 === first })
         XCTAssertTrue(browser.allPeekPages.contains { $0 === second })
         XCTAssertTrue(browser.allPeekPages.contains { $0 === third })
-        XCTAssertTrue(browser.shownApart.contains { $0 === first }, "the pages under a peek are looked after too")
 
         browser.activeID = one.id
         XCTAssertEqual(browser.peekFrom, one.id)

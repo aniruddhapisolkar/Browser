@@ -288,22 +288,6 @@ struct SearchApp: App {
                         }
                     }
                 }
-                // Dark pages, only once they are on (Settings › Appearance).
-                if browser.prefs.darkensPages {
-                    Divider()
-                    Toggle("Darken This Site", isOn: Binding(
-                        get: { browser.active?.dusked ?? false },
-                        set: { _ in browser.toggleDusk() }
-                    ))
-                    .shortcut("view.dusk")
-                    .disabled(!browser.canDusk)
-                    Toggle("Pause Darkening", isOn: Binding(
-                        get: { Dusk.shared.paused },
-                        set: { _ in browser.pauseDusk() }
-                    ))
-                    .shortcut("view.duskPause")
-                }
-                Divider()
                 // Only once it is on (Settings › Browsing › Pages).
                 if browser.prefs.capturesPages {
                     Button("Capture…") { browser.toggleSnap() }
@@ -2603,7 +2587,6 @@ struct ContentView: View {
             if let command = ShortcutStore.shared.customCommand(on: combo) {
                 if command.section == .spaces, !browser.showsSpaces { return false }
                 if Command.split.contains(command.id), !browser.prefs.splitView { return false }
-                if Command.dusk.contains(command.id), !browser.prefs.darkensPages { return false }
                 if Command.archive.contains(command.id), browser.prefs.tabLife == .never { return false }
                 if Command.capture.contains(command.id), !browser.prefs.capturesPages { return false }
                 if Command.styles.contains(command.id), !browser.prefs.sitesStyles { return false }
@@ -2647,15 +2630,6 @@ struct ContentView: View {
            event.shortcutKey == "r" {
             if pageFirst(event, key: "r", shifted: false) { return false }
             browser.reload(fromOrigin: true)
-            return true
-        }
-
-        // ⌥⇧⌘D, dark pages paused (see Dusk.swift), here rather than left to
-        // the View menu: its line only exists while dark pages are on, and a
-        // menu line that appears after launch doesn't take its key.
-        if flags.contains(.option), shifted, !flags.contains(.control), browser.prefs.darkensPages,
-           event.characters(byApplyingModifiers: [])?.lowercased() == "d" {
-            browser.pauseDusk()
             return true
         }
 
@@ -2727,11 +2701,6 @@ struct ContentView: View {
             browser.copyAddress()
         case "d" where !shifted:
             browser.duplicate()
-        // Dark pages, the site you're on (see Dusk.swift). Off, the key is
-        // the page's.
-        case "d" where shifted:
-            guard browser.prefs.darkensPages else { return false }
-            browser.toggleDusk()
         case "n" where shifted:
             browser.newShyTab()
         // Shown, or brought forward if open: never a second one, and never

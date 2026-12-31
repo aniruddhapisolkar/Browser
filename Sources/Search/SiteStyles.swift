@@ -39,9 +39,12 @@ final class SiteStyles: ObservableObject {
         load()
     }
 
-    /// The same host hidden elements and dark pages are kept by: no www., and
-    /// only for a website.
-    static func host(of url: URL?) -> String? { Dusk.host(of: url) }
+    /// The normalized host for website rules: no www., and only for http(s).
+    static func host(of url: URL?) -> String? {
+        guard let url, ["http", "https"].contains(url.scheme?.lowercased()),
+              let host = url.host()?.lowercased(), !host.isEmpty else { return nil }
+        return host.hasPrefix("www.") ? String(host.dropFirst(4)) : host
+    }
 
     /// What a page of this site is to wear: nothing while the setting is off.
     func css(on host: String?) -> String? {

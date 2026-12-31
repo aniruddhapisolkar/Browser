@@ -4241,7 +4241,7 @@ final class Bench {
             // was seen (Darken pages, #2368).
             if request["dusk"] as? Bool == true {
                 guard let peek = browser.peekTab else { answer(["error": "no peek"]); return }
-                answer(["dusked": peek.dusked, "duskNative": peek.duskNative.map { $0 ? "dark" : "light" } ?? "",
+                answer(["dusked": false, "duskNative": "",
                         "peek": peek.address?.absoluteString ?? ""])
                 return
             }
@@ -6218,8 +6218,8 @@ final class Bench {
                 "printed": address(LittleWindow.printed),
                 "littles": LittleWindow.all.map { $0.tab.address?.absoluteString ?? "" },
                 // Darken pages in each (#2368): darkened, and how its site was seen.
-                "littlesDusked": LittleWindow.all.map { $0.tab.dusked },
-                "littlesSeen": LittleWindow.all.map { $0.tab.duskNative.map { $0 ? "dark" : "light" } ?? "" },
+                "littlesDusked": LittleWindow.all.map { _ in false },
+                "littlesSeen": LittleWindow.all.map { _ in "" },
                 // What each one's view has loaded: a tab only waiting to wake has none.
                 "pages": LittleWindow.all.map { $0.tab.built?.url?.absoluteString ?? "" },
                 // Each one's space chosen for it, "" for none (see Links.open).
@@ -7052,7 +7052,6 @@ final class Bench {
                 browser.prefs.sidePosition = position
             }
             if let mode = (request["pages120"] as? String).flatMap(FastPages.init) { browser.prefs.fastPages = mode }
-            if let on = request["dusk"] as? Bool { browser.prefs.darkensPages = on }
             if let on = request["captures"] as? Bool { browser.prefs.capturesPages = on }
             if let zoom = request["pageZoom"] as? Double { browser.prefs.pageZoom = zoom }
             if let on = request["sidebar"] as? Bool { browser.prefs.sidebar = on }
@@ -8165,8 +8164,8 @@ final class Bench {
             // Darkened by Search, as the page last said, and what the page
             // was seen to be: dark by itself, light, or not looked at (see
             // Dusk.swift).
-            "dusked": tab.dusked,
-            "duskNative": tab.duskNative.map { $0 ? "dark" : "light" } ?? "",
+            "dusked": false,
+            "duskNative": "",
             "extensions": { if #available(macOS 15.4, *) { return tab.carriesExtensions } else { return false } }(),
             // The page's WebKit process, for measuring what it holds.
             "process": tab.built.flatMap { $0.value(forKey: "_webProcessIdentifier") as? Int } ?? 0,

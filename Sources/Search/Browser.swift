@@ -4925,20 +4925,6 @@ final class Browser: NSObject, ObservableObject {
             }
             .store(in: &bag)
 
-        // Dark pages (see Dusk.swift), turned on or off, paused, or switched
-        // for a site: every tab's next page, and the page each is showing now.
-        Dusk.shared.$revision
-            .dropFirst()
-            .sink { [weak self] _ in
-                // Published before it is set; the pages read the set one.
-                DispatchQueue.main.async { self?.redusk() }
-            }
-            .store(in: &bag)
-        // A page darkened or let go: the View menu's line says which.
-        Dusk.shared.objectWillChange
-            .sink { [weak self] in self?.objectWillChange.send() }
-            .store(in: &bag)
-
         // Every tab's next page, and the page each is showing now.
         prefs.$showsLinks
             .dropFirst()
@@ -4998,9 +4984,6 @@ final class Browser: NSObject, ObservableObject {
 
     private func relook() {
         Favicons.shared.relook(tabs.filter { !$0.asleep })
-        // Dark pages are only ever put into a page while Search is dark: a
-        // change of look takes them in, or lets them go.
-        redusk()
     }
 
     func writeSession(now: Bool = false) {
@@ -11983,99 +11966,6 @@ final class Browser: NSObject, ObservableObject {
     /// ⌘⇧R. The article, and nothing that was arranged around it.
     // MARK: - dark pages
 
-    /// Whether ⇧⌘D has anything to do: on, not paused, and the frame dark,
-    /// since a light frame darkens nothing.
-    var canDusk: Bool { canDusk(active) }
-
-    /// The same for a given tab: the site card's, which in Split View can be
-    /// the page beside the one with the keys.
-    func canDusk(_ tab: Tab?) -> Bool {
-        prefs.darkensPages && !Dusk.shared.paused && Dusk.frameIsDark
-            && Dusk.host(of: tab?.pageAddress) != nil
-    }
-
-    /// ⇧⌘D: the site you're on, darkened or left as it is, the other way
-    /// from now. Kept for the site; in a private tab, for this page alone.
-    func toggleDusk() {
-        if toLittle("view.dusk") { return }
-        guard canDusk, let tab = active else { return }
-        dusk(!tab.dusked, tab)
-    }
-
-    func dusk(_ on: Bool, _ tab: Tab) {
-        guard let host = Dusk.host(of: tab.pageAddress) else { return }
-        if tab.shy {
-            tab.built?.evaluateInSearch(Dusk.shared.forced(for: host, on))
-        } else {
-            Dusk.shared.choose(on, for: host, native: tab.duskNative)
-        }
-    }
-
-    /// ⌥⇧⌘D: every page as its site made it, until pressed again or Search
-    /// quits. For showing someone a site the way they see it.
-    func pauseDusk() {
-        guard prefs.darkensPages else { return }
-        Dusk.shared.pause(!Dusk.shared.paused)
-        announce(Dusk.shared.paused ? "Pages as their sites made them, until ⌥⇧⌘D" : "Light pages darkened again")
-    }
-
-    /// The darkening as it now stands, into every tab's next page and the
-    /// page each is showing: taken over, let go, or, for a site not known
-    /// yet, looked at.
-    private func redusk() {
-        for tab in tabs + parkedTabs + shownApart {
-            tab.arm(hiding: curtain.css(on: curtain.host(of: tab.address)))
-            guard let web = tab.built else { continue }
-            let host = Dusk.host(of: tab.pageAddress)
-            if Dusk.shared.unsure(host) {
-                // ⇧⌘D taken back on a site dark by itself: the choice is
-                // forgotten, so the site is "unsure" again, and duskLook
-                // passes a darkened tab by. Let go here, or it stayed dark
-                // (#2617).
-                if Dusk.letsGoUnsure(dusked: tab.dusked, shy: tab.shy, native: tab.duskNative) {
-                    web.evaluateInSearch(Dusk.letGo)
-                } else {
-                    duskLook(tab)
-                }
-            } else {
-                web.evaluateInSearch(Dusk.shared.update(for: host))
-            }
-        }
-    }
-
-    /// Pages this browser looks after that are no tab of its own: the peek,
-    /// and small windows' (Little.swift). Left out, a site not known yet
-    /// was never looked at in them, and stayed light (#2368).
-    var shownApart: [Tab] {
-        let littles = LittleWindow.all.map(\.tab).filter { $0.built?.navigationDelegate === self }
-        return (allPeekPages + littles).filter { tab in !tabs.contains { $0 === tab } }
-    }
-
-    /// A page on a site not known to be light, looked at from outside as it
-    /// is drawn (see Dusk.look). Light, and it is darkened now, and every
-    /// page of the site after it from its first frame; dark, and it is left
-    /// with nothing in it.
-    /// `then` once it has its answer, and the page is darkened if it is going
-    /// to be; at once if there is nothing to look at.
-    func duskLook(_ tab: Tab, then: (() -> Void)? = nil) {
-        guard let web = tab.built, let url = web.url, let host = Dusk.host(of: url),
-              Dusk.shared.unsure(host), !tab.dusked else { then?(); return }
-        Dusk.look(at: web) { [weak self, weak tab] dark in
-            MainActor.assumeIsolated {
-                guard let self, let tab, let dark, tab.built === web, web.url == url, Dusk.shared.unsure(host) else {
-                    then?()
-                    return
-                }
-                tab.duskNative = dark
-                // A private tab remembers nothing, not even this.
-                if !tab.shy { Dusk.shared.saw(host, dark: dark) }
-                guard !dark, let script = Dusk.shared.script(for: host, light: true) else { then?(); return }
-                web.evaluateInSearch(script) { _ in then?() }
-                tab.arm(hiding: self.curtain.css(on: self.curtain.host(of: tab.address)))
-            }
-        }
-    }
-
     func toggleReader() {
         if toLittle("view.reader") { return }
         guard let tab = active else { return }
@@ -12413,9 +12303,6 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
             tab.arm(hiding: curtain.css(on: host), to: url)
             // And the blocker, on or off for where it is going.
             Shield.shared.tune(tab.contentController ?? webView.configuration.userContentController, for: host)
-            // The frames that were told about the last page's darkening go
-            // with it.
-            tab.duskFrames.removeAll()
             // And the frames that played, and the count to the media keys.
             tab.leaving()
         }
@@ -13702,16 +13589,6 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
         // or the first page after it. One look, a moment later (CaptivePortal).
         CaptivePortal.shared.learn(from: webView.url, in: tab.id)
         if CaptivePortal.shared.portalURL != nil { CaptivePortal.shared.checkSoon() }
-        // Dark pages: a view that has drawn before, now on a site not
-        // measured yet (a link followed from a results page), is held unseen
-        // again until its first frame has been looked at, as a new view is.
-        // Left showing, a light page stayed white until it had finished
-        // loading, half a second and more. No darkening came into this
-        // document, so it isn't darkened.
-        if Dusk.shared.unsure(Dusk.host(of: webView.url)), let page = webView as? PageView, !page.unpainted {
-            if tab.dusked { tab.dusked = false; Dusk.shared.heard() }
-            page.holdForFirstFrame()
-        }
         // A new document has a picker of its own, asleep: pointing ends with
         // the page it was in. Left on, the hint stayed up over a page that
         // took no picks, and the next ⇧⌘H put away what seemed not there.
@@ -13769,15 +13646,7 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
     @objc(_webView:renderingProgressDidChange:)
     func webView(_ webView: WKWebView, renderingProgressDidChange events: UInt) {
         guard events & PageView.firstFrame != 0 else { return }
-        // Dark pages: a page's first frame is what it looks like, and it is
-        // shown once it has been looked at (PageView.showFirstFrame(after:)).
-        // The peek's and a small window's too, which are no tab of the row's.
-        let tab = popupTab(for: webView)
-        let look: (@escaping () -> Void) -> Void = { [weak self] done in
-            guard let self, let tab else { return done() }
-            self.duskLook(tab, then: done)
-        }
-        if let page = webView as? PageView { page.showFirstFrame(after: look) } else { look {} }
+        if let page = webView as? PageView { page.showFirstFrame() }
     }
 
     /// The document is in, DOMContentLoaded (PageView.documentIn). WebKit
@@ -13795,9 +13664,7 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
         // done, and it is shown.
         (webView as? PageView)?.showFirstFrame()
         SessionCookies.pageFinished(in: webView.configuration.websiteDataStore)
-        // A peek's or a small window's page, looked at again once it is in,
-        // as a tab's is below; the rest is for the row's tabs only.
-        if anyTab(for: webView) == nil, let shown = popupTab(for: webView) { duskLook(shown) }
+        // A peek's or a small window's page; the rest is for the row's tabs only.
         guard let tab = anyTab(for: webView), let url = tab.address else { return }
         if let response = tab.remoteMarkdownResponse {
             tab.remoteMarkdownResponse = nil
@@ -13807,9 +13674,6 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
         if ownBoxWatch?.tab == tab.id { watchOwnBox(tab) }
         let typed = tab.finishTypedAddress(navigation)
         tab.uncover()
-        // And again once it has all come in, for a page that drew its look
-        // late, or never had a first frame to say so.
-        duskLook(tab)
         // The find bar still open over a page that has just come in: look
         // for the same words on it.
         if tab.id == activeID, finding, findSpec == nil,
