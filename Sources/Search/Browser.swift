@@ -7633,7 +7633,9 @@ final class Browser: NSObject, ObservableObject {
         guard !Address.mixedWebAddress(text) else { return nil }
         let words = text.split(whereSeparator: \.isWhitespace).joined(separator: " ")
         guard !words.isEmpty, !Self.ownDrag(words) else { return nil }
-        if let url = Address.url(from: words) { return Self.opens(url) ? url : nil }
+        if let url = Address.url(from: words) {
+            return !url.isFileURL && Self.opens(url) ? url : nil
+        }
         return searchURL(for: words)
     }
 

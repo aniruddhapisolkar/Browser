@@ -19,4 +19,13 @@ final class NavigationRegressionTests: XCTestCase {
         XCTAssertNil(browser.dropped(text))
         XCTAssertEqual(browser.dropped("two\nlines"), browser.searchURL(for: "two lines"))
     }
+
+    func testFileTextDrop() throws {
+        _ = NSApplication.shared
+        let browser = Browser(record: WindowRecord())
+        defer { browser.closeAll() }
+
+        XCTAssertNil(browser.dropped("file:///tmp/test.html"))
+        XCTAssertNil(browser.dropped("FILE:///tmp/a%20b"))
+    }
 }
