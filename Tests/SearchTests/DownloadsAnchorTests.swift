@@ -21,6 +21,8 @@ final class DownloadsAnchorTests: XCTestCase {
 
     override func tearDown() async throws {
         browser?.downloadsHanging = false
+        browser?.peeking = false
+        browser?.folded = false
         window?.contentView = nil
         window?.close()
         browser?.closeAll()
@@ -45,24 +47,56 @@ final class DownloadsAnchorTests: XCTestCase {
                              "the doors are up in the lights' row: the card hangs from them")
     }
 
-    private func hang(columnWidth: CGFloat) async throws -> NSWindow {
+    /// The list asked for with the column away, then the column slid out: the
+    /// card moves beside the button once it is there.
+    func testCardFollowsTheColumnSlidingOut() async throws {
+        // The card's move is a Core Animation slide, which never finishes in
+        // a window off every screen: reduced motion puts it where it lands.
+        let reduced = Motion.testReduceMotion
+        Motion.testReduceMotion = true
+        defer { Motion.testReduceMotion = reduced }
+        let panel = try await hang(columnWidth: 250, away: true)
+        let window = try XCTUnwrap(window), browser = try XCTUnwrap(browser)
+        XCTAssertGreaterThanOrEqual(panel.frame.minX + DownloadsFloat.nearGap, window.frame.minX, "whole, inside the window")
+        let before = panel.frame.minX
+        browser.peeking = true
+        try await Task.sleep(for: .milliseconds(900))
+        XCTAssertGreaterThan(panel.frame.minX, before, "beside the button, now in sight")
+    }
+
+    /// The column as Fold slides it, without the rest of the window.
+    private struct Sliding: View {
+        @ObservedObject var browser: Browser
+        let width: CGFloat
+
+        var body: some View {
+            SideBar(browser: browser, prefs: browser.prefs)
+                .frame(width: width)
+                .padding(.leading, browser.folded && !browser.peeking ? -(width + 20) : 0)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private func hang(columnWidth: CGFloat, away: Bool = false) async throws -> NSWindow {
         _ = NSApplication.shared
         NSApp.setActivationPolicy(.prohibited)
         let prefs = Shared.prefs
-        let before = (prefs.sidebar, prefs.doorsUp, prefs.downloadsOpening, prefs.sideWidth)
+        let before = (prefs.sidebar, prefs.downloadsOpening, prefs.sideWidth)
         restore = {
-            (prefs.sidebar, prefs.doorsUp, prefs.downloadsOpening, prefs.sideWidth) = before
+            (prefs.sidebar, prefs.downloadsOpening, prefs.sideWidth) = before
         }
         let browser = Browser(record: WindowRecord())
         self.browser = browser
         browser.prefs.sidebar = true
-        browser.prefs.doorsUp = true
         browser.prefs.downloadsOpening = .popover
         browser.prefs.sideWidth = columnWidth
-        let window = NSWindow(contentRect: NSRect(x: -20_000, y: -20_000, width: columnWidth, height: 500),
+        if away { browser.folded = true }
+        let window = NSWindow(contentRect: NSRect(x: -20_000, y: -20_000, width: away ? 900 : columnWidth, height: 500),
                               styleMask: .borderless, backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
-        window.contentView = NSHostingView(rootView: SideBar(browser: browser, prefs: browser.prefs))
+        window.contentView = away
+            ? NSHostingView(rootView: AnyView(Sliding(browser: browser, width: columnWidth)))
+            : NSHostingView(rootView: AnyView(SideBar(browser: browser, prefs: browser.prefs)))
         window.orderFrontRegardless()
         self.window = window
         try await settle()
