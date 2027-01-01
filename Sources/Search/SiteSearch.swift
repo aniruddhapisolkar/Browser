@@ -114,7 +114,9 @@ enum SiteSearch {
             guard let length = fits.map(\.count).min() else { continue }
             found.append(Found(site: site, length: length, whole: fits.contains(word), builtIn: true))
         }
-        for keyword in keywords where Keyword.accepts(keyword.template) {
+        // Only one that still carries where the words go: a plain site
+        // shortcut opens its site, and has no search to offer.
+        for keyword in keywords where Keyword.accepts(keyword.template) && keyword.template.contains("%s") {
             let key = keyword.keyword.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
             let host = keyword.name
             let name = host.split(separator: ".").first.map { $0.prefix(1).uppercased() + $0.dropFirst().lowercased() } ?? key

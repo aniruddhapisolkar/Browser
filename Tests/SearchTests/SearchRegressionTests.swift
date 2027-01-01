@@ -42,9 +42,12 @@ final class SearchRegressionTests: XCTestCase {
     }
 
     func testShortcutWhitespace() throws {
-        let key = Keyword(keyword: "site", template: "https://example.org/?q=%s")
-        for typed in ["site\tto do", "site\u{a0}to do", "  site  to do"] {
-            XCTAssertEqual(Keyword.match(typed, in: [key])?.1, "to do")
+        let key = Keyword(keyword: "site", template: "https://example.org/")
+        for typed in ["site", "  site  ", "SITE"] {
+            XCTAssertEqual(Keyword.match(typed, in: [key]), key, typed)
+        }
+        for typed in ["site to do", "site\tto do", "site\u{a0}to do", "si"] {
+            XCTAssertNil(Keyword.match(typed, in: [key]), "words after it, or a part of it, are no shortcut")
         }
     }
 

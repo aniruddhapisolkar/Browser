@@ -798,8 +798,8 @@ final class Preferences: ObservableObject {
     @Published var customSuggest: String {
         didSet { store.set(customSuggest, forKey: "search.customSuggest") }
     }
-    /// Shortcuts to a site's own search, ahead of the default engine (see
-    /// Keyword.swift). Empty until someone adds one.
+    /// Words of your own that open a site when typed on their own in the
+    /// address field (see Keyword.swift). Empty until someone adds one.
     @Published var keywords: [Keyword] {
         didSet { store.set((try? JSONEncoder().encode(keywords)) ?? Data(), forKey: "search.keywords") }
     }

@@ -1,8 +1,9 @@
 import Foundation
 
-// A shortcut typed before the words: "yt cats" goes straight to YouTube's
-// search, whatever the default engine is. Firefox calls these keyword
-// bookmarks; there is no bookmark here, only the word and where it sends you.
+// A shortcut of your own: a word typed on its own in the address field that
+// opens a site. "gh" opens GitHub. The word is yours, the site is an address.
+// A template an older search shortcut left with "%s" in it still opens its
+// site, with the mark taken out.
 
 struct Keyword: Codable, Identifiable, Equatable {
     let id: UUID
@@ -16,50 +17,46 @@ struct Keyword: Codable, Identifiable, Equatable {
     }
 
     /// What a row calls this: the site's own name, stood in for by its host,
-    /// the same way Engine.name(custom:) does for the one default engine.
-    var name: String { Engine.bareHost(of: template) ?? template }
-
-    /// `typed` starts with this keyword, a space, and something after it —
-    /// the words to search with. Nil if the keyword is unset, there's no
-    /// space, the word before it doesn't match, or nothing follows.
-    private func matches(_ typed: String) -> String? {
-        let word = keyword.trimmingCharacters(in: .whitespacesAndNewlines)
-        let typed = typed.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !word.isEmpty, let space = typed.firstIndex(where: \.isWhitespace) else { return nil }
-        guard typed[..<space].caseInsensitiveCompare(word) == .orderedSame else { return nil }
-        let rest = typed[typed.index(after: space)...].trimmingCharacters(in: .whitespacesAndNewlines)
-        return rest.isEmpty ? nil : rest
+    /// without a leading www, the same way Engine.bareHost does for the one
+    /// default engine.
+    var name: String {
+        guard let host = Keyword.host(of: template) else { return template }
+        return host.hasPrefix("www.") ? String(host.dropFirst(4)) : host
     }
 
-    /// The first keyword in the list that `typed` names, and the words to
-    /// search it with — or nothing, if none of them were asked for. One whose
-    /// address wouldn't be saved today is passed over rather than followed.
-    static func match(_ typed: String, in keywords: [Keyword]) -> (Keyword, String)? {
+    /// Where the shortcut goes: the site's address.
+    var url: URL? {
+        guard Keyword.accepts(template) else { return nil }
+        return URL(string: Keyword.plain(template))
+    }
+
+    /// The shortcut `typed` names, typed exactly and on its own, whatever its
+    /// case. Nil unless one of them was typed whole: words after it are a
+    /// search as any words are.
+    static func match(_ typed: String, in keywords: [Keyword]) -> Keyword? {
+        let text = typed.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return nil }
         for keyword in keywords where accepts(keyword.template) {
-            if let rest = keyword.matches(typed) { return (keyword, rest) }
+            let word = keyword.keyword.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !word.isEmpty, text.caseInsensitiveCompare(word) == .orderedSame else { continue }
+            return keyword
         }
         return nil
     }
 
-    /// An address a keyword may send its words to: http or https, one site
-    /// whatever is searched for, and a single %s in the path, query or
-    /// fragment. Anywhere else, in the host or before an @, the words would
-    /// decide where you end up rather than what you look for there.
+    /// An address a shortcut may open: http or https, at one site with a
+    /// host. A "%s" an older search shortcut left is taken out first.
     static func accepts(_ template: String) -> Bool {
-        let trimmed = template.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard Engine.accepts(trimmed),
-              trimmed.components(separatedBy: "%s").count == 2,
-              let parts = URLComponents(string: trimmed.replacingOccurrences(of: "%s", with: mark))
+        guard let parts = URLComponents(string: plain(template)),
+              let scheme = parts.scheme?.lowercased(), scheme == "http" || scheme == "https",
+              let host = parts.host, !host.isEmpty, (parts.port ?? 0) <= 65535
         else { return false }
-        return [parts.percentEncodedPath, parts.percentEncodedQuery, parts.percentEncodedFragment]
-            .contains { $0?.contains(mark) == true }
+        return true
     }
 
-    private static let mark = "SEARCHWORDSGOHERE"
-
-    /// A site's search address as typed into Settings: one written without
-    /// its scheme (www.youtube.com/results?search_query=%s) is taken as
-    /// https, as the address field takes a site typed without one (#1654).
+    /// A site's address as typed into Settings: one written without its
+    /// scheme (github.com) is taken as https, as the address field takes a
+    /// site typed without one (#1654).
     static func address(_ typed: String) -> String {
         let trimmed = typed.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty, !Engine.hasScheme(trimmed),
@@ -71,14 +68,24 @@ struct Keyword: Codable, Identifiable, Equatable {
     /// a line Settings can show — or nil when they can.
     static func problem(word: String, template: String, among keywords: [Keyword]) -> String? {
         let word = word.trimmingCharacters(in: .whitespacesAndNewlines)
-        if word.isEmpty { return "A word to type first, like yt" }
+        if word.isEmpty { return "A word to type first, like gh" }
         if word.contains(where: \.isWhitespace) { return "One word, with no spaces in it" }
         if let taken = keywords.first(where: { $0.keyword.trimmingCharacters(in: .whitespacesAndNewlines).caseInsensitiveCompare(word) == .orderedSame }) {
             return "\(taken.keyword) already goes to \(taken.name)"
         }
         guard accepts(address(template)) else {
-            return "An http or https address with %s once, where the words go"
+            return "An http or https address, like https://github.com"
         }
         return nil
+    }
+
+    /// The address as it opens, without any "%s" an older search shortcut
+    /// left in it.
+    private static func plain(_ template: String) -> String {
+        template.trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(of: "%s", with: "")
+    }
+
+    private static func host(of template: String) -> String? {
+        URLComponents(string: plain(template))?.host?.lowercased()
     }
 }

@@ -1165,7 +1165,7 @@ struct SettingsPanel: View {
                 TextField("", text: Binding(
                     get: { current.template },
                     set: { draft?.template = $0 }
-                ), prompt: Text("e.g. https://youtube.com/results?search_query=%s").italic())
+                ), prompt: Text("e.g. https://github.com").italic())
                 .textFieldStyle(.plain)
                 .onSubmit(saveDraft)
             }
@@ -1215,7 +1215,7 @@ struct SettingsPanel: View {
     }
 
     /// Checked when it's saved, not as it's typed into the list: a shortcut
-    /// only exists once its address is one it's safe to send words to.
+    /// only exists once its address is one it can open.
     private var draftProblem: String? {
         guard let draft else { return nil }
         return Keyword.problem(word: draft.keyword, template: draft.template,
@@ -1225,9 +1225,9 @@ struct SettingsPanel: View {
     private var keywordDetail: String {
         guard let draft else { return SettingsIndex.item("search.keywords")?.detail ?? "" }
         if draft.keyword.isEmpty, draft.template.isEmpty {
-            return "Type a word, like yt, then the site's search address with %s where the words you type go"
+            return "Type a word, like gh, then the address of the site it opens"
         }
-        return draftProblem ?? "\(draft.keyword.trimmingCharacters(in: .whitespacesAndNewlines)) will search \(draft.name)"
+        return draftProblem ?? "\(draft.keyword.trimmingCharacters(in: .whitespacesAndNewlines)) opens \(draft.name)"
     }
 
     private func saveDraft() {

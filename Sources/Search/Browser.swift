@@ -525,8 +525,7 @@ final class Browser: NSObject, ObservableObject {
         if let url = Address.file(from: typed) ?? Address.url(from: typed) { return url }
         let prefix = typed.trimmingCharacters(in: .whitespacesAndNewlines).prefix(8).lowercased()
         guard !prefix.hasPrefix("https://"), !prefix.hasPrefix("http://") else { return nil }
-        if let (keyword, rest) = Keyword.match(typed, in: prefs.keywords),
-           let url = Engine.url(for: rest, template: keyword.template) {
+        if let keyword = Keyword.match(typed, in: prefs.keywords), let url = keyword.url {
             return url
         }
         return searchURL(for: typed)
@@ -11497,14 +11496,9 @@ final class Browser: NSObject, ObservableObject {
         kept.slips.forEach(add)
         // Last in the list, and only when what was typed cannot be a place.
         if !typed.isEmpty, Address.url(from: typed) == nil {
-            if let (keyword, rest) = Keyword.match(typed, in: prefs.keywords),
-               let asked = Engine.url(for: rest, template: keyword.template) {
+            if let keyword = Keyword.match(typed, in: prefs.keywords), let asked = keyword.url {
+                // Your own shortcut, typed out: the row goes where the word does.
                 list.append(Suggestion(key: typed, title: keyword.name, url: asked, kind: .search))
-                // A shortcut is a site put in the field, typed out: what you
-                // searched it for before, as under the site's chip.
-                let site = SearchSite(name: keyword.name, host: keyword.name, template: keyword.template)
-                let before = String(typed.prefix(while: { !$0.isWhitespace })) + " "
-                list += searchedOffers(for: rest, on: site, typedBefore: before)
             } else if let asked = searchURL(for: typed) {
                 list.append(
                     Suggestion(key: typed, title: prefs.engine.name(custom: prefs.customEngine), url: asked, kind: .search)
@@ -11547,7 +11541,7 @@ final class Browser: NSObject, ObservableObject {
         let engine = prefs.engine.template(custom: prefs.customEngine)
         let sites = [SearchSite(name: prefs.engine.name(custom: prefs.customEngine),
                                 host: Engine.bareHost(of: engine) ?? "", template: engine)]
-            + prefs.keywords.filter { Keyword.accepts($0.template) }.map {
+            + prefs.keywords.filter { Keyword.accepts($0.template) && $0.template.contains("%s") }.map {
                 SearchSite(name: $0.name, host: $0.name, template: $0.template)
             }
             + SiteSearch.builtIn

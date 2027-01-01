@@ -52,7 +52,7 @@ final class PickedSiteTests: XCTestCase {
     /// What each field should make of what it is given, the site aside.
     private let usual = [
         ("otters", "http://127.0.0.1:9/main?q=otters"),
-        ("zq otters", "http://127.0.0.1:9/shortcut?q=otters"),
+        ("zq otters", "http://127.0.0.1:9/main?q=zq%20otters"),
         ("http://127.0.0.1:9/typed", "http://127.0.0.1:9/typed"),
     ]
 
