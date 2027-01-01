@@ -204,6 +204,16 @@ final class SettingsIndexTests: XCTestCase {
         XCTAssertTrue(prefs.tabClickKeepsName)
     }
 
+    /// A line that only counts with a switch on sits right under that
+    /// switch, not in a row further down or under Advanced (#2938).
+    func testLinesSitUnderTheSwitchTheyNeed() {
+        for (line, row) in ["window.glass.style": "window.glass", "window.glass.clear": "window.glass",
+                            "window.glass.grain": "window.glass"] {
+            XCTAssertEqual(SettingsIndex.item(line)?.within, row, line)
+            XCTAssertEqual(SettingsIndex.item(row)?.advanced, false, row)
+        }
+    }
+
     func testKeptSettingsStayPresent() {
         for id in [
             "look", "tabs.layout", "sidebar.hides", "layout.cards", "address.shown",
