@@ -962,7 +962,17 @@ struct SettingsPanel: View {
     @ViewBuilder
     private func keptControl(_ id: String) -> some View {
         switch id {
-        case "passwords.open": Pill("Open…") { browser.lead(to: InternalPage(.passwords)) }
+        case "passwords.open":
+            HStack(spacing: 8) {
+                if #available(macOS 15, *) {
+                    Pill("Apple Passwords") {
+                        if !NSWorkspace.shared.open(URL(fileURLWithPath: "/System/Applications/Passwords.app")) {
+                            browser.announce("Couldn't open Apple Passwords")
+                        }
+                    }
+                }
+                Pill("Search…") { browser.lead(to: InternalPage(.passwords)) }
+            }
         case "passwords.fill.prove": Switch(on: $prefs.asksBeforeFilling)
         // Turned on, macOS is asked whether Search may read Contacts; a no,
         // or no card of yours, leaves it off and says why.
