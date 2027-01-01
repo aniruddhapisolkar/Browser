@@ -61,7 +61,6 @@ struct ShortcutsPage: View {
                     title: "Added single-key shortcuts",
                     count: singleKeys.count,
                     note: "Press Space or / to search in a new tab. New Tab (\(tabKey)) and New Window (\(windowKey)) are menu shortcuts.",
-                    store: store,
                     forceOpen: searching
                 ) {
                     ForEach(Array(singleKeys.enumerated()), id: \.element.keys) { index, binding in
@@ -83,7 +82,6 @@ struct ShortcutsPage: View {
                     ShortcutCategory(
                         title: section.rawValue,
                         count: commands.count + (numbered ? 1 : 0),
-                        store: store,
                         forceOpen: searching
                     ) {
                         ForEach(Array(commands.enumerated()), id: \.element.id) { index, command in
@@ -134,7 +132,6 @@ extension ShortcutsPage {
             ShortcutCategory(
                 title: "Extensions",
                 count: commands.count,
-                store: store,
                 forceOpen: searching
             ) {
                 ForEach(Array(commands.enumerated()), id: \.element.id) { index, item in
@@ -154,44 +151,50 @@ extension ShortcutsPage {
     }
 }
 
-/// Collapsible shortcut category card: expands while the mouse hovers over
-/// it (or while searching / actively recording a shortcut inside it), and
-/// collapses when the pointer leaves.
+/// Collapsible shortcut category card: a click on its header opens it, and
+/// another closes it. While something is typed in the search field, every
+/// category that has a match is open.
 private struct ShortcutCategory<Content: View>: View {
     let title: String
     let count: Int
     var note: String? = nil
-    @ObservedObject var store: ShortcutStore
     var forceOpen = false
     @ViewBuilder let content: () -> Content
 
-    @State private var hovering = false
-    @State private var holdOpen = false
+    @State private var open = false
 
-    private var expanded: Bool { forceOpen || hovering || holdOpen }
+    private var expanded: Bool { forceOpen || open }
 
     var body: some View {
         Card {
             VStack(spacing: 0) {
-                HStack(spacing: 8) {
-                    Image(systemName: expanded ? "chevron.down" : "chevron.right")
-                        .font(.system(size: 10, weight: .semibold))
-                        .foregroundStyle(Palette.muted)
-                        .frame(width: 12)
-                    Text(title)
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(Palette.ink)
-                    Spacer(minLength: 8)
-                    Text("\(count)")
-                        .font(.system(size: 11, weight: .medium).monospacedDigit())
-                        .foregroundStyle(Palette.muted)
-                        .padding(.horizontal, 7)
-                        .frame(height: 18)
-                        .background(Palette.wash, in: Capsule())
+                Button {
+                    withAnimation(Motion.quick) { open.toggle() }
+                } label: {
+                    HStack(spacing: 8) {
+                        Image(systemName: expanded ? "chevron.down" : "chevron.right")
+                            .font(.system(size: 10, weight: .semibold))
+                            .foregroundStyle(Palette.muted)
+                            .frame(width: 12)
+                        Text(title)
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(Palette.ink)
+                        Spacer(minLength: 8)
+                        Text("\(count)")
+                            .font(.system(size: 11, weight: .medium).monospacedDigit())
+                            .foregroundStyle(Palette.muted)
+                            .padding(.horizontal, 7)
+                            .frame(height: 18)
+                            .background(Palette.wash, in: Capsule())
+                    }
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 11)
+                    .contentShape(Rectangle())
                 }
-                .padding(.horizontal, 14)
-                .padding(.vertical, 11)
-                .contentShape(Rectangle())
+                .buttonStyle(.plain)
+                .accessibilityLabel(title)
+                .accessibilityValue(expanded ? "Expanded" : "Collapsed")
+                .accessibilityHint(expanded ? "Click to collapse" : "Click to expand")
 
                 if expanded {
                     Rule()
@@ -207,20 +210,6 @@ private struct ShortcutCategory<Content: View>: View {
                     }
                     content()
                 }
-            }
-        }
-        .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .onHover { over in
-            hovering = over
-            if !over && !store.recording {
-                holdOpen = false
-            }
-        }
-        .onChange(of: store.recording) { _, recording in
-            if recording && hovering {
-                holdOpen = true
-            } else if !recording {
-                holdOpen = false
             }
         }
         .animation(Motion.quick, value: expanded)
