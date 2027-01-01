@@ -815,6 +815,8 @@ struct SettingsPanel: View {
             Pictures(options: Look.allCases.map { look in
                 (look, look.title, AnyView(LookPicture(look: look)))
             }, selection: $prefs.look, animateSelection: false)
+        case "home.picture":
+            HomePictureControl(prefs: prefs, browser: browser)
         case "tabs.layout":
             Pictures(options: TabsLayout.allCases.map { ($0, $0.title, AnyView(LayoutPicture(layout: $0))) },
                      selection: Binding(
@@ -1613,6 +1615,58 @@ private struct LayoutPicture: View {
                 }
                 .padding(5)
             }
+    }
+}
+
+/// A picture behind the blank tab: the kept one, Choose Image…, and Remove.
+/// Only a picture is offered; there is no colour or gradient to pick.
+private struct HomePictureControl: View {
+    @ObservedObject var prefs: Preferences
+    let browser: Browser
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 16) {
+            preview
+            VStack(alignment: .leading, spacing: 8) {
+                Pill("Choose Image…") { choose() }
+                if prefs.homePicture != nil { Pill("Remove") { remove() } }
+                Text("A copy is kept inside Search.")
+                    .font(.system(size: 11))
+                    .foregroundStyle(Palette.muted)
+            }
+        }
+    }
+
+    private var preview: some View {
+        Group {
+            if let image = HomePicture.image(prefs.homePicture) {
+                Image(nsImage: image)
+                    .resizable()
+                    .interpolation(.high)
+                    .aspectRatio(contentMode: .fill)
+            } else {
+                Palette.wash
+                    .overlay(Image(systemName: "photo").foregroundStyle(Palette.muted))
+            }
+        }
+        .frame(width: 148, height: 92)
+        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(Palette.hairline, lineWidth: 1))
+    }
+
+    /// Cancelled, or not copied: what was on the wall stays.
+    private func choose() {
+        guard let kept = HomePicture.choose() else { return }
+        let old = prefs.homePicture
+        prefs.homePicture = kept
+        if old != kept { HomePicture.forget(old) }
+        browser.announce("Home background set")
+    }
+
+    private func remove() {
+        HomePicture.forget(prefs.homePicture)
+        prefs.homePicture = nil
+        browser.announce("Home background removed")
     }
 }
 

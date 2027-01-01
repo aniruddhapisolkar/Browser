@@ -939,6 +939,14 @@ final class Preferences: ObservableObject {
     @Published var homeGrid: Bool {
         didSet { store.set(homeGrid, forKey: "home.grid") }
     }
+    /// A picture behind the blank tab (HomePicture.swift). Nil until one is
+    /// chosen, and only a picture: no colours or gradients.
+    @Published var homePicture: String? {
+        didSet {
+            if let homePicture { store.set(homePicture, forKey: "home.picture") }
+            else { store.removeObject(forKey: "home.picture") }
+        }
+    }
     /// A blank tab's site tiles, with icons, editable there (HomeTiles.swift).
     /// Off unless asked for.
     var homeTiles: Bool { get { false } set {} }
@@ -1986,6 +1994,7 @@ final class Preferences: ObservableObject {
         undoReopensTab = Retired.on("tabs.undoReopens", store)
         // Built in, with no switch since 27 Nov 2026; a choice made before stands (see Retired).
         homeGrid = Retired.on("home.grid", store)
+        homePicture = store.string(forKey: "home.picture")
         // Built in, with no switch since 27 Nov 2026; a choice made before stands (see Retired).
         frontLinksBeside = Retired.on("tabs.frontBeside", store)
         // Built in, with no switch since 27 Nov 2026; a choice made before stands (see Retired).

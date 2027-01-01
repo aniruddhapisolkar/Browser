@@ -25,6 +25,14 @@ struct Page: View {
 
     var body: some View {
         ZStack {
+            // A picture behind a blank tab, under the field and the sites
+            // (Settings › Appearance › Home background). A blank tab has no
+            // page of its own, so this is what shows in its place.
+            if tab.isBlank, let browser {
+                HomePictureView(path: browser.prefs.homePicture)
+                    .transition(.opacity)
+            }
+
             // A tab put down with ⌘W has no view, and asking for one here
             // would build an empty one a frame before the stage moves on.
             //
